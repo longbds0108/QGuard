@@ -7,7 +7,7 @@ import { getConnection } from "wagmi/actions";
 import { explain, shorten } from "qguard-sdk";
 import { qmsTestnet } from "@/lib/qguard/config";
 import { Overlay } from "./overlay";
-import { useHydrated, useWallet, wagmi } from "./state";
+import { useHydrated, useStarted, useWallet, wagmi } from "./state";
 import { AccountAddress, Notice, Spinner } from "./ui";
 
 /** Opens the wallet's own account picker. It shares addresses and signs nothing. */
@@ -32,12 +32,13 @@ export function SwitchNetwork({ className = "btn btn-primary" }: { className?: s
 export function WalletConnect({ label = "Connect wallet" }: { label?: string }) {
   const { address, connected, busy } = useWallet();
   const [open, setOpen] = useState(false);
+  const started = useStarted();
   // Connected: the dialog has done its job, and must not return on disconnect.
   if (connected && open) setOpen(false);
   if (connected && address) return <AccountMenu />;
   return (
     <>
-      <button type="button" aria-haspopup="dialog" className="btn btn-primary" onClick={() => setOpen(true)}>
+      <button type="button" aria-haspopup="dialog" className="btn btn-primary" {...started} onClick={() => setOpen(true)}>
         {busy ? <><Spinner />Connecting</> : label}
       </button>
       {open && <ConnectDialog onClose={() => setOpen(false)} />}

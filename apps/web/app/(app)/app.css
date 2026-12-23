@@ -531,6 +531,16 @@
     background: var(--color-panel);
     color: var(--color-text);
   }
+  /* Not ready yet. Dimmed only if that takes long enough to notice. */
+  .app [data-starting]:disabled {
+    opacity: 1;
+    animation: starting 1ms 0.4s forwards;
+  }
+  @keyframes starting {
+    to {
+      opacity: 0.45;
+    }
+  }
   .app .icon-btn svg {
     width: 20px;
     height: 20px;

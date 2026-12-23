@@ -71,6 +71,11 @@ const never = () => () => {};
  * HTML shows. The hooks below start from the same empty state as the server.
  */
 export const useHydrated = () => useSyncExternalStore(never, () => true, () => false);
+/**
+ * For buttons that are in the static HTML: a press before the app has started
+ * would be lost, so they wait. `autoComplete` keeps Firefox from restoring "disabled".
+ */
+export const useStarted = () => (useHydrated() ? {} : { disabled: true, "data-starting": true, autoComplete: "off" });
 
 export function useRead<T, E = DefaultError>(options: UseQueryOptions<T, E>) {
   const hydrated = useHydrated();

@@ -12,7 +12,7 @@ import { ActionProvider } from "./action";
 import { TransactionToasts } from "./finality";
 import { docsSections, navigation } from "./nav";
 import { ToastNotifications } from "./overlay";
-import { AppState, useHeads, useNetwork, useWallet } from "./state";
+import { AppState, useHeads, useNetwork, useStarted, useWallet } from "./state";
 import { Notice } from "./ui";
 import { SwitchNetwork, WalletConnect } from "./wallet";
 
@@ -207,12 +207,13 @@ function NetworkStatus() {
 function Topbar({ docs, onMenu }: { docs: boolean; onMenu: () => void }) {
   const path = usePathname();
   const { state, label } = useNetworkState();
+  const started = useStarted();
   const group = navigation.find(({ items }) => items.some(({ href }) => href === path));
   const page = group?.items.find(({ href }) => href === path);
   return (
     <header className="app-bar">
       <div className="flex min-w-0 items-center gap-2">
-        <button type="button" className="icon-btn -ml-2 lg:hidden" onClick={onMenu}><Menu aria-hidden /><span className="sr-only">Open menu</span></button>
+        <button type="button" className="icon-btn -ml-2 lg:hidden" {...started} onClick={onMenu}><Menu aria-hidden /><span className="sr-only">Open menu</span></button>
         <Link href="/" className="lg:hidden"><LogoMark className="size-7" /><span className="sr-only">QGuard home</span></Link>
         {page && (
           <nav aria-label="Breadcrumb" className="max-sm:hidden">

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { parseEther } from "viem";
 import { accountFor, card, confirm, connect, dialog, everyRpc, go, openAccount } from "./steps";
@@ -316,14 +316,19 @@ test("a rate-limited RPC is named, and nothing reads as zero", async ({ page }) 
   await expect(page.getByRole("table", { name: "Assets" })).toHaveCount(0);
 });
 
+/** Lets the page appear without its scripts, as on a slow connection, until the returned function is called. */
+async function holdScripts(page: Page) {
+  let start = () => {};
+  const held = new Promise<void>((done) => (start = done));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  return start;
+}
 for (const [path, label, button] of [["/app/scanner", "Address", "Start scan"], ["/app/account", "Account address", "Open account"]]) {
   test(`an address typed on ${path} before the app has started is not lost`, async ({ page }) => {
-    let start = () => {};
-    const held = new Promise<void>((done) => (start = done));
-    await page.route(/\/_next\/static\/.*\.js/, async (route) => {
-      await held;
-      await route.continue();
-    });
+    const start = await holdScripts(page);
     await page.goto(path, { waitUntil: "commit" });
     const field = page.getByLabel(label, { exact: true });
     const address = newKey().address;
@@ -331,6 +336,21 @@ for (const [path, label, button] of [["/app/scanner", "Address", "Start scan"], 
     start();
     await expect(page.getByRole("button", { name: button })).toBeEnabled();
     await expect(field).toHaveValue(address);
+  });
+}
+for (const [name, width] of [["Connect wallet", 1280], ["Open menu", 390]] as const) {
+  test(`"${name}" cannot be pressed in vain before the app has started`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const start = await holdScripts(page);
+    await page.goto("/app", { waitUntil: "commit" });
+    const button = page.getByRole("banner").getByRole("button", { name });
+    await expect(button).toBeVisible();
+    // Waits like a person for a button that is not ready. A press must then work.
+    const pressed = button.click();
+    await page.waitForTimeout(500);
+    start();
+    await pressed;
+    await expect(page.getByRole("dialog")).toBeVisible();
   });
 }
 

@@ -61,10 +61,40 @@ Total: 0.000147 QMS. 1 QMS is 1,000,000,000 gwei.
 
 A mined transaction is not final yet. The app waits for the finalized block before it marks a transfer as verified.
 
+## Reads on QMS Testnet
+
+Measured with the app's own code on 2026-12-23, from one computer and one connection, against the public RPC. No retries. With this few runs, p95 is close to the slowest one.
+
+| Operation | Runs | Failed | Median | p95 |
+|---|---:|---:|---:|---:|
+| eth_blockNumber | 20 | 0 | 103 ms | 190 ms |
+| Network check before a write | 8 | 0 | 233 ms | 463 ms |
+| Read one smart account | 8 | 0 | 504 ms | 526 ms |
+| Observe one transaction | 8 | 0 | 323 ms | 461 ms |
+| Resume and verify one transfer | 6 | 0 | 1,087 ms | 1,422 ms |
+| Find a transfer whose hash was lost | 3 | 0 | 2,813 ms | 3,304 ms |
+| Scan the source wallet | 5 | 0 | 1,007 ms | 1,549 ms |
+| Read the account's history | 5 | 0 | 440 ms | 448 ms |
+
+## Blocks and the finalized head
+
+| Measure | Result |
+|---|---|
+| Average block time over the last 100,000 blocks | 10.0 s |
+| Average block time over the last 100 blocks | 12.3 s |
+| Gap between two blocks, last 60 blocks | median 8 s, from 1 to 69 s |
+| Finalized head behind the latest block | 2 blocks in all 42 samples over 90 s |
+| The same in seconds | median 13 s, from 5 to 49 s |
+| QMSScan behind the chain | 1 block, read once |
+
+Blocks do not come at an even pace, so the app waits for the finalized head instead of counting seconds or blocks.
+
+Raw data: [network-benchmark.json](../evidence/network-benchmark.json). Repeat it with `npx tsx scripts/benchmark.mts 90`. It only reads and needs no key.
+
 ## Recovery delay
 
 The testnet run used the shortest delay the contract allows, 10 minutes, and waited it out. The app suggests 24 hours.
 
 ## Not measured
 
-Recovery time after an RPC outage, results from another RPC, and fees under load.
+A real RPC outage or testnet restart, results from another RPC or location, and fees under load. Outages and restarts are simulated on a local chain in the tests.

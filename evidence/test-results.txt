@@ -1,14 +1,634 @@
-# Test run at commit ce236590ee2aacd0068cd05b882739e5d2f16eaf
-# 2026-12-23T11:52:10Z, macOS 15.6 arm64, node v24.18.0, forge Version: 1.8.4
-# Contracts and unit tests run on a local chain, not on QMS Testnet.
+# Test run at commit 6d6ae3a5a7e1ec4d11d628146b843d6088a3a5fe
+# 2026-12-23T13:12:42Z, macOS 15.6 arm64, node v24.18.0, forge Version: 1.8.4
+# Contracts, unit and browser tests run on a local chain, not on QMS Testnet.
+# The local folder is shown as <repo>. Nothing else in the output was changed, except that colours are removed.
 
-$ forge test
+$ forge fmt --check
+
+[exit 0]
+
+$ forge build
+
+No files changed, compilation skipped
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/validators/ECDSAValidator.sol:16:32
+   │
+16 │         uint256 word = uint256(bytes32(config));
+   │                                ━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'bytes32' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ src/AccountFactory.sol:23:38
+   │
+23 │     constructor(bytes32 instanceId_, address ecdsaValidator) {
+   │                                      ━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ src/modules/RecoveryModule.sol:62:9
+   │
+62 │         nonReentrant
+   │         ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ src/modules/RecoveryModule.sol:66:13
+   │
+66 │         if (expiry <= block.timestamp + recoveryDelay || expiry > block.timestamp + MAX_PROPOSAL_LIFETIME) {
+   │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ src/modules/RecoveryModule.sol:66:58
+   │
+66 │         if (expiry <= block.timestamp + recoveryDelay || expiry > block.timestamp + MAX_PROPOSAL_LIFETIME) {
+   │                                                          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+   ╭▸ src/AccountFactory.sol:35:9
+   │
+35 │         emit AccountCreated(account, msg.sender, config.validator, configHash);
+   │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ src/modules/RecoveryModule.sol:95:72
+   │
+95 │     function approveRecovery(bytes32 proposalId) external onlyGuardian nonReentrant {
+   │                                                                        ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ src/modules/PolicyModule.sol:62:60
+   │
+62 │     function voteFreeze(bool freeze) external onlyGuardian nonReentrant {
+   │                                                            ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/modules/RecoveryModule.sol:104:13
+    │
+104 │         if (block.timestamp < proposal.executeAfter) revert DelayNotElapsed(proposal.executeAfter);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ src/modules/RecoveryModule.sol:115:75
+    │
+115 │     function voteCancelRecovery(bytes32 proposalId) external onlyGuardian nonReentrant {
+    │                                                                           ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ src/modules/AccountStorage.sol:53:38
+   │
+53 │     constructor(bytes32 instanceId_, address ecdsaValidator_) EIP712("QGuardAccount", "1") {
+   │                                      ━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ src/modules/AccountStorage.sol:69:13
+   │
+69 │         if (block.timestamp > auth.deadline) revert SignatureExpired();
+   │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ src/modules/AccountStorage.sol:87:53
+   │
+87 │             bool usable = approval.usableAt != 0 && block.timestamp >= approval.usableAt && approval.epoch == keyEpoch
+   │                                                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+   ╭▸ src/modules/PolicyModule.sol:96:70
+   │
+96 │             if (guardian == address(0) || guardian == address(this)) revert InvalidGuardian(guardian);
+   │                                                                      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+   ╭▸ src/modules/PolicyModule.sol:97:49
+   │
+97 │             if (_isGuardian[version][guardian]) revert DuplicateGuardian(guardian);
+   │                                                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/modules/RecoveryModule.sol:126:17
+    │
+126 │             if (executeAfter >= proposal.expiry) revert InvalidExpiry();
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/modules/RecoveryModule.sol:127:37
+    │
+127 │             proposal.executeAfter = uint64(executeAfter);
+    │                                     ━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/QGuardAccount.sol:277:9
+    │
+277 │         emit Executed(nonce_, keyEpoch, target, value, keccak256(data));
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/modules/RecoveryModule.sol:141:13
+    │
+141 │         if (block.timestamp > proposal.expiry) revert ProposalExpired();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[calls-loop]: external call inside a loop
+    ╭▸ src/QGuardAccount.sol:279:29
+    │
+279 │         (success, result) = target.call{value: value}(data);
+    │                             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/calls-loop
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ src/QGuardAccount.sol:274:38
+    │
+274 │         if (target == address(this)) revert SelfCallNotAllowed();
+    │                                      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ src/QGuardAccount.sol:276:58
+    │
+276 │         if (data.length != 0 && target.code.length == 0) revert TargetHasNoCode(target);
+    │                                                          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ src/QGuardAccount.sol:281:37
+    │
+281 │             if (result.length == 0) revert CallFailed();
+    │                                     ━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ src/QGuardAccount.sol:283:17
+    │
+283 │                 revert(add(result, 32), mload(result))
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/modules/AccountStorage.sol:101:9
+    │
+101 │         emit ValidatorRotated(oldValidator, newValidator, newEpoch, _configHash(newValidator, newConfig));
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/QGuardAccount.sol:195:9
+    │
+195 │         emit ValidatorApproved(validator_, codeHash, usableAt, keyEpoch);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/QGuardAccount.sol:194:70
+    │
+194 │         validatorApprovals[validator_] = ValidatorApproval(codeHash, uint64(usableAt), uint64(keyEpoch));
+    │                                                                      ━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/QGuardAccount.sol:194:88
+    │
+194 │         validatorApprovals[validator_] = ValidatorApproval(codeHash, uint64(usableAt), uint64(keyEpoch));
+    │                                                                                        ━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/modules/PolicyModule.sol:102:9
+    │
+102 │         emit GuardiansUpdated(version, guardians_, threshold);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+   ╭▸ src/modules/PolicyModule.sol:85:9
+   │
+85 │         emit FreezeChanged(state != FreezeState.None, reasonCode);
+   │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/modules/RecoveryModule.sol:134:9
+    │
+134 │         emit RecoveryCancelled(proposalId);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[arbitrary-send-eth]: ETH is sent to a user-controlled destination; restrict the destination or the caller
+    ╭▸ src/QGuardAccount.sol:279:29
+    │
+279 │         (success, result) = target.call{value: value}(data);
+    │                             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/arbitrary-send-eth
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:296:83
+    │
+296 │         return account.proposeRecovery(address(ecdsa), abi.encode(signer), uint64(block.timestamp + 7 days));
+    │                                                                                   ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/fuzz/Account.fuzz.t.sol:76:13
+    │
+ 76 │             vm.warp(block.timestamp + gaps[i]);
+    │             ────────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/fuzz/Account.fuzz.t.sol:74:32
+   │
+74 │         uint256 executeAfter = block.timestamp + DELAY;
+   │                                ━━━━━━━━━━━━━━━
+75 │         for (uint256 i; i < gaps.length; ++i) {
+76 │             vm.warp(block.timestamp + gaps[i]);
+   │             ────────────────────────────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/fuzz/Account.fuzz.t.sol:76:21
+   │
+76 │             vm.warp(block.timestamp + gaps[i]);
+   │             ────────━━━━━━━━━━━━━━━─────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.number` may be reused across `vm.roll`
+   ╭▸ test/fuzz/Account.fuzz.t.sol:77:21
+   │
+77 │             vm.roll(block.number + (gaps[i] % 3 == 0 ? 0 : gaps[i]));
+   │             ────────━━━━━━━━━━━━──────────────────────────────────── `vm.roll` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockNumber()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/fuzz/Account.fuzz.t.sol:78:17
+   │
+76 │             vm.warp(block.timestamp + gaps[i]);
+   │             ────────────────────────────────── `vm.warp` changes this environment here
+77 │             vm.roll(block.number + (gaps[i] % 3 == 0 ? 0 : gaps[i]));
+78 │             if (block.timestamp >= executeAfter) {
+   │                 ━━━━━━━━━━━━━━━
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/fuzz/Account.fuzz.t.sol:159:32
+    │
+159 │         uint256 executeAfter = block.timestamp + delay;
+    │                                ━━━━━━━━━━━━━━━
+160 │         vm.warp(block.timestamp + waited);
+    │         ───────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:74:58
+    │
+ 74 │         return Auth(account.nonce(), account.keyEpoch(), block.timestamp + 1 hours);
+    │                                                          ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Account.t.sol:408:9
+    │
+408 │         vm.warp(block.timestamp + 2 days);
+    │         ───────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/unit/Account.t.sol:408:17
+    │
+408 │         vm.warp(block.timestamp + 2 days);
+    │         ────────━━━━━━━━━━━━━━━────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:74:58
+    │
+ 74 │         return Auth(account.nonce(), account.keyEpoch(), block.timestamp + 1 hours);
+    │                                                          ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Account.t.sol:435:9
+    │
+435 │         vm.warp(block.timestamp + 2 days);
+    │         ───────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/unit/Account.t.sol:435:17
+    │
+435 │         vm.warp(block.timestamp + 2 days);
+    │         ────────━━━━━━━━━━━━━━━────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.revertToState`
+    ╭▸ test/Base.t.sol:74:58
+    │
+ 74 │         return Auth(account.nonce(), account.keyEpoch(), block.timestamp + 1 hours);
+    │                                                          ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Account.t.sol:441:9
+    │
+441 │         vm.revertToState(snapshot);
+    │         ────────────────────────── `vm.revertToState` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/unit/Account.t.sol:442:17
+    │
+442 │         vm.warp(block.timestamp + 2 days);
+    │         ────────━━━━━━━━━━━━━━━────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.chainid` may be reused across `vm.revertToState`
+    ╭▸ test/Base.t.sol:60:36
+    │
+ 60 │         return signOn(key, target, block.chainid, structHash);
+    │                                    ━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Account.t.sol:441:9
+    │
+441 │         vm.revertToState(snapshot);
+    │         ────────────────────────── `vm.revertToState` changes this environment here
+    │
+    ├ help: capture it with `vm.getChainId()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/unit/Recovery.t.sol:45:32
+   │
+45 │         uint256 executeAfter = block.timestamp + DELAY;
+   │                                ━━━━━━━━━━━━━━━
+46 │         vm.warp(executeAfter - 1);
+   │         ───────────────────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:296:83
+    │
+296 │         return account.proposeRecovery(address(ecdsa), abi.encode(signer), uint64(block.timestamp + 7 days));
+    │                                                                                   ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Recovery.t.sol:58:9
+    │
+ 58 │         vm.warp(block.timestamp + DELAY);
+    │         ──────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/unit/Recovery.t.sol:58:17
+   │
+58 │         vm.warp(block.timestamp + DELAY);
+   │         ────────━━━━━━━━━━━━━━━───────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:296:83
+    │
+296 │         return account.proposeRecovery(address(ecdsa), abi.encode(signer), uint64(block.timestamp + 7 days));
+    │                                                                                   ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Recovery.t.sol:74:9
+    │
+ 74 │         vm.warp(block.timestamp + DELAY);
+    │         ──────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/Base.t.sol:74:58
+   │
+74 │         return Auth(account.nonce(), account.keyEpoch(), block.timestamp + 1 hours);
+   │                                                          ━━━━━━━━━━━━━━━
+   │
+   ⸬  test/unit/Recovery.t.sol:74:9
+   │
+74 │         vm.warp(block.timestamp + DELAY);
+   │         ──────────────────────────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/unit/Recovery.t.sol:74:17
+   │
+74 │         vm.warp(block.timestamp + DELAY);
+   │         ────────━━━━━━━━━━━━━━━───────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:296:83
+    │
+296 │         return account.proposeRecovery(address(ecdsa), abi.encode(signer), uint64(block.timestamp + 7 days));
+    │                                                                                   ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Recovery.t.sol:79:9
+    │
+ 79 │         vm.warp(block.timestamp + 7 days + 1);
+    │         ───────────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ test/unit/Recovery.t.sol:79:17
+   │
+79 │         vm.warp(block.timestamp + 7 days + 1);
+   │         ────────━━━━━━━━━━━━━━━────────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:296:83
+    │
+296 │         return account.proposeRecovery(address(ecdsa), abi.encode(signer), uint64(block.timestamp + 7 days));
+    │                                                                                   ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Recovery.t.sol:123:9
+    │
+123 │         vm.warp(block.timestamp + DELAY);
+    │         ──────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/unit/Recovery.t.sol:123:17
+    │
+123 │         vm.warp(block.timestamp + DELAY);
+    │         ────────━━━━━━━━━━━━━━━───────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Base.t.sol:296:83
+    │
+296 │         return account.proposeRecovery(address(ecdsa), abi.encode(signer), uint64(block.timestamp + 7 days));
+    │                                                                                   ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/unit/Recovery.t.sol:251:9
+    │
+251 │         vm.warp(block.timestamp + DELAY);
+    │         ──────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/unit/Recovery.t.sol:251:17
+    │
+251 │         vm.warp(block.timestamp + DELAY);
+    │         ────────━━━━━━━━━━━━━━━───────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+[exit 0]
+
+$ FOUNDRY_PROFILE=ci forge test
+
+No files changed, compilation skipped
+
+Ran 10 tests for test/unit/Limits.t.sol:LimitsTest
+[PASS] test_copiedCreationChangesNothing() (gas: 1040468060)
+[PASS] test_factoryRejectsBadSetup() (gas: 5920)
+[PASS] test_frozenByGuardiansTheKeyCannotReplaceThem() (gas: 257612)
+[PASS] test_limit_cloneMadeOutsideTheFactoryIsUnusable() (gas: 217923)
+[PASS] test_limit_freezeVotesDoNotExpire() (gas: 194179)
+[PASS] test_limit_keyHolderCanReplaceGuardiansBeforeTheyFreeze() (gas: 329419)
+[PASS] test_limit_keyHolderCanVoidPendingFreezeVotes() (gas: 520962)
+[PASS] test_limit_relayerChoosesTheGas() (gas: 798817)
+[PASS] test_testTokenMintLimit() (gas: 106592)
+[PASS] test_viewsMatchWhatTheAppReads() (gas: 462227)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 20.72ms (6.42ms CPU time)
 
 Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
   snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
 Ran 1 test for test/integration/Gas.t.sol:GasTest
 [PASS] test_gas() (gas: 2231725)
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 19.10ms (6.62ms CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 20.91ms (6.79ms CPU time)
+
+Ran 22 tests for test/unit/Account.t.sol:AccountTest
+[PASS] test_ACC01_factoryCreatesConfiguredAccount() (gas: 120616)
+[PASS] test_ACC01_predictedAddressCommitsToTheWholeConfig() (gas: 1040468399)
+[PASS] test_ACC02_cannotReinitialize() (gas: 138064)
+[PASS] test_ACC03_factoryAndDeployerHaveNoPower() (gas: 194903)
+[PASS] test_AUTH01_executesNativeAndErc20() (gas: 1903697)
+[PASS] test_AUTH02_wrongKeyChainAccountOrInstance() (gas: 616203)
+[PASS] test_AUTH03_replay() (gas: 179213)
+[PASS] test_AUTH04_deadline() (gas: 177485)
+[PASS] test_AUTH05_relayerCannotAlterAnything() (gas: 1060808)
+[PASS] test_AUTH06_rotationKeepsAddressAndAssets() (gas: 1048338)
+[PASS] test_AUTH07_oldKeyFailsOnEveryPath() (gas: 1231775)
+[PASS] test_AUTH08_reentrancyIsBlocked() (gas: 1053179)
+[PASS] test_QMS14_signatureDiesWithItsDeployment() (gas: 611977)
+[PASS] test_QMS15_unshippedSchemeCannotBeInstalled() (gas: 522209)
+[PASS] test_batchIsAtomicAndRejectsSelfCalls() (gas: 1177268)
+[PASS] test_erc1271IsBoundToTheAccount() (gas: 536884)
+[PASS] test_extraValidatorWaitsAndExpiresWithTheEpoch() (gas: 963632)
+[PASS] test_failedCallRevertsEverything() (gas: 461131)
+[PASS] test_malformedAndMalleableSignatures() (gas: 286710)
+[PASS] test_rejectsBadCreationConfig() (gas: 777514)
+[PASS] test_rotationNeedsProofFromTheNewKey() (gas: 198518)
+[PASS] test_selfCallRejected() (gas: 104986)
+Suite result: ok. 22 passed; 0 failed; 0 skipped; finished in 36.00ms (21.67ms CPU time)
 
 Ran 16 tests for test/unit/Recovery.t.sol:RecoveryTest
 [PASS] test_FRZ01_frozenAccountCannotExecute() (gas: 397388)
@@ -27,44 +647,7 @@ Ran 16 tests for test/unit/Recovery.t.sol:RecoveryTest
 [PASS] test_ownerVetoWorksDuringGuardianFreeze() (gas: 655264)
 [PASS] test_proposalBounds() (gas: 454982)
 [PASS] test_stolenKeyScenario() (gas: 845338)
-Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 53.11ms (16.24ms CPU time)
-
-Ran 9 tests for test/fuzz/Account.fuzz.t.sol:AccountFuzzTest
-[PASS] testFuzz_MIG02_amountsAreExact(uint256,uint256,bool) (runs: 512, μ: 899726, ~: 899860)
-[PASS] testFuzz_QMS13_prevrandaoIsIrrelevant(uint256) (runs: 512, μ: 446641, ~: 446641)
-[PASS] testFuzz_deadlineBoundary(uint256,uint256) (runs: 512, μ: 109922, ~: 145476)
-[PASS] testFuzz_epochMustMatch(uint256) (runs: 512, μ: 76040, ~: 75987)
-[PASS] testFuzz_guardianSetRules(uint8,uint8,uint8) (runs: 512, μ: 130622, ~: 106487)
-[PASS] testFuzz_nonceMustMatch(uint256) (runs: 512, μ: 73906, ~: 73856)
-[PASS] testFuzz_onlyTheOwnerKeySigns(uint256,uint96) (runs: 512, μ: 89142, ~: 89094)
-[PASS] testFuzz_randomSignatureBytes(bytes) (runs: 512, μ: 77747, ~: 77515)
-[PASS] testFuzz_recoveryDelayBoundary(uint256,uint256) (runs: 512, μ: 811074, ~: 800242)
-Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 167.35ms (793.43ms CPU time)
-
-Ran 22 tests for test/unit/Account.t.sol:AccountTest
-[PASS] test_ACC01_factoryCreatesConfiguredAccount() (gas: 120616)
-[PASS] test_ACC01_predictedAddressCommitsToTheWholeConfig() (gas: 1040468399)
-[PASS] test_ACC02_cannotReinitialize() (gas: 138064)
-[PASS] test_ACC03_factoryAndDeployerHaveNoPower() (gas: 194903)
-[PASS] test_AUTH01_executesNativeAndErc20() (gas: 1903697)
-[PASS] test_AUTH02_wrongKeyChainAccountOrInstance() (gas: 616203)
-[PASS] test_AUTH03_replay() (gas: 179213)
-[PASS] test_AUTH04_deadline() (gas: 177485)
-[PASS] test_AUTH05_relayerCannotAlterAnything() (gas: 1060808)
-[PASS] test_AUTH06_rotationKeepsAddressAndAssets() (gas: 1048338)
-[PASS] test_AUTH07_oldKeyFailsOnEveryPath() (gas: 1231775)
-[PASS] test_AUTH08_reentrancyIsBlocked() (gas: 1053191)
-[PASS] test_QMS14_signatureDiesWithItsDeployment() (gas: 611977)
-[PASS] test_QMS15_unshippedSchemeCannotBeInstalled() (gas: 522209)
-[PASS] test_batchIsAtomicAndRejectsSelfCalls() (gas: 1177268)
-[PASS] test_erc1271IsBoundToTheAccount() (gas: 536884)
-[PASS] test_extraValidatorWaitsAndExpiresWithTheEpoch() (gas: 963632)
-[PASS] test_failedCallRevertsEverything() (gas: 461131)
-[PASS] test_malformedAndMalleableSignatures() (gas: 286710)
-[PASS] test_rejectsBadCreationConfig() (gas: 777514)
-[PASS] test_rotationNeedsProofFromTheNewKey() (gas: 198518)
-[PASS] test_selfCallRejected() (gas: 104986)
-Suite result: ok. 22 passed; 0 failed; 0 skipped; finished in 167.39ms (35.55ms CPU time)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 406.00ms (18.20ms CPU time)
 
 Ran 2 tests for test/invariant/Account.invariant.t.sol:AccountInvariantTest
 [PASS]
@@ -72,6 +655,7 @@ AccountInvariantTest invariants:
 [PASS] invariant_assetsOnlyLeaveThroughSignedCalls
 [PASS] invariant_codeAndIdentityAreFixed
 [PASS] invariant_epochMovesOncePerKeyChange
+[PASS] invariant_guardianSetIsAlwaysUsable
 [PASS] invariant_nonceCountsOwnerOperations
 [PASS] invariant_policyIsNeverViolated
  AccountInvariantTest invariants (runs: 64, calls: 4096, reverts: 0)
@@ -79,82 +663,242 @@ AccountInvariantTest invariants:
 ╭----------+------------------+-------+---------+----------╮
 | Contract | Selector         | Calls | Reverts | Discards |
 +==========================================================+
-| Handler  | approve          | 505   | 0       | 0        |
+| Handler  | approve          | 302   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | execute          | 456   | 0       | 0        |
+| Handler  | approveValidator | 288   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | freezeByGuardian | 446   | 0       | 0        |
+| Handler  | cancelByGuardian | 319   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | freezeByOwner    | 467   | 0       | 0        |
+| Handler  | cancelByOwner    | 271   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | pass             | 417   | 0       | 0        |
+| Handler  | changeGuardians  | 285   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | propose          | 455   | 0       | 0        |
+| Handler  | execute          | 280   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | recover          | 453   | 0       | 0        |
+| Handler  | executeBatch     | 311   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | rotate           | 436   | 0       | 0        |
+| Handler  | freezeByGuardian | 309   | 0       | 0        |
 |----------+------------------+-------+---------+----------|
-| Handler  | strangerVotes    | 461   | 0       | 0        |
+| Handler  | freezeByOwner    | 289   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | pass             | 294   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | propose          | 327   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | recover          | 284   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | rotate           | 263   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | strangerActs     | 274   | 0       | 0        |
 ╰----------+------------------+-------+---------+----------╯
 
-[PASS] test_handlerReachesRecovery() (gas: 900237)
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 662.31ms (647.15ms CPU time)
+[PASS] test_handlerReachesEveryOutcome() (gas: 2897418)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.67s (1.65s CPU time)
 
-Ran 5 test suites in 680.09ms (1.07s CPU time): 50 tests passed, 0 failed, 0 skipped (50 total tests)
+Ran 12 tests for test/fuzz/Account.fuzz.t.sol:AccountFuzzTest
+[PASS] testFuzz_MIG02_amountsAreExact(uint256,uint256,bool) (runs: 2000, μ: 899875, ~: 900005)
+[PASS] testFuzz_QMS12_unevenBlocks(uint16[12]) (runs: 2000, μ: 759943, ~: 814848)
+[PASS] testFuzz_QMS13_prevrandaoIsIrrelevant(uint256) (runs: 2000, μ: 446721, ~: 446721)
+[PASS] testFuzz_anyChangedFieldIsRefused(address,uint256,bytes,uint8,uint256) (runs: 2000, μ: 91904, ~: 91736)
+[PASS] testFuzz_batchMovesExactlyWhatWasSigned(uint96[4],uint8) (runs: 2000, μ: 259936, ~: 253116)
+[PASS] testFuzz_deadlineBoundary(uint256,uint256) (runs: 2000, μ: 107952, ~: 73179)
+[PASS] testFuzz_epochMustMatch(uint256) (runs: 2000, μ: 76092, ~: 76041)
+[PASS] testFuzz_guardianSetRules(uint8,uint8,uint8) (runs: 2000, μ: 128566, ~: 106466)
+[PASS] testFuzz_nonceMustMatch(uint256) (runs: 2000, μ: 73998, ~: 73947)
+[PASS] testFuzz_onlyTheOwnerKeySigns(uint256,uint96) (runs: 2000, μ: 89281, ~: 89233)
+[PASS] testFuzz_randomSignatureBytes(bytes) (runs: 2000, μ: 77890, ~: 77653)
+[PASS] testFuzz_recoveryDelayBoundary(uint256,uint256) (runs: 2000, μ: 812029, ~: 800275)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 6.26s (16.43s CPU time)
+
+Ran 6 test suites in 6.27s (8.41s CPU time): 63 tests passed, 0 failed, 0 skipped (63 total tests)
+[exit 0]
+
+$ FORGE_SNAPSHOT_CHECK=true forge test --match-test test_gas
+
+No files changed, compilation skipped
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/integration/Gas.t.sol:GasTest
+[PASS] test_gas() (gas: 2231725)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.53ms (1.56ms CPU time)
+
+Ran 1 test suite in 5.58ms (2.53ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+[exit 0]
+
+$ npm run lint
+
+
+> lint
+> npm run lint -w web
+
+
+> web@0.1.0 lint
+> eslint
+
+[exit 0]
+
+$ npm run typecheck
+
+
+> typecheck
+> npm run typecheck -w web
+
+
+> web@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+[exit 0]
 
 $ npm test
 
- RUN  v5.1.2 ~/Downloads/QMS/apps/web
 
- ✓ test/logic.test.ts > finality > FIN-01: mined is not final 2ms
- ✓ test/logic.test.ts > finality > FIN-02: final when canonical and at or below the finalized head 0ms
- ✓ test/logic.test.ts > finality > FIN-03: a timeout is unknown, never success 0ms
- ✓ test/logic.test.ts > finality > QMS-08: a stalled finalized head keeps waiting however far latest moves 0ms
- ✓ test/logic.test.ts > finality > FIN-04 / QMS-10: a different canonical hash means reconcile 1ms
- ✓ test/logic.test.ts > finality > QMS-09: reverted can be final and is still a failure 0ms
- ✓ test/logic.test.ts > finality > reports a missing receipt as pending 0ms
- ✓ test/logic.test.ts > network identity > QMS-01: right chain ID with another genesis blocks writing 0ms
- ✓ test/logic.test.ts > network identity > wrong chain, missing deployment and dead RPC are told apart 0ms
- ✓ test/logic.test.ts > fees > QMS-05: the reserve follows the base fee 0ms
- ✓ test/logic.test.ts > fees > QMS-06: the maximum never goes below zero 0ms
- ✓ test/logic.test.ts > plan state > offers nothing while a step may be in flight 0ms
- ✓ test/logic.test.ts > plan state > MIG-04: resumes at the step that failed and skips the finished one 0ms
- ✓ test/logic.test.ts > plan state > derives every status 0ms
- ✓ test/logic.test.ts > plan state > changes its ID with any term of the plan 2ms
- ✓ test/logic.test.ts > scanner rules > recognizes account types from bytecode 0ms
- ✓ test/logic.test.ts > scanner rules > UI-02: an unread balance is reported as unknown 0ms
- ✓ test/logic.test.ts > errors > names what happened 0ms
- ✓ test/chain.test.ts > signatures made by the app are accepted by the contract > creates, executes, freezes, changes guardians, rotates and cancels a recovery 260ms
- ✓ test/chain.test.ts > network check > accepts the deployment and notices replaced code 9ms
- ✓ test/chain.test.ts > scanner > reads balances, approvals and proves key exposure from a signature 61ms
- ✓ test/chain.test.ts > scanner > QMS-02: works without Multicall3 and keeps failed reads unknown 25ms
- ✓ test/chain.test.ts > scanner > says what is missing when the explorer is down 8ms
- ✓ test/chain.test.ts > migration > MIG-01 / MIG-02 / FIN: moves two tokens and QMS, then verifies and reports 263ms
- ✓ test/chain.test.ts > migration > MIG-04: a failing second step leaves a partial plan that resumes without repeating 416ms
- ✓ test/chain.test.ts > migration > MIG-06: refuses a token that keeps a fee 165ms
- ✓ test/chain.test.ts > migration > MIG-03: refuses amounts the source cannot cover, and unsafe destinations 79ms
- ✓ test/chain.test.ts > migration > QMS-05 / QMS-14: asks for a new amount when fees rise, and drops plans from another deployment 182ms
- ✓ test/chain.test.ts > migration > MIG-05 / UI-03: recovers a lost hash by nonce and spots a replacement 171ms
- ✓ test/chain.test.ts > migration > QMS-11: a reward in the balance is not counted as migrated 149ms
-
- Test Files  2 passed (2)
-      Tests  30 passed (30)
-   Start at  18:52:12
-   Duration  6.11s (tests 92%, import 8%, transform 1%)
+> test
+> npm run test -w web
 
 
-$ npx playwright test
-  ✓   2 e2e/app.spec.ts:221:1 › a wallet on another genesis cannot send (2.1s)
-  ✓   5 e2e/app.spec.ts:247:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.4s)
-  ✓   4 e2e/app.spec.ts:234:1 › a dead RPC blocks sending and never shows a zero balance (8.0s)
-  ✓   1 e2e/app.spec.ts:212:1 › the landing page leads into the app and the docs (11.1s)
-  ✓   6 e2e/app.spec.ts:291:3 › every page fits and is accessible: 1920 (36.0s)
-  ✓   7 e2e/app.spec.ts:291:3 › every page fits and is accessible: 1440 (36.8s)
-  ✓   8 e2e/app.spec.ts:291:3 › every page fits and is accessible: 1024 (34.3s)
-  ✓   3 e2e/app.spec.ts:34:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (1.1m)
-  ✓   9 e2e/app.spec.ts:291:3 › every page fits and is accessible: 768 (26.7s)
-  ✓  10 e2e/app.spec.ts:291:3 › every page fits and is accessible: 390 (26.2s)
-  ✓  11 e2e/app.spec.ts:291:3 › every page fits and is accessible: 375 (26.3s)
-  ✓  12 e2e/app.spec.ts:291:3 › every page fits and is accessible: 320 (18.7s)
-  12 passed (1.7m)
+> web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/apps/web
+
+
+ Test Files  4 passed (4)
+      Tests  59 passed (59)
+   Start at  20:12:57
+   Duration  22.88s (tests 96%, import 3%)
+
+[exit 0]
+
+$ npm run build
+
+
+> build
+> npm run build -w web
+
+
+> web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 106ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1937ms
+  Running TypeScript ...
+  Finished TypeScript in 8.2s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/15) ...
+  Generating static pages using 7 workers (3/15) 
+  Generating static pages using 7 workers (7/15) 
+  Generating static pages using 7 workers (11/15) 
+✓ Generating static pages using 7 workers (15/15) in 326ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/accounts/[address]
+├ ƒ /api/migrations/plan
+├ ƒ /api/network
+├ ƒ /api/scan/[address]
+├ ƒ /api/transactions/[hash]
+├ ○ /app
+├ ○ /app/account
+├ ○ /app/activity
+├ ○ /app/assets
+├ ○ /app/migration
+├ ○ /app/recovery
+├ ○ /app/scanner
+├ ○ /app/security
+├ ○ /docs
+└ ○ /icon.svg
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+[exit 0]
+
+$ npm audit --audit-level=high
+
+found 0 vulnerabilities
+[exit 0]
+
+$ npx playwright test --reporter=list
+
+
+Running 17 tests using 2 workers
+
+(node:27311) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27310) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/app.spec.ts:213:1 › the landing page leads into the app and the docs (6.1s)
+  ✓   3 e2e/app.spec.ts:222:1 › a wallet on another genesis cannot send (996ms)
+  ✓   4 e2e/app.spec.ts:258:1 › a wallet on another genesis cannot sign either (5.0s)
+  ✓   5 e2e/app.spec.ts:274:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (8.9s)
+  ✓   6 e2e/app.spec.ts:305:1 › a failed transaction is shown as failed, also once it is final (4.5s)
+  ✓   7 e2e/app.spec.ts:322:1 › a testnet restart while the app is open stops sending (917ms)
+  ✓   8 e2e/app.spec.ts:346:1 › a rate-limited RPC is named, and nothing reads as zero (3.2s)
+  ✓   9 e2e/app.spec.ts:357:1 › a dead RPC blocks sending and never shows a zero balance (3.3s)
+  ✓  10 e2e/app.spec.ts:370:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.3s)
+  ✓  11 e2e/app.spec.ts:414:3 › every page fits and is accessible: 1920 (19.4s)
+  ✓   2 e2e/app.spec.ts:35:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (56.7s)
+  ✓  12 e2e/app.spec.ts:414:3 › every page fits and is accessible: 1440 (20.5s)
+  ✓  13 e2e/app.spec.ts:414:3 › every page fits and is accessible: 1024 (20.6s)
+  ✓  14 e2e/app.spec.ts:414:3 › every page fits and is accessible: 768 (15.7s)
+  ✓  15 e2e/app.spec.ts:414:3 › every page fits and is accessible: 390 (15.4s)
+  ✓  16 e2e/app.spec.ts:414:3 › every page fits and is accessible: 375 (16.7s)
+  ✓  17 e2e/app.spec.ts:414:3 › every page fits and is accessible: 320 (16.7s)
+
+  17 passed (2.1m)
+[exit 0]
+
+$ python3 scripts/mutation-check.py
+
+caught           signature not checked
+caught           nonce not checked
+caught           nonce not consumed
+caught           epoch not checked
+caught           deadline not checked
+caught           epoch does not move
+caught           any validator allowed
+caught           approval survives an epoch
+caught           approval has no delay
+caught           implementation can be claimed
+caught           reinitialize allowed
+caught           execute ignores freeze
+caught           batch ignores freeze
+caught           rotate ignores guardian freeze
+caught           ERC-1271 ignores freeze
+caught           self-call allowed
+caught           no possession proof
+caught           owner lifts guardian freeze
+caught           call failure ignored
+caught           instance not signed
+caught           guardian counted twice
+caught           anyone is a guardian
+caught           one guardian can freeze
+caught           freeze votes carry over
+caught           duplicate guardian accepted
+caught           recovery skips delay
+caught           recovery skips threshold
+caught           stale proposal accepted
+caught           closed proposal accepted
+caught           expired proposal accepted
+caught           former guardian still counts
+caught           one guardian can cancel
+caught           batch hides a failed call
+caught           batch amounts not signed
+caught           anyone can initialize a clone
+caught           any signer accepted
+caught           address ignores config
+
+37/37 caught
+[exit 0]

@@ -7,7 +7,7 @@ State on 2026-12-24. Nothing described here is deployed, no post-quantum validat
 | Question | Answer |
 |---|---|
 | Can a QMS Testnet account use a post-quantum key natively? | **BLOCKED.** QMS says there is no way to upgrade an account on this testnet. |
-| Does QMS have a precompile that checks post-quantum signatures? | **BLOCKED.** None is documented, and none exists at the 32 addresses checked. The white paper names one as a possible direction. |
+| Does QMS have a precompile that checks post-quantum signatures? | **BLOCKED.** None is documented, and none exists at the 33 addresses checked. The white paper names one as a possible direction. |
 | Can a contract on QMS check a real ML-DSA or SLH-DSA signature? | **Yes, tested.** QMS nodes accepted valid signatures and refused broken ones, in read-only calls. |
 | Does the QGuard account accept such a validator without changes? | **Yes, tested locally** with the unmodified account contract. |
 | Has a post-quantum signature been checked in a real QMS transaction? | **No.** See [simulation and transaction](#simulation-and-transaction). |
@@ -22,7 +22,7 @@ Post-quantum finality is a different thing. QMS finalizers sign blocks with ML-D
 - The white paper, section 6.3, describes the way QGuard takes: "A smart account whose code requires a PQ signature on every transaction is effectively a PQ-secure wallet, even if the execution layer offers only non-PQ signatures for transactions." It adds that such a check costs much more in a contract than a native one.
 - The same section says QMS plans to freeze accounts that were not upgraded, once wallets, bridges and exchanges support post-quantum accounts. No date is given.
 - Section 10.2 lists a precompile for post-quantum signatures among possible directions, without an address, format or date.
-- No precompile exists at `0x12` to `0x2f`, `0x101` and `0x102` ([data](../evidence/pq-research/precompiles.json)). Calling each of them costs what an empty address costs, while SHA-256 and P-256, the controls, stood out at once. The range includes the addresses that these Ethereum drafts propose:
+- No precompile exists at `0x12` to `0x2f` and `0x101` to `0x103` ([data](../evidence/pq-research/precompiles.json)). Calling each of them costs what an empty address costs, while SHA-256 and P-256, the controls, stood out at once. `0x101` to `0x103` are the addresses that receive the block fees. The range includes the addresses that these Ethereum drafts propose:
 
 | Draft | Covers | Address | Price |
 |---|---|---|---:|

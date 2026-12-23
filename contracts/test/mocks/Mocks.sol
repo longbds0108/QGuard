@@ -94,6 +94,15 @@ contract FeeToken is MockERC20 {
 }
 
 /// @dev Can be switched to fail, to stop a migration half way.
+contract FalseToken is MockERC20 {
+    constructor() MockERC20(18) {}
+
+    function transfer(address to, uint256 value) public override returns (bool) {
+        super.transfer(to, value);
+        return false;
+    }
+}
+
 contract PausableToken is MockERC20 {
     bool public paused;
 

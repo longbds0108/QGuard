@@ -2,7 +2,7 @@
 
 **Protected:** assets in the account, control of its key, the guardian set, and the accuracy of plans and reports.
 
-**Considered:** callers without permission, an old or stolen key, a relayer that changes data, colluding guardians, false RPC data, non-standard tokens, and a testnet restart.
+**Considered:** callers without permission, an old or stolen key, a relayer that changes data, colluding guardians, false or missing RPC data, non-standard tokens, a testnet restart, a wallet that stops answering, changed dependencies, and developers who use the SDK in the wrong way.
 
 | Risk | Defence | Test |
 |---|---|---|
@@ -18,7 +18,18 @@
 | RPC failure read as an empty account | Failed reads are unknown | UI-02, QMS-02, end-to-end test |
 | Paying twice after a lost hash | The transfer is searched for from the suggested nonce onwards, because a wallet may choose another one. It is offered again only when nothing is pending, and checked once more before it is sent | MIG-04, MIG-05, `regression.test.ts`, end-to-end test |
 | Assets sent to an account nobody can use | A destination must be an initialized QGuard clone | `test_limit_cloneMadeOutsideTheFactoryIsUnusable`, `regression.test.ts` |
-| Tokens that keep a fee | Transfer is simulated and refused | MIG-06 |
+| Tokens that keep a fee or report a failure | The transfer is simulated and refused | MIG-06, `chain.test.ts` |
+| A token name that hides a link or script | Escaped in reports and in the app | `regression.test.ts` |
+| Signature changed into a second valid form | The form with a high `s` is refused, and the nonce is used only once | AUTH-03, `Account.t.sol` |
+| Weaker validator installed | Needs the key's approval of the exact code and two days. Guardians can still go back to the built-in one, see below | `Account.t.sol`, `Recovery.t.sol` |
+| One endpoint lies about finality | Final blocks of several endpoints are compared once a minute. A difference stops sending | `rpc.test.ts` |
+| A backup endpoint is on another chain or old | Checked before its first answer and every 30 seconds | `rpc.test.ts` |
+| Transaction sent twice by switching endpoints | The read connection refuses every method that sends. Only the wallet sends | `rpc.test.ts` |
+| Page or browser closed while the wallet is asked | The nonce is saved first, and the transfer is searched for in the next visit | `sessions.spec.ts` |
+| Network changed in the wallet at the last moment | Chain ID and genesis are asked of the wallet right before it signs or sends | `sessions.spec.ts`, `app.spec.ts` |
+| SDK used without its checks | Every write runs the network check and a simulation, and signatures are checked against the expected key. Errors have codes | `sdk.test.ts` |
+| Secrets in the repository | None are needed. The history was scanned | Gitleaks |
+| Changed dependency | Lockfile, no install scripts of our own, CI actions fixed to commits | `npm audit`, OSV-Scanner |
 
 ## What remains
 
@@ -32,7 +43,7 @@
 - **Recovery does not ask the new key for a proof.** Guardians must check the address with the owner.
 - **Freezing does not cancel allowances** the account already gave to other contracts.
 - **The old wallet stays exposed.** Its key still controls anything left there.
-- **Guardians and the key use ECDSA**, so a quantum attacker who can break ECDSA breaks all of it.
-- **The app trusts its RPC** for reads. Reports say `RPC_OBSERVED` for that reason.
+- **Guardians and the key use ECDSA**, so a quantum attacker who can break ECDSA breaks all of it. A post-quantum validator alone would not change that: guardians could still put an ECDSA key back. See the [research](post-quantum-research.md#what-is-missing).
+- **The app trusts its RPC endpoints** for reads. It compares their final blocks, but not every balance, and two of the three endpoints have the same operator. Reports say `RPC_OBSERVED` for that reason.
 - **The website could be replaced.** Wallets show what is signed; compare it with the app.
-- **No independent audit.** [The project's own review](review.md) is not one.
+- **No independent audit.** The project's own reviews ([MVP](review.md), [V0.2](review-v0.2.md)) are not one. The [scope for one](independent-audit-scope.md) is ready.

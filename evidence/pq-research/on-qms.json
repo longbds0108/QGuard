@@ -1,0 +1,127 @@
+{
+  "environment": {
+    "network": "QMS Testnet",
+    "rpc": "https://rpc.testnet.qms.finance",
+    "chainId": 19480,
+    "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
+    "block": "202185",
+    "blockHash": "0xc18f4f97bf78575df69da7ade3fbfc37dbac7333cf8b169a233a569099f3757e",
+    "blockGasLimit": "36000000",
+    "commit": "13f7deb",
+    "signer": "OpenSSL 3.5.7 through Node v24.18.0",
+    "at": "2026-12-23T15:45:45.675Z"
+  },
+  "note": "eth_call with temporary code on QMS nodes. Nothing was deployed and no transaction was sent. Gas is for the validator call alone, without calldata.",
+  "results": [
+    {
+      "algorithm": "ml-dsa-44",
+      "publicKeyBytes": 1312,
+      "signatureBytes": 2420,
+      "runtimeBytes": {
+        "verifier": 14623,
+        "hybridValidator": 2163
+      },
+      "cases": [
+        {
+          "case": "both signatures valid",
+          "accepted": true,
+          "gas": 5770023,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 136,
+            "max": 178
+          }
+        },
+        {
+          "case": "ECDSA only",
+          "accepted": false,
+          "gas": 3565,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 114,
+            "max": 141
+          }
+        },
+        {
+          "case": "post-quantum half with one bit changed",
+          "accepted": false,
+          "gas": 5770155,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 129,
+            "max": 137
+          }
+        },
+        {
+          "case": "ECDSA half of another key",
+          "accepted": false,
+          "gas": 11921,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 114,
+            "max": 118
+          }
+        }
+      ]
+    },
+    {
+      "algorithm": "slh-dsa-sha2-128s",
+      "publicKeyBytes": 32,
+      "signatureBytes": 7856,
+      "runtimeBytes": {
+        "verifier": 7075,
+        "hybridValidator": 2163
+      },
+      "cases": [
+        {
+          "case": "both signatures valid",
+          "accepted": true,
+          "gas": 1963948,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 117,
+            "max": 123
+          }
+        },
+        {
+          "case": "ECDSA only",
+          "accepted": false,
+          "gas": 3565,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 110,
+            "max": 113
+          }
+        },
+        {
+          "case": "post-quantum half with one bit changed",
+          "accepted": false,
+          "gas": 1921588,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 118,
+            "max": 121
+          }
+        },
+        {
+          "case": "ECDSA half of another key",
+          "accepted": false,
+          "gas": 12454,
+          "runs": 5,
+          "failed": 0,
+          "milliseconds": {
+            "median": 123,
+            "max": 152
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -214,6 +214,16 @@ describe("migration", () => {
     ).rejects.toThrow(/differs from the amount sent/);
   });
 
+  it("MIG-06: refuses a token that reports a failure, even if the amount arrives", async () => {
+    const source = await funded();
+    const account = await createAccount(newKey(), [newKey(), newKey(), newKey()]);
+    const token = await deploy("FalseToken");
+    await write(source, token.address, token.abi, "mint", [source.address, 1000n]);
+    await expect(
+      buildPlan({ reader, deployment: d, source: source.address, destination: account, assets: [{ asset: { kind: "erc20", token: token.address, symbol: "NO", decimals: 18 }, amount: 1000n }] }),
+    ).rejects.toThrow(/reported that the transfer failed/);
+  });
+
   it("MIG-03: refuses amounts the source cannot cover, and unsafe destinations", async () => {
     const { source, account, assets } = await setup();
     const build = (over: object) => buildPlan({ reader, deployment: d, source: source.address, destination: account, assets, ...over });

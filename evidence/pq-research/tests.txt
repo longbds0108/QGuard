@@ -1,0 +1,42 @@
+# Commit 13f7deb03bbc95f2638efc5c8bed5b8e828dabe7, 2026-12-23T15:45:47Z
+# Darwin arm64, node v24.18.0, OpenSSL 3.5.7, forge Version: 1.8.4
+# Local EVM, not QMS Testnet. Command: (research/pq) forge test
+No files changed, compilation skipped
+Ran 1 test for test/HybridValidator.t.sol:ConstructorTest
+[PASS] test_anAlgorithmTheVerifierDoesNotKnowIsRefused() (gas: 1620521)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.36ms (1.70ms CPU time)
+Ran 2 tests for test/Vectors.t.sol:VectorsTest
+[PASS] test_nistMlDsa44() (gas: 108104612)
+[PASS] test_nistSlhDsaSha2_128s() (gas: 22695035)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 467.66ms (520.23ms CPU time)
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 11 tests for test/HybridValidator.t.sol:HybridMLDSA44Test
+[PASS] testFuzz_randomBytesAreRefusedAndNeverRevert(bytes,bytes32,bytes) (runs: 64, μ: 23463, ~: 23461)
+[PASS] test_aPostQuantumSignatureIsBoundToItsUse() (gas: 17383701)
+[PASS] test_accountMovesToTheHybridKeyAndSpendsWithIt() (gas: 12124841)
+[PASS] test_brokenEcdsaCannotTakeTheAccountBackToEcdsa() (gas: 6263612)
+[PASS] test_brokenSignaturesAreRefusedAndNeverRevert() (gas: 29605497)
+[PASS] test_configMustNameTheRealKey() (gas: 519947)
+[PASS] test_gas() (gas: 22878561)
+[PASS] test_limit_guardiansCanReplaceTheHybridKeyWithAnEcdsaKey() (gas: 6615049)
+[PASS] test_limit_replacingAHybridKeyNeedsANewApproval() (gas: 12563531)
+[PASS] test_oneHalfIsNeverEnough() (gas: 12904668)
+[PASS] test_theHybridKeyMustProveBothHalvesBeforeItIsInstalled() (gas: 272604)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 1.23s (1.69s CPU time)
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 11 tests for test/HybridValidator.t.sol:HybridSLHDSA128sTest
+[PASS] testFuzz_randomBytesAreRefusedAndNeverRevert(bytes,bytes32,bytes) (runs: 64, μ: 23463, ~: 23461)
+[PASS] test_aPostQuantumSignatureIsBoundToItsUse() (gas: 6122176)
+[PASS] test_accountMovesToTheHybridKeyAndSpendsWithIt() (gas: 4664041)
+[PASS] test_brokenEcdsaCannotTakeTheAccountBackToEcdsa() (gas: 2605791)
+[PASS] test_brokenSignaturesAreRefusedAndNeverRevert() (gas: 14149843)
+[PASS] test_configMustNameTheRealKey() (gas: 146020)
+[PASS] test_gas() (gas: 4799090)
+[PASS] test_limit_guardiansCanReplaceTheHybridKeyWithAnEcdsaKey() (gas: 2884567)
+[PASS] test_limit_replacingAHybridKeyNeedsANewApproval() (gas: 4741118)
+[PASS] test_oneHalfIsNeverEnough() (gas: 8360727)
+[PASS] test_theHybridKeyMustProveBothHalvesBeforeItIsInstalled() (gas: 272012)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 1.58s (6.31s CPU time)
+Ran 4 test suites in 1.59s (3.29s CPU time): 25 tests passed, 0 failed, 0 skipped (25 total tests)

@@ -1,0 +1,8 @@
+# echidna . --contract AccountInvariantTest --config echidna.yaml
+testMode: foundry
+testLimit: 100000
+seqLen: 60
+shrinkLimit: 2000
+workers: 3
+format: text
+cryticArgs: ["--foundry-out-directory", "out"]

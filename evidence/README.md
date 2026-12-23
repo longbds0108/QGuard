@@ -1,5 +1,7 @@
 # Evidence
 
+Files without a version come from the MVP and are kept as they were. Those marked V0.2 name their commit, time and tools in the first lines.
+
 What was run, where, and how to check it. Transactions and test results here come from real runs. Nothing is audited.
 
 | File | What it holds | Where it ran |
@@ -15,6 +17,12 @@ What was run, where, and how to check it. Transactions and test results here com
 | [preflight.txt](preflight.txt) | Network checks made before building | QMS Testnet |
 | [test-results.txt](test-results.txt) | Contract, unit and browser test output | Local chain |
 | [gas-snapshot.txt](gas-snapshot.txt) | Gas per operation | Local EVM |
+| [benchmark/](benchmark/) | V0.2: reads, the SDK, parallel reads and broken connections, one file per run | QMS Testnet |
+| [sdk/](sdk/) | V0.2: tests of the built package | Local chain |
+| [rpc/](rpc/) | V0.2: tests with endpoints that fail | Local chain |
+| [compatibility/](compatibility/) | V0.2: browser tests in three engines with a stand-in wallet | Local chain |
+| [security/](security/) | V0.2: recovery prototype, scanners, mutation tests | Local |
+| [pq-research/](pq-research/) | V0.2: post-quantum signatures checked by QMS nodes in read-only calls, and the prototype's tests | QMS Testnet, local EVM |
 | [limitations.md](limitations.md) | What this evidence does not show | |
 | [local/](local/) | The same demo on a local chain, for comparison | Local chain |
 

@@ -3,16 +3,22 @@
  *
  *   npx tsx scripts/benchmark.mts [seconds]     default 60
  *
- * Writes evidence/network-benchmark.json. Failed requests are counted, never dropped.
+ * Writes evidence/benchmark/<start time>.json, one file per run, so runs at different
+ * times of day can be compared. Failed requests are counted, never dropped.
+ *
+ * The last part breaks the connection on purpose, with a small proxy on this
+ * computer. The network itself is never disturbed.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
 import { arch, cpus, platform, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 import { createPublicClient, http, type Hex } from "viem";
 import {
-  checkNetwork, createQmsscan, createReader, isLive, observeTx, qmsTestnet, readAccount, readHistory, reconcileStep,
-  scanAccount, verifyStep, type Deployment, type MigrationPlan, type Reader,
+  checkNetwork, createQGuardClient, createQmsscan, createReader, isLive, observeTx, QMS_ENDPOINTS, qmsTestnet, readAccount, readHeads, readHistory, reconcileStep,
+  rpcPoolOf, scanAccount, verifyStep, type Deployment, type MigrationPlan, type Reader,
 } from "../packages/sdk/src/index";
 
 const root = resolve(import.meta.dirname, "..");
@@ -38,6 +44,7 @@ const summary = (values: number[]) => {
 async function time(label: string, runs: number, pause: number, run: () => Promise<unknown>) {
   const took: number[] = [];
   const errors: string[] = [];
+  let timedOut = 0;
   for (let i = 0; i < runs; i++) {
     const start = performance.now();
     try {
@@ -45,10 +52,11 @@ async function time(label: string, runs: number, pause: number, run: () => Promi
       took.push(Math.round(performance.now() - start));
     } catch (error) {
       errors.push(error instanceof Error ? error.message.split("\n")[0] : String(error));
+      if (/took too long|timed out|timeout/i.test(errors.at(-1)!)) timedOut++;
     }
     await sleep(pause);
   }
-  return { label, runs, failed: errors.length, errors: [...new Set(errors)], milliseconds: summary(took) };
+  return { label, runs, failed: errors.length, timedOut, errors: [...new Set(errors)], milliseconds: summary(took) };
 }
 
 const startedAt = new Date().toISOString();
@@ -124,6 +132,102 @@ async function operations() {
   return results;
 }
 
+/** The same reads through the SDK as an integrator uses it, with its backups and comparisons. */
+async function sdk() {
+  const results = [];
+  results.push(await time("SDK: first network check of a new client", 5, 500, () => createQGuardClient().network.checkCompatibility()));
+  const client = createQGuardClient();
+  results.push(await time("SDK: network check, client in use", 8, 250, () => client.network.checkCompatibility()));
+  results.push(await time("SDK: read one smart account", 8, 250, () => client.account.getAccount(account)));
+  results.push(await time("SDK: verify the whole migration", 4, 500, async () => {
+    const { plan: seen } = await client.migration.verifyMigration(plan);
+    if (seen.steps.some(({ status }) => status !== "verified")) throw new Error("not verified");
+  }));
+  return results;
+}
+
+/** Many different reads at once. Different ones, because the SDK sends equal ones only once. */
+async function concurrent() {
+  const results = [];
+  const head = await reader.getBlockNumber();
+  for (const parallel of [10, 25, 50]) {
+    const took: number[] = [];
+    let failed = 0;
+    const start = performance.now();
+    await Promise.all(Array.from({ length: parallel }, async (_, i) => {
+      const began = performance.now();
+      await raw.getBalance({ address: account, blockNumber: head - BigInt(i) }).then(() => took.push(Math.round(performance.now() - began)), () => failed++);
+    }));
+    results.push({ parallel, failed, allDoneAfter: Math.round(performance.now() - start), milliseconds: summary(took) });
+    await sleep(3_000);
+  }
+  return results;
+}
+
+/** Breaks the way to the main endpoint, on this computer only, and measures what the SDK does. */
+async function outage(kind: "refuse" | "hang" | "limit") {
+  let mode: "forward" | typeof kind = "forward";
+  const held = new Set<ServerResponse>();
+  const proxy = createServer(async (request, response) => {
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    if (mode === "refuse") return void response.socket?.destroy();
+    if (mode === "hang") return void held.add(response);
+    if (mode === "limit") return void response.writeHead(429).end();
+    try {
+      const answer = await fetch(rpc, { method: "POST", headers: { "content-type": "application/json" }, body });
+      response.writeHead(answer.status, { "content-type": "application/json" }).end(await answer.text());
+    } catch {
+      response.socket?.destroy();
+    }
+  });
+  await new Promise<void>((done) => proxy.listen(0, "127.0.0.1", done));
+  const main = `http://127.0.0.1:${(proxy.address() as AddressInfo).port}`;
+  const reader = createReader([{ url: main }, ...QMS_ENDPOINTS.slice(1)], { genesisHash: d.genesisHash });
+  const pool = rpcPoolOf(reader)!;
+  await checkNetwork(reader, d);
+  const before = await readHeads(reader);
+
+  mode = kind;
+  const broken = performance.now();
+  const reads: number[] = [];
+  let failed = 0;
+  let wentBack = false;
+  let firstAnswer: number | null = null;
+  // The next read comes when the last one is done, as in the app.
+  while (performance.now() - broken < 12_000) {
+    const start = performance.now();
+    try {
+      const { finalized } = await readHeads(reader);
+      firstAnswer ??= Math.round(performance.now() - broken);
+      if (finalized.number < before.finalized.number) wentBack = true;
+      reads.push(Math.round(performance.now() - start));
+    } catch {
+      failed++;
+    }
+    await sleep(500);
+  }
+  const during = await checkNetwork(reader, d);
+
+  mode = "forward";
+  for (const response of held) response.socket?.destroy();
+  const restored = performance.now();
+  let usedAgainAfter: number | null = null;
+  while (usedAgainAfter === null && performance.now() - restored < 60_000) {
+    await reader.getBlockNumber({ cacheTime: 0 }).catch(() => failed++);
+    if (!pool.mainIsDown && pool.health().active === main && (await checkNetwork(reader, d)).status === "ok") {
+      usedAgainAfter = Math.round(performance.now() - restored);
+    } else await sleep(500);
+  }
+  proxy.closeAllConnections();
+  proxy.close();
+  return {
+    mainEndpoint: { refuse: "connection cut", limit: "answers 429", hang: "never answers" }[kind],
+    firstAnswerAfter: firstAnswer, reads: reads.length, failed, milliseconds: summary(reads),
+    statusDuringOutage: during.status, finalityWentBack: wentBack, sendingAllowedAgainAfter: usedAgainAfter,
+  };
+}
+
 /** Planned amount against what the finalized block says arrived. */
 async function amounts() {
   const rows = [];
@@ -136,6 +240,10 @@ async function amounts() {
 }
 
 const [headResult, operationResult, blocks, amountResult] = await Promise.all([heads(), operations(), blockTimes(), amounts()]);
+// One after another, so that they do not slow each other down.
+const sdkResult = await sdk();
+const concurrentResult = await concurrent();
+const outageResult = await Promise.all((["refuse", "limit", "hang"] as const).map(outage));
 const indexed = await qmsscan.indexedTo().catch(() => null);
 const latest = await reader.getBlockNumber({ cacheTime: 0 });
 const result = {
@@ -144,9 +252,14 @@ const result = {
     commit: execFileSync("git", ["describe", "--always", "--dirty"], { cwd: root, encoding: "utf8" }).trim(),
     machine: `${cpus()[0].model}, ${Math.round(totalmem() / 2 ** 30)} GB, ${platform()} ${arch()}`, node: process.version, startedAt, finishedAt: new Date().toISOString(),
   },
-  note: "Read-only requests from one computer and one connection. Reads ran while finality was sampled, without retries.",
-  finality: headResult, blockTimes: blocks, operations: operationResult, migrationAmounts: amountResult,
+  note: "Read-only requests from one computer and one connection. The reads under `operations` ran while finality was sampled, without retries. `sdk` and `outages` use the SDK's own retries and backups. Times are in milliseconds.",
+  finality: headResult, blockTimes: blocks, operations: operationResult, sdk: sdkResult, concurrentReads: concurrentResult, outages: outageResult, migrationAmounts: amountResult,
   explorer: { indexedTo: indexed?.toString() ?? null, latest: `${latest}`, behindBlocks: indexed === null ? null : Number(latest - indexed) },
 };
-writeFileSync(join(root, "evidence/network-benchmark.json"), `${JSON.stringify(result, null, 2)}\n`);
-console.log(JSON.stringify(result, null, 1));
+mkdirSync(join(root, "evidence/benchmark"), { recursive: true });
+const file = `evidence/benchmark/${startedAt.slice(0, 16).replace(":", "")}Z.json`;
+writeFileSync(join(root, file), `${JSON.stringify(result, null, 2)}\n`);
+const line = ({ label, runs, failed, milliseconds: ms }: Awaited<ReturnType<typeof time>>) => `${label}: median ${ms?.median} ms, p95 ${ms?.p95} ms, ${failed}/${runs} failed`;
+console.log([...operationResult, ...sdkResult].map(line).join("\n"));
+console.log(JSON.stringify({ concurrentResult, outageResult }, null, 1));
+console.log(file);

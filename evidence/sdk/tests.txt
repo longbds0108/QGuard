@@ -1,0 +1,23 @@
+# Commit 13f7deb03bbc95f2638efc5c8bed5b8e828dabe7, started 2026-12-23T15:46:05Z, finished 2026-12-23T16:01:32Z
+# Darwin arm64, node v24.18.0, forge Version: 1.8.4
+# Contracts, unit and browser tests run on a local chain, not on QMS Testnet.
+# Part of `npm test`: the built package, as an integrator uses it.
+
+> qguard-sdk@0.2.0 test
+> npm run build && vitest run
+
+
+> qguard-sdk@0.2.0 build
+> node -e "fs.rmSync('dist',{recursive:true,force:true})" && tsc -p tsconfig.build.json
+
+
+ RUN  v5.1.2 <repo>/packages/sdk
+
+
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+   Start at  22:47:03
+   Duration  30.21s (tests 98%, import 2%, transform 1%)
+
+[exit 0]
+

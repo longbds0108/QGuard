@@ -12,7 +12,8 @@ export let chain: Awaited<ReturnType<typeof startChain>>;
 export let reader: Reader;
 export let d: LiveDeployment;
 export async function open(port: number) {
-  chain = await startChain(port);
+  // Lets two copies of the suite run side by side, see scripts/mutation-sdk.py.
+  chain = await startChain(port + Number(process.env.QGUARD_PORT_OFFSET ?? 0));
   reader = createReader(chain.rpc);
   d = chain.deployment;
 }

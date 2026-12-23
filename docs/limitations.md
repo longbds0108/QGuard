@@ -1,12 +1,12 @@
 # Limitations
 
 - QMS Testnet only. Not audited. Not for real assets.
-- Accounts use ECDSA and are not quantum-resistant. QGuard makes the key replaceable; it does not provide a post-quantum key.
+- Accounts use ECDSA and are not quantum-resistant. QGuard makes the key replaceable; it does not provide a post-quantum key. Even with one, guardians could put an ECDSA key back; see the [research](post-quantum-research.md#what-is-missing).
 - Not an ERC-4337 or ERC-7579 account. The wallet that sends a transaction pays its gas.
 - Moves native QMS and standard ERC-20 tokens. NFTs, staking, liquidity, debt and contract roles are not moved. Tokens that charge on transfer or change balances on their own are refused.
 - Approvals are found through QMSScan events and read again from the RPC. Approvals in contracts that do not follow these standards are not found.
 - "Not observed" for key exposure covers QMS Testnet only. Other networks and signed messages are not checked.
-- Evidence is read from an RPC endpoint. Anyone can check it again, but it is not an independent cryptographic proof.
+- Evidence is read from RPC endpoints, usually one. Anyone can check it again, but it is not an independent cryptographic proof.
 - The public RPC answers log queries for 100 blocks at a time, so older history depends on QMSScan. The app reads the last 90 blocks from the RPC itself, because QMSScan can lag behind.
 - Only browser wallets are supported. WalletConnect is not; see [why](wallet-compatibility.md#walletconnect).
 - A transfer whose hash was lost is searched for in the 20 nonces after the one the app suggested. Beyond that it stays unknown.

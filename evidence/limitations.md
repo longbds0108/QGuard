@@ -6,6 +6,6 @@
 - **Small samples.** Finality times come from two runs on one day.
 - **Test tokens only.** QTA and QTB have no value and can be minted by anyone.
 - **Test network.** A restart of QMS Testnet would remove these transactions. The files record the genesis hash they belong to.
-- **Chromium only.** Browser tests used a test wallet, not a real one.
+- **No real wallet.** Browser tests used a stand-in. They run in three engines, but not in Safari itself or on a phone.
 
 Product limitations are in [docs/limitations.md](../docs/limitations.md).

@@ -32,7 +32,7 @@ Rule 7 is why sending waits while the main endpoint is down. Wallets normally us
 |---|---|
 | Timeout | 8 seconds per endpoint |
 | Rounds | 4 over all endpoints that can answer |
-| Wait between rounds | 0.4, 0.8 and 1.6 seconds, varied by up to 25% |
+| Wait between rounds | 0.4, 0.8 and 1.6 seconds, each up to 50% longer at random |
 | Endpoint left alone | At once after a timeout, a `Retry-After` header or a failed check. Otherwise after 4 failures in a row over at least 2 seconds. |
 | For how long | 10 seconds, doubled each time up to 2 minutes. A `Retry-After` header is followed up to 1 minute. |
 | Coming back | One request tries it. The others keep using the backup until that one succeeds. |

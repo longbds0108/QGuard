@@ -11,6 +11,8 @@ S, P, R, A, V, F = (
     "src/modules/AccountStorage.sol", "src/modules/PolicyModule.sol", "src/modules/RecoveryModule.sol",
     "src/QGuardAccount.sol", "src/validators/ECDSAValidator.sol", "src/AccountFactory.sol",
 )
+D = "prototypes/recovery-v2/"
+S2, P2, R2, A2 = D + "AccountStorageV2.sol", D + "PolicyModuleV2.sol", D + "RecoveryModuleV2.sol", D + "QGuardAccountV2.sol"
 MUTATIONS = [
     ("signature not checked", S, "if (!_isCurrentKey(_hashTypedDataV4(structHash), signature)) revert InvalidSignature();", ""),
     ("nonce not checked", S, "if (auth.nonce != nonce) revert InvalidNonce(nonce);", ""),
@@ -49,6 +51,31 @@ MUTATIONS = [
     ("anyone can initialize a clone", A, "if (msg.sender != factory) revert OnlyFactory();", ""),
     ("any signer accepted", V, "&& recovered == abi.decode(config, (address))", ""),
     ("address ignores config", F, "abi.encode(\"QGuardAccount\", instanceId, configHash, userSalt)", "abi.encode(\"QGuardAccount\", instanceId, userSalt)"),
+    # The recovery prototype. Only its own tests may catch these.
+    ("v2: policy change has no delay", P2, "if (block.timestamp < change.usableAt) revert PolicyChangeNotReady(change.usableAt);", ""),
+    ("v2: policy change survives a key change", P2, " || change.keyEpoch != keyEpoch", ""),
+    ("v2: policy change applies twice", P2, "        delete _policyChange;\n        _setPolicy(", "        _setPolicy("),
+    ("v2: guardian freeze keeps the policy change", P2, "if (state == FreezeState.Guardians) _dropPolicyChange();", ""),
+    ("v2: owner toggle voids freeze votes", P2, "freeze ? guardianRound : freezeRound", "freezeRound"),
+    ("v2: unfreeze votes outlive an owner freeze", P2, "freeze ? guardianRound : freezeRound", "guardianRound"),
+    ("v2: freeze votes carry over", P2, "        ++guardianRound;\n        if (state", "        if (state"),
+    ("v2: votes never expire", P2, "openedAt != 0 && block.timestamp > openedAt + VOTE_WINDOW", "false"),
+    ("v2: expired votes still count", P2, "            if (freeze) ++guardianRound;\n            else ++freezeRound;\n            ballot = _freezeBallot(freeze);", ""),
+    ("v2: guardian may hold the veto key", P2, "if (guardian == vetoKey_) revert InvalidVetoKey();", ""),
+    ("v2: account may hold the veto key", P2, "if (vetoKey_ == address(this)) revert InvalidVetoKey();", ""),
+    ("v2: duplicate guardian accepted", P2, "if (guardians_[j] == guardian) revert DuplicateGuardian(guardian);", ""),
+    ("v2: veto key change ignored", P2, "            vetoKey = vetoKey_;", ""),
+    ("v2: anyone may veto", R2, "if (vetoKey == address(0) || msg.sender != vetoKey) revert NotVetoKey();", ""),
+    ("v2: empty veto key may veto", R2, "vetoKey == address(0) || ", ""),
+    ("v2: threshold does not freeze", R2, "if (freezeState != FreezeState.Guardians) _setGuardianFreeze(FreezeState.Guardians, REASON_RECOVERY);", ""),
+    ("v2: recovery leaves the guardian freeze", R2, "if (freezeState == FreezeState.Guardians) _setGuardianFreeze(FreezeState.Owner, REASON_RECOVERY);", ""),
+    ("v2: recovery opens the account at once", R2, "_setGuardianFreeze(FreezeState.Owner, REASON_RECOVERY)", "_setGuardianFreeze(FreezeState.None, REASON_RECOVERY)"),
+    ("v2: owner key keeps the veto", A2, "if (vetoKey != address(0)) revert OwnerHasNoVeto();", ""),
+    ("v2: policy scheduled while frozen", A2, "        address newVetoKey,\n        Auth calldata auth,\n        bytes calldata signature\n    ) external nonReentrant {\n        _requireNotGuardianFrozen();", "        address newVetoKey,\n        Auth calldata auth,\n        bytes calldata signature\n    ) external nonReentrant {"),
+    ("v2: veto key not signed", A2, "                    threshold,\n                    newVetoKey,", "                    threshold,\n                    address(0),"),
+    ("v2: rotation ignores the recovery freeze", A2, "        _requireNotGuardianFrozen();\n        _authorize(\n            auth,\n            keccak256(\n                abi.encode(\n                    ROTATE", "        _authorize(\n            auth,\n            keccak256(\n                abi.encode(\n                    ROTATE"),
+    ("v2: recovery skips delay", R2, "if (block.timestamp < proposal.executeAfter) revert DelayNotElapsed(proposal.executeAfter);", ""),
+    ("v2: signature not checked", S2, "if (!_isCurrentKey(_hashTypedDataV4(structHash), signature)) revert InvalidSignature();", ""),
 ]
 
 
@@ -59,12 +86,12 @@ def run(mutation):
         return name, "NOT APPLIED"
     with tempfile.TemporaryDirectory() as folder:
         work = pathlib.Path(folder)
-        for item in ("src", "test"):
+        for item in ("src", "test", "prototypes"):
             shutil.copytree(ROOT / item, work / item)
         shutil.copy(ROOT / "foundry.toml", work)
         os.symlink(ROOT / "lib", work / "lib")
         (work / path).write_text(source.replace(old, new, 1))
-        result = subprocess.run(["forge", "test"], cwd=work, capture_output=True, text=True)
+        result = subprocess.run(["forge", "test", "--match-path" if name.startswith("v2:") else "--no-match-path", "test/prototype/*"], cwd=work, capture_output=True, text=True)
         output = result.stdout + result.stderr
         if "Compiler run failed" in output or "Error (" in output:
             return name, "DID NOT COMPILE"

@@ -1,0 +1,12 @@
+{
+  "apply new guardians": "123167",
+  "create account": "423920",
+  "executeSigned: native transfer": "81852",
+  "freeze by owner": "77343",
+  "recovery: approve, schedule and freeze": "113027",
+  "recovery: execute": "85457",
+  "recovery: propose": "246350",
+  "recovery: veto by the veto key": "42558",
+  "rotate key": "73480",
+  "schedule new guardians": "214417"
+}

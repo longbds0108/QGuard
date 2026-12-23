@@ -114,7 +114,7 @@ export default function Docs() {
         {endpoints.map(([path, text]) => <li key={path}><code>{path}</code><br />{text}</li>)}
       </ul>
       <pre tabIndex={0} aria-label="Plan request example"><code>{planRequest}</code></pre>
-      <p>A TypeScript SDK is planned.</p>
+      <p>A TypeScript SDK is planned. For the network itself, read the <Out href={site.qms.docs}>QMS developer docs</Out>.</p>
 
       <h2 id="limits">Limits</h2>
       <ul>

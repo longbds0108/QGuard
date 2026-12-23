@@ -25,7 +25,7 @@ export function SiteFooter() {
             <h2 className="text-sm font-medium">QGuard</h2>
             <ul className="mt-2">
               <li><a href="#product" className="footer-link">Product</a></li>
-              <li><DocsLink className="footer-link" icon={false}>Documentation</DocsLink></li>
+              <li><DocsLink className="footer-link">Documentation</DocsLink></li>
               {site.githubUrl && (
                 <li><a href={site.githubUrl} target="_blank" rel="noreferrer" className="footer-link">GitHub</a></li>
               )}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { navItems, site } from "@/lib/site";
-import { Close, External, LogoMark, Menu } from "./icons";
+import { Close, LogoMark, Menu } from "./icons";
 import { LaunchApp } from "./launch-app";
 import { DocsLink } from "./ui";
 
@@ -66,7 +66,7 @@ export function SiteHeader() {
               {item.label}
             </a>
           ))}
-          <DocsLink className="nav-link" icon={false}>
+          <DocsLink className="nav-link">
             Docs
           </DocsLink>
         </nav>
@@ -102,15 +102,7 @@ export function SiteHeader() {
             </li>
           ))}
           <li>
-            <a
-              href={site.docsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between py-4 text-lg"
-            >
-              Docs <External className="size-5 text-muted" />
-              <span className="sr-only">(QMS developer docs, opens in a new tab)</span>
-            </a>
+            <DocsLink className="block py-4 text-lg">Docs</DocsLink>
           </li>
           {site.githubUrl && (
             <li>

@@ -4,7 +4,6 @@ import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Infrastructure } from "@/components/landing/infrastructure";
-import { LaunchDialog } from "@/components/landing/launch-app";
 import { Problem } from "@/components/landing/problem";
 import { GlyphPaint } from "@/components/landing/q-glyph";
 import { Showcase } from "@/components/landing/showcase";
@@ -30,7 +29,6 @@ export default function LandingPage() {
         <FinalCta />
       </main>
       <SiteFooter />
-      <LaunchDialog />
     </div>
   );
 }

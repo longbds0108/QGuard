@@ -49,9 +49,9 @@ function useRole(account: AccountState) {
 function useGuardianCall(account: AccountState) {
   const open = useAction();
   const { address } = useWallet();
-  return (call: Pick<Action, "title" | "note" | "confirm"> & { rows?: [string, ReactNode][]; functionName: "voteFreeze" | "approveRecovery" | "executeRecovery" | "voteCancelRecovery" | "proposeRecovery"; args: readonly unknown[] }) =>
+  return (call: Pick<Action, "title" | "note" | "confirm" | "onSent"> & { rows?: [string, ReactNode][]; functionName: "voteFreeze" | "approveRecovery" | "executeRecovery" | "voteCancelRecovery" | "proposeRecovery"; args: readonly unknown[] }) =>
     open({
-      title: call.title, note: call.note, confirm: call.confirm, label: call.title,
+      title: call.title, note: call.note, confirm: call.confirm, label: call.title, onSent: call.onSent,
       rows: [["Account", <AddressText key="a" value={account.address} full />], ...(call.rows ?? [])],
       sender: address!, account: account.address,
       request: () => ({ to: account.address, data: encodeFunctionData({ abi: accountAbi, functionName: call.functionName, args: call.args } as never) }),
@@ -80,7 +80,7 @@ function Guardians({ account }: { account: AccountState }) {
   ].filter(({ shown }) => shown);
 
   return (
-    <Section title="Guardians" aside={<span className="text-sm text-muted">{account.threshold.toString()} of {account.guardians.length} needed, {formatDuration(Number(account.recoveryDelay))} delay</span>}>
+    <Section title="Guardians" aside={<span className="text-sm text-muted">{account.threshold.toString()} of {account.guardians.length} needed, delay {formatDuration(Number(account.recoveryDelay))}</span>}>
       <ul className="grid gap-2">
         {account.guardians.map((guardian) => (
           <li key={guardian} className="flex flex-wrap items-center gap-x-4">
@@ -271,6 +271,7 @@ function ProposeRecovery({ account }: { account: AccountState }) {
               args: [live.contracts.ecdsaValidator.address, typed.signerConfig(key), expiry],
               rows: [["New key", <AddressText key="k" value={key} full />], ["Expires", formatTime(expiry)]],
               note: "This also counts as your approval. The new key does not sign here, so check the address with its owner first. A wrong address would lock the account.",
+              onSent: () => setText(""),
             });
           } catch (error) {
             setProblem(explain(error).message);

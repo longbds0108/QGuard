@@ -45,7 +45,7 @@ function Frame({ children }: { children: ReactNode }) {
           <LogoMark className="size-7" />
           <span className="font-display text-xl font-semibold tracking-tight max-[359px]:sr-only">QGuard</span>
         </Link>
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="flex items-center gap-3 sm:gap-5">
           <NetworkBadge />
           <WalletConnect />
           <button

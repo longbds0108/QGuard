@@ -64,7 +64,7 @@ export function GuardianConfig({ form }: { form: ReturnType<typeof useGuardianFo
   return (
     <fieldset className="grid gap-5">
       <legend className="mb-1 font-medium">Guardians</legend>
-      <p className="-mt-4 text-sm text-muted">
+      <p className="text-sm text-muted">
         Guardians can freeze the account and replace a lost key after the delay. They cannot spend. Choose people or devices that would not be lost together.
       </p>
       {guardians.map((value, i) => (

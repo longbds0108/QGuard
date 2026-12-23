@@ -180,6 +180,15 @@ test("the whole flow: scan, create, migrate, replace key, freeze, recover", asyn
   expect(problems).toEqual([]);
 });
 
+test("the landing page leads into the app and the docs", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Launch App" }).first().click();
+  await expect(page).toHaveURL(/\/app$/);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore Documentation" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Docs" })).toBeVisible();
+});
+
 test("a wallet on another genesis cannot send", async ({ page }) => {
   const source = newKey();
   await testClient().setBalance({ address: source.address, value: parseEther("1") });
@@ -215,7 +224,7 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["pho
     await installWallet(page, [source]);
     await page.goto("/app");
     await connect(page);
-    for (const path of ["/app", "/app/scanner", "/app/migration", "/app/assets", "/app/account", "/app/security", "/app/recovery", "/app/activity", "/docs"]) {
+    for (const path of ["/", "/app", "/app/scanner", "/app/migration", "/app/assets", "/app/account", "/app/security", "/app/recovery", "/app/activity", "/docs"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.waitForTimeout(700);

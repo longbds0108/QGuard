@@ -77,7 +77,7 @@ export function Overview() {
                 <div className="flex flex-wrap items-center gap-x-4"><h3 className="font-medium">{title}</h3>{state}</div>
                 <div className="mt-1 text-muted">{text}</div>
               </div>
-              <Link href={href} className="text-link">{action}</Link>
+              <div className="max-sm:w-full"><Link href={href} className="text-link">{action}</Link></div>
             </li>
           ))}
         </ul>

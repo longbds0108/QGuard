@@ -1,22 +1,17 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { site } from "@/lib/site";
-import { External } from "./icons";
 
 export function DocsLink({
   children,
   className = "btn btn-secondary",
-  icon = true,
 }: {
   children: ReactNode;
   className?: string;
-  icon?: boolean;
 }) {
   return (
-    <a href={site.docsUrl} target="_blank" rel="noreferrer" className={className}>
+    <Link href="/docs" className={className}>
       {children}
-      {icon && <External className="size-4 opacity-70" />}
-      <span className="sr-only">(QMS developer docs, opens in a new tab)</span>
-    </a>
+    </Link>
   );
 }
 

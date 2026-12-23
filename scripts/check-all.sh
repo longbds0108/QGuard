@@ -13,6 +13,7 @@ export NO_COLOR=1 FORCE_COLOR=0
 export PATH="$HOME/.foundry/bin:$PATH"
 parts=$(mktemp -d)
 trap 'rm -rf "$parts"' EXIT
+commit=$(git describe --always --dirty --abbrev=40) # now: the demo rewrites evidence/local
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 run() { # order, folder, command
@@ -38,7 +39,7 @@ if [ "${2:-}" != --quick ]; then
   run 60 . "python3 scripts/mutation-check.py"
 fi
 
-{ echo "# Commit $(git describe --always --dirty --abbrev=40), started $started, finished $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+{ echo "# Commit $commit, started $started, finished $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "# $(uname -sm), node $(node -v), $(forge --version | head -1)"
   echo "# Contracts, unit and browser tests run on a local chain, not on QMS Testnet."
   echo "#"

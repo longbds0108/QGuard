@@ -9,7 +9,7 @@ import { explorerLink } from "@/lib/qguard/config";
 import { labelled, useAction } from "./action";
 import { signingContext, validatorName, WithAccount } from "./account-bits";
 import { live, reader, rememberAccount, useAccounts, useScan, useWallet, useWriteBlock } from "./state";
-import { AccountAddress, AddressField, addressOf, Field, Notice, PageHeader, Panel, Rows, SelectField, Spinner, StatusBadge } from "./ui";
+import { AccountAddress, AddressField, addressOf, Field, Notice, PageHeader, Panel, Rows, SelectField, Spinner, StatusBadge, unrestored } from "./ui";
 import { tokenAmount } from "./scanner";
 
 export function AccountPage() {
@@ -174,7 +174,7 @@ function CreateAccount({ onCreated }: { onCreated: () => void }) {
         />
         {problem && <Notice tone="bad">{problem}</Notice>}
         <div className="flex flex-wrap items-center gap-4">
-          <button type="button" className="btn btn-primary" disabled={Boolean(blocked) || busy || !signer || !form.valid} onClick={review}>
+          <button type="button" className="btn btn-primary" {...unrestored} disabled={Boolean(blocked) || busy || !signer || !form.valid} onClick={review}>
             {busy ? <><Spinner />Preparing</> : "Review account"}
           </button>
           {blocked && <p className="text-sm text-muted">{blocked}</p>}
@@ -211,7 +211,7 @@ function OpenAccount() {
         }}
       >
         <AddressField label="Account address" value={text} error={problem} onChange={(value) => { setText(value); setProblem(null); }} hint="For accounts you own or guard." />
-        <button className="btn btn-secondary justify-self-start" disabled={!address || busy}>{busy ? <><Spinner />Checking</> : "Open account"}</button>
+        <button className="btn btn-secondary justify-self-start" {...unrestored} disabled={!address || busy}>{busy ? <><Spinner />Checking</> : "Open account"}</button>
       </form>
     </Panel>
   );

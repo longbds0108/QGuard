@@ -59,7 +59,8 @@ function Frame({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const docs = path === "/docs";
   return (
-    <div className="app" data-collapsed={collapsed}>
+    // Safari does not focus a clicked button, so a closed dialog would have nowhere to return focus to.
+    <div className="app" data-collapsed={collapsed} onClickCapture={({ target }) => (target as Element).closest("button")?.focus({ preventScroll: true })}>
       <a href="#main" className="skip-link">Skip to content</a>
       {/* Inside .app, so its dialogs get the app's styles. */}
       <ActionProvider>

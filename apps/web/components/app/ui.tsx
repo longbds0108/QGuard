@@ -296,6 +296,13 @@ export const addressOf = (text: string): Address | null => {
   return "address" in result ? result.address : null;
 };
 
+/**
+ * For controls that are part of the static page. After a reload, Firefox puts back
+ * their old value and whether they were disabled, before React runs and unnoticed
+ * by it. A button could then look ready although sending is off.
+ */
+export const unrestored = { autoComplete: "off" };
+
 export function AddressField({ label, hint, error, value, onChange, ...rest }: {
   label: string; hint?: ReactNode; error?: string | null; value: string; onChange: (value: string) => void;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
@@ -315,7 +322,7 @@ export function SelectField({ label, value, onChange, options, hint }: { label: 
   return (
     <Field label={label} hint={hint}>
       {(props) => (
-        <select {...props} className="input" value={value} onChange={(event) => onChange(event.target.value)}>
+        <select {...props} {...unrestored} className="input" value={value} onChange={(event) => onChange(event.target.value)}>
           {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
         </select>
       )}

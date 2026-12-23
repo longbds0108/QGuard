@@ -237,7 +237,8 @@ export class RpcPool {
       // A read that began before the endpoints were rested still gets all its rounds.
       if (round >= this.#limits.retryCount || (resting && round === 0)) throw last;
       const wait = this.#limits.retryDelay * 2 ** round;
-      await new Promise((done) => setTimeout(done, wait * (0.75 + Math.random() / 2)));
+      // The random part only adds: a limited endpoint never gets the next try early.
+      await new Promise((done) => setTimeout(done, wait * (1 + Math.random() / 2)));
       if (Date.now() - startedAt > this.#limits.timeout * (this.#limits.retryCount + 1)) throw last;
     }
   }

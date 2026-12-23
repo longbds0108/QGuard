@@ -1,38 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { createWalletClient, encodeAbiParameters, http, parseEther, type Address } from "viem";
-import { factoryAbi } from "qguard-sdk";
+import { parseEther } from "viem";
+import { accountFor, card, confirm, connect, dialog, everyRpc, go, openAccount } from "./steps";
 import { chainInfo, installWallet, newKey, testClient } from "./wallet";
-
-const connect = async (page: Page) => {
-  await page.getByRole("button", { name: "Connect wallet" }).first().click();
-  await page.getByRole("button", { name: "Test Wallet" }).click();
-  await expect(page.getByRole("banner").getByRole("button", { name: /^0x/ })).toBeVisible();
-};
-/** The main endpoint and its backup. */
-const everyRpc = /^http:\/\/(127\.0\.0\.1|localhost):8571\//;
-const go = async (page: Page, name: string) => {
-  const menu = page.getByRole("button", { name: "Open menu" });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole("navigation", { name: "App" }).getByRole("link", { name, exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-};
-/** Next keeps the pages you left in the document, hidden. */
-const card = (page: Page) => page.locator(".identity").filter({ visible: true });
-const dialog = (page: Page) => page.locator("dialog.modal");
-/** Confirms the open action, signing first when it asks for that, and waits for finality. */
-const confirm = async (page: Page, button: string, signatures = 0) => {
-  for (let i = 0; i < signatures; i++) {
-    await dialog(page).getByRole("button", { name: /^Sign with/ }).click();
-    if (i + 1 < signatures) await expect(dialog(page).locator('[data-state="done"]')).toHaveCount(i + 1);
-  }
-  await dialog(page).getByRole("button", { name: button, exact: true }).click();
-  await expect(dialog(page).locator(".badge", { hasText: "Finalized" })).toBeVisible({ timeout: 30_000 });
-  await expect(dialog(page).locator(".badge", { hasText: "Success" })).toBeVisible();
-  await dialog(page).getByRole("button", { name: "Done" }).click();
-  await expect(dialog(page)).toHaveCount(0);
-};
 
 test("the whole flow: scan, create, migrate, replace key, freeze, recover", async ({ page }) => {
   const problems: string[] = [];
@@ -233,29 +204,6 @@ test("a wallet on another genesis cannot send", async ({ page }) => {
   await expect(dialog(page).getByText(/different network that uses the same chain ID/)).toBeVisible();
   expect(wallet.state.requests).not.toContain("eth_sendTransaction");
 });
-
-/** A smart account made outside the page, with its own key and guardians. */
-async function accountFor(key: Address, guardians = [newKey(), newKey(), newKey()].map((g) => g.address)) {
-  const { rpc, deployment } = chainInfo();
-  const node = testClient();
-  const payer = newKey();
-  await node.setBalance({ address: payer.address, value: parseEther("1") });
-  const config = {
-    validator: deployment.contracts.ecdsaValidator.address, validatorConfig: encodeAbiParameters([{ type: "address" }], [key]),
-    guardians, guardianThreshold: 2n, recoveryDelay: 86_400n,
-  };
-  const call = { address: deployment.contracts.factory.address, abi: factoryAbi, args: [config, `0x${"00".repeat(32)}`] } as const;
-  const account = await node.readContract({ ...call, functionName: "predictAddress" });
-  const hash = await createWalletClient({ account: payer, transport: http(rpc) }).writeContract({ ...call, functionName: "createAccount", chain: null });
-  await node.waitForTransactionReceipt({ hash });
-  return account;
-}
-const openAccount = async (page: Page, account: Address) => {
-  await go(page, "Smart Account");
-  await page.getByLabel("Account address").fill(account);
-  await page.getByRole("button", { name: "Open account" }).click();
-  await expect(page.getByText("Account details")).toBeVisible();
-};
 
 test("a wallet on another genesis cannot sign either", async ({ page }) => {
   const [source, owner] = [newKey(), newKey()];

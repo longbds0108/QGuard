@@ -8,8 +8,8 @@
 - "Not observed" for key exposure covers QMS Testnet only. Other networks and signed messages are not checked.
 - Evidence is read from an RPC endpoint. Anyone can check it again, but it is not an independent cryptographic proof.
 - The public RPC answers log queries for 100 blocks at a time, so older history depends on QMSScan. The app reads the last 90 blocks from the RPC itself, because QMSScan can lag behind.
-- Only browser wallets are supported. WalletConnect is not.
+- Only browser wallets are supported. WalletConnect is not; see [why](wallet-compatibility.md#walletconnect).
 - A transfer whose hash was lost is searched for in the 20 nonces after the one the app suggested. Beyond that it stays unknown.
 - Plans and sent transactions are remembered by one browser. The chain has the rest.
 - A testnet restart removes accounts and history. The app stops sending when the genesis hash changes.
-- Browser tests run in Chromium with a test wallet. Safari, Firefox, real phones and real wallets have not been tested.
+- Browser tests run in Chromium, Firefox and WebKit with a test wallet. Safari itself, real phones and real wallets have not been tested. There is a [checklist](wallet-compatibility.md#checklist-for-real-wallets).

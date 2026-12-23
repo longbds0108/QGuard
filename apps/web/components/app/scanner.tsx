@@ -8,7 +8,7 @@ import { formatAmount, formatTime, type Coverage, type Finding, type KnownApprov
 import { useScan, useShared, useWallet } from "./state";
 import {
   AccountAddress, AddressField, addressOf, DataTable, Disclosure, EmptyState, ErrorState, ExplorerLink, Facts, Freshness, LoadingSkeleton, Notice, PageHeader,
-  Panel, Spinner, StatusBadge, Token, type Tone,
+  Panel, Spinner, StatusBadge, Token, unrestored, type Tone,
 } from "./ui";
 
 export const accountTypes = {
@@ -141,7 +141,7 @@ export function Scanner() {
             }}
           >
             <AddressField label="Address" value={value} onChange={setText} hint="Any address works. Scanning only reads public data." />
-            <button className="btn btn-primary" disabled={!valid || query.isFetching}>
+            <button className="btn btn-primary" {...unrestored} disabled={!valid || query.isFetching}>
               {query.isFetching ? <><Spinner />Scanning</> : <><ScanSearch aria-hidden />Start scan</>}
             </button>
           </form>

@@ -45,6 +45,15 @@ export function WalletConnect({ label = "Connect wallet" }: { label?: string }) 
   );
 }
 
+/**
+ * Links that open a page in a wallet app, in the form each wallet publishes:
+ * docs.metamask.io (Use deeplinks) and web3.okx.com/build/docs (App Universal Link).
+ */
+const walletBrowsers = (page: string): [name: string, href: string][] => [
+  ["MetaMask", `https://link.metamask.io/dapp/${page.replace(/^https?:\/\//, "")}`],
+  ["OKX Wallet", `https://web3.okx.com/download?deeplink=${encodeURIComponent(`okx://wallet/dapp/url?dappUrl=${encodeURIComponent(page)}`)}`],
+];
+
 function ConnectDialog({ onClose }: { onClose: () => void }) {
   const connectors = useConnectors();
   const connect = useConnect();
@@ -73,9 +82,18 @@ function ConnectDialog({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       ) : (
-        <Notice title="No browser wallet found">
-          Install an EVM wallet extension, or open this page in your wallet&apos;s own browser. You can scan any address without one.
-        </Notice>
+        <>
+          <Notice title="No browser wallet found">
+            Install an EVM wallet extension, or open this page in your wallet&apos;s own browser. You can scan any address without one.
+          </Notice>
+          {hydrated && matchMedia("(pointer: coarse)").matches && (
+            <ul className="grid gap-2">
+              {walletBrowsers(location.href).map(([name, href]) => (
+                <li key={name}><a href={href} className="btn btn-secondary w-full justify-start py-3"><Wallet aria-hidden />Open in {name}</a></li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
       {connect.error && <Notice tone="bad">{explain(connect.error).message}</Notice>}
     </Overlay>

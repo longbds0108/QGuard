@@ -12,7 +12,7 @@ import { Approvals, approvalsKnown, tokenAmount } from "./scanner";
 import { live, reader, save, useAccounts, useSaved, useScan, useWallet, useWriteBlock } from "./state";
 import {
   AccountAddress, AddressField, addressOf, DataTable, EmptyState, ErrorState, ExplorerLink, Facts, Field, Freshness, LoadingSkeleton, Notice, PageHeader, Panel,
-  SelectField, Spinner, StatusBadge, Token,
+  SelectField, Spinner, StatusBadge, Token, unrestored,
 } from "./ui";
 import { WalletConnect } from "./wallet";
 
@@ -158,7 +158,7 @@ function AddToken() {
         }}
       >
         <AddressField label="Token contract" value={text} error={problem} hint="For a token you hold that is missing above." onChange={(value) => { setText(value); setProblem(null); }} />
-        <button className="btn btn-secondary" disabled={!address || busy}>{busy ? <><Spinner />Checking</> : <><Plus aria-hidden />Add token</>}</button>
+        <button className="btn btn-secondary" {...unrestored} disabled={!address || busy}>{busy ? <><Spinner />Checking</> : <><Plus aria-hidden />Add token</>}</button>
       </form>
       {tokens.length > 0 && (
         <ul className="list mt-4">
@@ -187,7 +187,7 @@ function TestTokens() {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {live!.testTokens.map((token) => (
           <button
-            key={token.address} type="button" className="btn btn-secondary" disabled={Boolean(blocked)}
+            key={token.address} type="button" className="btn btn-secondary" {...unrestored} disabled={Boolean(blocked)}
             onClick={() => open({
               title: `Mint ${MINT} ${token.symbol}`,
               rows: [["Token", <AccountAddress key="t" value={token.address} full />], ["To", <AccountAddress key="a" value={address!} full />], ["Amount", `${MINT} ${token.symbol}`]],

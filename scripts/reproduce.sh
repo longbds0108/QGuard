@@ -2,7 +2,7 @@
 # Runs every local check from a clean clone. Needs Foundry and Node 24, no keys.
 #
 #   scripts/reproduce.sh          contracts, web checks, local demo, testnet evidence
-#   scripts/reproduce.sh --e2e    also the browser tests (downloads Chromium)
+#   scripts/reproduce.sh --e2e    also the browser tests (downloads three browsers)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,7 +17,7 @@ npm run build
 npx tsx scripts/demo.mts local
 
 if [ "${1:-}" = --e2e ]; then
-  (cd apps/web && npx playwright install chromium && npx playwright test)
+  (cd apps/web && npx playwright install chromium firefox webkit && npx playwright test)
 fi
 
 if [ -f evidence/migration-case-01.json ]; then

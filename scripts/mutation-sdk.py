@@ -98,7 +98,7 @@ def run(mutation):
                 path.write_text(source.replace(old, new))
             env = {**os.environ, "QGUARD_PORT_OFFSET": str(offset), "NO_COLOR": "1"}
             say = lambda command, where: subprocess.run(command, cwd=work / where, env=env, capture_output=True, text=True)
-            built = say(["npx", "tsc", "-p", "tsconfig.build.json"], "packages/sdk")
+            built = say(["npx", "tsc", "-p", "tsconfig.build.json", "--noUnusedLocals", "false", "--noUnusedParameters", "false"], "packages/sdk")
             if built.returncode:
                 return name, "DID NOT COMPILE", built.stdout.strip()[:300]
             for where in ("packages/sdk", "apps/web"):

@@ -95,8 +95,12 @@ describe("an endpoint fails", () => {
     // Reads of an earlier test may still be giving up, so only this test's method counts.
     expect(main.state.calls.filter((method) => method === "eth_blockNumber").length).toBe(1);
     expect(health(reader).endpoints[0].problem).toBe("rate-limited");
+    // Longer than its own pause would be, but shorter than the endpoint asked for.
+    await sleep(500);
+    await reader.getBlockNumber({ cacheTime: 0 });
+    expect(main.state.calls.filter((method) => method === "eth_blockNumber").length).toBe(1);
     main.state.fault = () => null;
-    await sleep(1_050);
+    await sleep(600);
     await reader.getBlockNumber({ cacheTime: 0 });
     expect(health(reader).active).toBe(main.url);
   });
@@ -167,6 +171,15 @@ describe("endpoints disagree", () => {
     await expect(reader.getBalance({ address: newKey().address })).rejects.toThrow();
     expect(health(reader).endpoints[1].problem).toBe("conflict");
     expect(backup.state.calls).not.toContain("eth_getBalance");
+  });
+
+  it("the only endpoint changes a block it called final: refused", async () => {
+    const reader = connect([{ url: main.url }]);
+    const { finalized } = await readHeads(reader);
+    const other = { ...(await raw("eth_getBlockByNumber", [hex(finalized.number), false])), hash: `0x${"ee".repeat(32)}` };
+    main.state.fault = (method, [tag]) => (method === "eth_getBlockByNumber" && tag === "finalized" ? { result: other } : null);
+    await expect(readHeads(reader)).rejects.toThrow(/another block at a height that is final/);
+    expect(health(reader).endpoints[0].problem).toBe("conflict");
   });
 
   it("a stale finalized head is not used, and finality never goes back", async () => {

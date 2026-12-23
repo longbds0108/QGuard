@@ -103,6 +103,38 @@ contract FalseToken is MockERC20 {
     }
 }
 
+/// @dev What it moves and what it announces can differ.
+contract OddToken is MockERC20 {
+    uint256 public kept;
+    bool public silent;
+
+    constructor() MockERC20(18) {}
+
+    function set(uint256 kept_, bool silent_) external {
+        (kept, silent) = (kept_, silent_);
+    }
+
+    function transfer(address to, uint256 value) public override returns (bool) {
+        if (kept == 0 && !silent) return super.transfer(to, value);
+        // Writes the balances directly, as mapping 0 of ERC20, so that no event tells the truth.
+        _move(msg.sender, to, value - kept);
+        if (!silent) emit Transfer(msg.sender, to, value);
+        return true;
+    }
+
+    function _move(address from, address to, uint256 value) private {
+        assembly ("memory-safe") {
+            mstore(32, 0)
+            mstore(0, from)
+            let slot := keccak256(0, 64)
+            sstore(slot, sub(sload(slot), value))
+            mstore(0, to)
+            slot := keccak256(0, 64)
+            sstore(slot, add(sload(slot), value))
+        }
+    }
+}
+
 contract PausableToken is MockERC20 {
     bool public paused;
 

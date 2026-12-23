@@ -232,6 +232,7 @@ describe("migration", () => {
     await expect(build({ destination: newKey().address })).rejects.toThrow(/not a deployed QGuard account/);
     await expect(build({ destination: d.contracts.implementation.address })).rejects.toThrow(/not a deployed QGuard account/);
     await expect(build({ assets: [assets[1], assets[1]] })).rejects.toThrow(/twice/);
+    await expect(build({ source: account })).rejects.toThrow(/same account/);
     const poor = await funded("0");
     await expect(build({ source: poor.address, assets: [{ asset: native, amount: "max" }] })).rejects.toThrow(/no QMS left/);
   });

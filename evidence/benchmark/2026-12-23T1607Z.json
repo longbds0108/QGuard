@@ -1,0 +1,334 @@
+{
+  "environment": {
+    "network": "QMS Testnet",
+    "rpc": "https://rpc.testnet.qms.finance",
+    "chainId": 19480,
+    "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
+    "client": "Geth/v10.0.0/drpc",
+    "commit": "46ed45e",
+    "machine": "Apple M1, 8 GB, darwin arm64",
+    "node": "v24.18.0",
+    "startedAt": "2026-12-23T16:07:11.533Z",
+    "finishedAt": "2026-12-23T16:09:11.397Z"
+  },
+  "note": "Read-only requests from one computer and one connection. The reads under `operations` ran while finality was sampled, without retries. `sdk` and `outages` use the SDK's own retries and backups. Times are in milliseconds.",
+  "finality": {
+    "samples": 21,
+    "failed": 0,
+    "seconds": 45,
+    "fromBlock": "202279",
+    "toBlock": "202282",
+    "finalizedBehindLatestBlocks": {
+      "min": 2,
+      "median": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "finalizedBehindLatestSeconds": {
+      "min": 29,
+      "median": 45,
+      "p95": 46,
+      "max": 46
+    }
+  },
+  "blockTimes": {
+    "spans": [
+      {
+        "from": "202179",
+        "to": "202279",
+        "averageSeconds": 13.58
+      },
+      {
+        "from": "201279",
+        "to": "202279",
+        "averageSeconds": 10.38
+      },
+      {
+        "from": "192279",
+        "to": "202279",
+        "averageSeconds": 10.02
+      },
+      {
+        "from": "102279",
+        "to": "202279",
+        "averageSeconds": 10.02
+      }
+    ],
+    "gapsBetweenLast60Blocks": {
+      "min": 1,
+      "median": 12,
+      "p95": 41,
+      "max": 72
+    }
+  },
+  "operations": [
+    {
+      "label": "eth_blockNumber",
+      "runs": 20,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 85,
+        "median": 93,
+        "p95": 119,
+        "max": 204
+      }
+    },
+    {
+      "label": "Network check before a write",
+      "runs": 8,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 213,
+        "median": 223,
+        "p95": 306,
+        "max": 306
+      }
+    },
+    {
+      "label": "Read one smart account",
+      "runs": 8,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 444,
+        "median": 451,
+        "p95": 473,
+        "max": 473
+      }
+    },
+    {
+      "label": "Observe one transaction",
+      "runs": 8,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 283,
+        "median": 286,
+        "p95": 349,
+        "max": 349
+      }
+    },
+    {
+      "label": "Resume and verify one transfer",
+      "runs": 6,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 577,
+        "median": 593,
+        "p95": 823,
+        "max": 823
+      }
+    },
+    {
+      "label": "Find a transfer whose hash was lost",
+      "runs": 3,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 1860,
+        "median": 1924,
+        "p95": 2101,
+        "max": 2101
+      }
+    },
+    {
+      "label": "Scan the source wallet",
+      "runs": 5,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 917,
+        "median": 926,
+        "p95": 1319,
+        "max": 1319
+      }
+    },
+    {
+      "label": "Read the account's history",
+      "runs": 5,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 410,
+        "median": 433,
+        "p95": 452,
+        "max": 452
+      }
+    }
+  ],
+  "sdk": [
+    {
+      "label": "SDK: first network check of a new client",
+      "runs": 5,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 496,
+        "median": 502,
+        "p95": 911,
+        "max": 911
+      }
+    },
+    {
+      "label": "SDK: network check, client in use",
+      "runs": 8,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 198,
+        "median": 205,
+        "p95": 494,
+        "max": 494
+      }
+    },
+    {
+      "label": "SDK: read one smart account",
+      "runs": 8,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 446,
+        "median": 450,
+        "p95": 467,
+        "max": 467
+      }
+    },
+    {
+      "label": "SDK: verify the whole migration",
+      "runs": 4,
+      "failed": 0,
+      "timedOut": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 1902,
+        "median": 1960,
+        "p95": 2336,
+        "max": 2336
+      }
+    }
+  ],
+  "concurrentReads": [
+    {
+      "parallel": 10,
+      "failed": 0,
+      "allDoneAfter": 249,
+      "milliseconds": {
+        "min": 95,
+        "median": 225,
+        "p95": 245,
+        "max": 245
+      }
+    },
+    {
+      "parallel": 25,
+      "failed": 0,
+      "allDoneAfter": 263,
+      "milliseconds": {
+        "min": 107,
+        "median": 206,
+        "p95": 234,
+        "max": 257
+      }
+    },
+    {
+      "parallel": 50,
+      "failed": 0,
+      "allDoneAfter": 262,
+      "milliseconds": {
+        "min": 103,
+        "median": 141,
+        "p95": 249,
+        "max": 258
+      }
+    }
+  ],
+  "outages": [
+    {
+      "mainEndpoint": "connection cut",
+      "firstAnswerAfter": 673,
+      "reads": 17,
+      "failed": 0,
+      "milliseconds": {
+        "min": 94,
+        "median": 103,
+        "p95": 673,
+        "max": 673
+      },
+      "statusDuringOutage": "read-only",
+      "finalityWentBack": false,
+      "sendingAllowedAgainAfter": 1238
+    },
+    {
+      "mainEndpoint": "answers 429",
+      "firstAnswerAfter": 684,
+      "reads": 17,
+      "failed": 0,
+      "milliseconds": {
+        "min": 93,
+        "median": 110,
+        "p95": 684,
+        "max": 684
+      },
+      "statusDuringOutage": "read-only",
+      "finalityWentBack": false,
+      "sendingAllowedAgainAfter": 20537
+    },
+    {
+      "mainEndpoint": "never answers",
+      "firstAnswerAfter": 8331,
+      "reads": 7,
+      "failed": 0,
+      "milliseconds": {
+        "min": 94,
+        "median": 100,
+        "p95": 8331,
+        "max": 8331
+      },
+      "statusDuringOutage": "read-only",
+      "finalityWentBack": false,
+      "sendingAllowedAgainAfter": 6523
+    }
+  ],
+  "migrationAmounts": [
+    {
+      "asset": "QTA",
+      "planned": "100000000000000000000",
+      "arrived": "100000000000000000000",
+      "difference": "0",
+      "verdict": "verified"
+    },
+    {
+      "asset": "QTB",
+      "planned": "25500000",
+      "arrived": "25500000",
+      "difference": "0",
+      "verdict": "verified"
+    },
+    {
+      "asset": "QMS",
+      "planned": "30000000000000000",
+      "arrived": "30000000000000000",
+      "difference": "0",
+      "verdict": "verified"
+    }
+  ],
+  "explorer": {
+    "indexedTo": "202290",
+    "latest": "202291",
+    "behindBlocks": 1
+  }
+}

@@ -117,7 +117,8 @@ export function buildReport({
   };
 }
 
-const cell = (value: string) => value.replace(/[|\n\r]/g, " ");
+/** Token names are chosen by strangers, so they may not add markup. */
+const cell = (value: string) => value.replace(/[|\n\r]/g, " ").replace(/[\\`*_[\]()#~!]/g, "\\$&").replaceAll("<", "&lt;");
 
 export function reportToMarkdown(r: MigrationReport): string {
   const none = "Not enough data";

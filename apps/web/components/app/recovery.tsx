@@ -128,7 +128,7 @@ function Proposals({ account }: { account: AccountState }) {
           <ErrorState query={history} what="Recovery requests" />
           {!history.isError && <ErrorState query={query} what="Recovery requests" />}
           {history.data?.problem && (
-            <Notice tone="warn" title="Older requests may be missing">QMSScan did not answer, so only blocks after {history.data.recentFrom.toString()} were read.</Notice>
+            <Notice tone="warn" title="Some requests may be missing">{history.data.problem}</Notice>
           )}
         </div>
       )}

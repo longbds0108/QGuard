@@ -26,10 +26,16 @@ export interface AccountState {
 export const cloneCode = (implementation: Address): Hex =>
   `0x363d3d373d3d3d363d73${implementation.slice(2).toLowerCase()}5af43d82803e903d91602b57fd5bf3`;
 
+/**
+ * The right code is not enough. Anyone can deploy a bare clone, and because only
+ * the factory may initialize one, nothing sent there could ever leave again.
+ */
 export async function isQGuardAccount(reader: Reader, d: LiveDeployment, address: Address) {
   const code = await reader.getCode({ address });
-  return code?.toLowerCase() === cloneCode(d.contracts.implementation.address);
+  return code?.toLowerCase() === cloneCode(d.contracts.implementation.address) && isInitialized(reader, address);
 }
+export const isInitialized = async (reader: Reader, address: Address) =>
+  (await reader.readContract({ address, abi: accountAbi, functionName: "keyEpoch" })) > 0n;
 
 const fields = [
   "validator", "validatorConfig", "nonce", "keyEpoch", "freezeState",

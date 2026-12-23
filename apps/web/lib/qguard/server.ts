@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { createReader } from "./chain";
+import { checkNetwork, deployment, networkProblem, type NetworkCheck } from "./deployment";
 import { checkAddress, addressMessages } from "./format";
 import type { Address } from "viem";
 
@@ -33,6 +34,20 @@ async function limit(cost: number, perMinute = 60) {
 }
 
 export const reader = createReader();
+
+const CHECK_MS = 30_000;
+let checked: { at: number; result: Promise<NetworkCheck> } | null = null;
+/**
+ * After a testnet restart the manifest describes contracts that are gone, so
+ * nothing may be answered from it. A good result is reused for a short while.
+ */
+export async function requireNetwork() {
+  if (!checked || Date.now() - checked.at > CHECK_MS) checked = { at: Date.now(), result: checkNetwork(reader, deployment) };
+  const { status } = await checked.result;
+  if (status === "ok" || status === "not-deployed") return;
+  checked = null;
+  throw new ApiError(status === "unreachable" ? 502 : 503, networkProblem(status));
+}
 
 export const json = (value: unknown, init?: ResponseInit) =>
   new Response(JSON.stringify(value, (_, v) => (typeof v === "bigint" ? v.toString() : v)), {

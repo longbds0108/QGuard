@@ -3,7 +3,9 @@
  * and writes what happened as evidence.
  *
  *   npx tsx scripts/demo.mts local
- *   QGUARD_PASSWORD_FILE=<file> npx tsx scripts/demo.mts testnet <keystore>
+ *   QGUARD_PASSWORD_FILE=<file> npx tsx scripts/demo.mts testnet <keystore> [folder]
+ *
+ * Evidence goes to evidence/, or to evidence/<folder> so an earlier run is kept.
  *
  * Testnet runs spend about 0.1 test QMS from the keystore account. All other keys
  * are made for the run, stay in memory and are never written anywhere.
@@ -30,7 +32,7 @@ import * as typed from "../apps/web/lib/qguard/typed-data";
 import { startChain } from "../apps/web/test/chain";
 
 const root = resolve(import.meta.dirname, "..");
-const [target, keystore] = process.argv.slice(2);
+const [target, keystore, folder = ""] = process.argv.slice(2);
 const local = target === "local";
 if (!local && !(target === "testnet" && keystore)) throw new Error("Usage: demo.mts local | testnet <keystore>");
 
@@ -41,7 +43,8 @@ const manifest = chain?.deployment ?? (JSON.parse(readFileSync(join(root, "deplo
 if (!isLive(manifest)) throw new Error("QGuard is not deployed on this network. Run scripts/deploy.sh first.");
 const d: LiveDeployment = manifest;
 const explorer = local ? rpcExplorer(reader) : qmsscan;
-const out = join(root, local ? "evidence/local" : "evidence");
+if (!/^[\w-]*$/.test(folder)) throw new Error("The folder may only contain letters, digits, - and _");
+const out = join(root, local ? "evidence/local" : "evidence", folder);
 mkdirSync(out, { recursive: true });
 
 type Key = ReturnType<typeof privateKeyToAccount>;

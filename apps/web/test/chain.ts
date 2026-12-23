@@ -22,13 +22,20 @@ export async function startChain(port: number, args: string[] = []) {
     ["--chain-id", "19480", "--port", `${port}`, "--silent", "--slots-in-an-epoch", "1", ...args],
     { env, stdio: "ignore" },
   );
+  // Otherwise a chain left on this port would answer in its place.
+  let exited = false;
+  anvil.once("exit", () => (exited = true));
   const client = createTestClient({ mode: "anvil", transport: http(rpc) });
   for (let i = 0; ; i++) {
+    if (exited) throw new Error(`anvil stopped. Is something else using port ${port}?`);
     try {
       await client.mine({ blocks: 1 });
       break;
     } catch (error) {
-      if (i > 50) throw error;
+      if (i > 50) {
+        anvil.kill();
+        throw error;
+      }
       await new Promise((done) => setTimeout(done, 100));
     }
   }
@@ -37,12 +44,20 @@ export async function startChain(port: number, args: string[] = []) {
 
   const folder = mkdtempSync(join(tmpdir(), "qguard-"));
   const manifest = join(folder, "manifest.json");
-  execFileSync(join(root, "scripts/deploy.sh"), ["local"], {
-    env: { ...env, QGUARD_LOCAL_RPC: rpc, QGUARD_LOCAL_MANIFEST: manifest },
-    stdio: ["ignore", "ignore", "inherit"],
-  });
-  const deployment = JSON.parse(readFileSync(manifest, "utf8")) as LiveDeployment;
-  rmSync(folder, { recursive: true });
+  let deployment: LiveDeployment;
+  try {
+    execFileSync(join(root, "scripts/deploy.sh"), ["local"], {
+      env: { ...env, QGUARD_LOCAL_RPC: rpc, QGUARD_LOCAL_MANIFEST: manifest },
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    deployment = JSON.parse(readFileSync(manifest, "utf8")) as LiveDeployment;
+  } catch (error) {
+    // Nobody else can stop this chain, and it would hold the port for the next run.
+    anvil.kill();
+    throw error;
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
   return { rpc, client, deployment, stop: () => anvil.kill() };
 }
 

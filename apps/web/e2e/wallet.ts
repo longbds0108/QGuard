@@ -11,7 +11,7 @@ export const testClient = () => createTestClient({ mode: "anvil", transport: htt
 /** A browser wallet with throwaway keys. It signs in this process, never in the page. */
 export async function installWallet(page: Page, keys: PrivateKeyAccount[], chainId = 19480) {
   const { rpc } = chainInfo();
-  const state = { shared: keys.map(({ address }) => address), chainId, rejectNext: false, allowed: false, requests: [] as string[], fakeGenesis: false };
+  const state = { shared: keys.map(({ address }) => address), chainId, rejectNext: false, allowed: false, requests: [] as string[], fakeGenesis: false, starveGas: false, ownNonceAndNoAnswer: false };
   const keyOf = (address: Address) => {
     const key = keys.find((k) => k.address.toLowerCase() === address.toLowerCase());
     if (!key) throw { code: 4100, message: "Unknown account" };
@@ -46,12 +46,15 @@ export async function installWallet(page: Page, keys: PrivateKeyAccount[], chain
         case "eth_sendTransaction": {
           const tx = params[0] as Record<string, Hex>;
           const client = createWalletClient({ account: keyOf(tx.from), transport: http(rpc) });
-          return {
-            ok: await client.sendTransaction({
-              chain: null, to: tx.to, data: tx.data, value: BigInt(tx.value ?? 0), gas: BigInt(tx.gas), nonce: Number(tx.nonce),
-              maxFeePerGas: BigInt(tx.maxFeePerGas), maxPriorityFeePerGas: BigInt(tx.maxPriorityFeePerGas),
-            }),
-          };
+          const fees = { chain: null, maxFeePerGas: BigInt(tx.maxFeePerGas), maxPriorityFeePerGas: BigInt(tx.maxPriorityFeePerGas) };
+          let nonce = Number(tx.nonce);
+          // Something else in the wallet takes the suggested nonce first, as MetaMask allows.
+          if (state.ownNonceAndNoAnswer) await client.sendTransaction({ ...fees, to: tx.from, value: 0n, gas: 21_000n, nonce: nonce++ });
+          const hash = await client.sendTransaction({
+            ...fees, to: tx.to, data: tx.data, value: BigInt(tx.value ?? 0), gas: state.starveGas ? 30_000n : BigInt(tx.gas), nonce,
+          });
+          if (state.ownNonceAndNoAnswer) throw { code: -32603, message: "The wallet closed before it answered." };
+          return { ok: hash };
         }
         case "eth_getBlockByNumber":
           if (state.fakeGenesis) return { ok: { hash: `0x${"11".repeat(32)}` } };

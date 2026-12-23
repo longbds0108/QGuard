@@ -26,6 +26,10 @@ jobs:
       - run: forge test
         env:
           FOUNDRY_PROFILE: ci
+      # Fails when an operation costs a different amount of gas than recorded.
+      - run: forge test --match-test test_gas
+        env:
+          FORGE_SNAPSHOT_CHECK: true
 
   web:
     runs-on: ubuntu-latest
@@ -43,6 +47,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: forge build
         working-directory: contracts
       - run: npm run lint

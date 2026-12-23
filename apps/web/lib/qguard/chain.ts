@@ -21,11 +21,14 @@ export const qmsTestnet = defineChain({
 
 export type Reader = PublicClient;
 
-/** Reads retry with backoff, which is safe. Nothing here ever sends. */
-export function createReader(url = rpcUrl): Reader {
+/**
+ * Reads retry with backoff, which is safe. Nothing here ever sends. A dead
+ * endpoint is reported after about 35 seconds.
+ */
+export function createReader(url = rpcUrl, limits: { retryCount?: number; timeout?: number } = {}): Reader {
   return createPublicClient({
     chain: qmsTestnet,
-    transport: http(url, { retryCount: 4, retryDelay: 400, timeout: 12_000 }),
+    transport: http(url, { retryCount: 3, retryDelay: 400, timeout: 8_000, ...limits }),
     cacheTime: 2_000,
   }) as Reader;
 }

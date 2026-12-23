@@ -15,7 +15,7 @@ const contractMessages: Record<string, string> = {
   SelfCallNotAllowed: "A signed call cannot target the account itself.",
   TargetHasNoCode: "There is no contract at that address.",
   NotGuardian: "The connected wallet is not a guardian of this account.",
-  AlreadyVoted: "This guardian has already approved.",
+  AlreadyVoted: "This guardian has already voted on this.",
   ProposalStale: "The key or guardians changed since this proposal was made, so it no longer applies.",
   ProposalInactive: "This proposal was cancelled or already carried out.",
   ProposalExpired: "This proposal expired.",
@@ -31,6 +31,12 @@ export interface Problem {
   kind: "rejected" | "funds" | "contract" | "unsupported" | "rate-limit" | "network" | "other";
   message: string;
 }
+
+/** Errors that prove the wallet or node refused before anything was sent. After any other, it may be on its way. */
+export const provesNothingSent = ({ kind }: Problem) => ["rejected", "funds", "unsupported"].includes(kind);
+
+/** True when the endpoint failed, so the error says nothing about the contract. */
+export const isEndpointFailure = (error: unknown) => ["network", "rate-limit"].includes(explain(error).kind);
 
 /** Turns a wallet, RPC or contract error into what happened and what to do. */
 export function explain(error: unknown): Problem {

@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 git submodule update --init --recursive
 [ -d node_modules ] || npm ci
 
-(cd contracts && forge fmt --check && forge build && forge test)
+(cd contracts && forge fmt --check && forge build && forge test && FORGE_SNAPSHOT_CHECK=true forge test --match-test test_gas)
 npm run lint
 npm run typecheck
 npm test

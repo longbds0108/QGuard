@@ -17,6 +17,7 @@ if [ "$target" = local ]; then
   signer=(--private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast)
   # Local runs share chain ID 19480, so keep them away from the testnet record.
   FOUNDRY_BROADCAST=$(mktemp -d)
+  trap 'rm -rf "$FOUNDRY_BROADCAST"' EXIT
   manifest="${QGUARD_LOCAL_MANIFEST:-../deployments/local.json}"
 else
   rpc="${QMS_RPC_URL:-https://rpc.testnet.qms.finance}"

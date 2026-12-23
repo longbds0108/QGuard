@@ -1,103 +1,23 @@
-import {
-  createWalletClient, encodeFunctionData, http, parseEther, parseUnits, type Abi, type Address, type Hex,
-} from "viem";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { encodeFunctionData, parseEther, parseUnits, type Address, type Hex } from "viem";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { accountAbi, factoryAbi, testTokenAbi } from "../lib/qguard/abi";
+import { accountAbi, testTokenAbi } from "../lib/qguard/abi";
 import { isQGuardAccount, readAccount } from "../lib/qguard/account";
-import { createReader, MULTICALL3, qmsTestnet, type Reader } from "../lib/qguard/chain";
-import { checkNetwork, type LiveDeployment } from "../lib/qguard/deployment";
+import { MULTICALL3 } from "../lib/qguard/chain";
+import { checkNetwork } from "../lib/qguard/deployment";
 import { explain } from "../lib/qguard/errors";
-import type { Explorer } from "../lib/qguard/explorer";
-import {
-  buildPlan, planStatus, prepareStep, reconcileStep, nextStep, verifyStep, type MigrationPlan, type PlanAsset,
-} from "../lib/qguard/migration";
+import { buildPlan, planStatus, prepareStep, reconcileStep, nextStep, type PlanAsset } from "../lib/qguard/migration";
 import { buildReport, reportToMarkdown } from "../lib/qguard/report";
 import { scanAccount } from "../lib/qguard/scanner";
 import * as typed from "../lib/qguard/typed-data";
-import { artifact, startChain } from "./chain";
-
-let chain: Awaited<ReturnType<typeof startChain>>;
-let reader: Reader;
-let d: LiveDeployment;
-const native: PlanAsset = { kind: "native", token: null, symbol: "QMS", decimals: 18 };
-
-const newKey = () => privateKeyToAccount(generatePrivateKey());
-type Key = ReturnType<typeof newKey>;
-const walletOf = (account: Key) => createWalletClient({ account, chain: qmsTestnet, transport: http(chain.rpc) });
-
-async function funded(amount = "10") {
-  const key = newKey();
-  await chain.client.setBalance({ address: key.address, value: parseEther(amount) });
-  return key;
-}
-async function mined(hash: Hex) {
-  return reader.waitForTransactionReceipt({ hash, pollingInterval: 50 });
-}
-async function deploy(name: string, args: unknown[] = []) {
-  const from = await funded();
-  const { abi, bytecode } = artifact(name);
-  const receipt = await mined(await walletOf(from).deployContract({ abi, bytecode, args }));
-  return { address: receipt.contractAddress as Address, abi: abi as Abi };
-}
-async function write(key: Key, address: Address, abi: Abi, functionName: string, args: unknown[]) {
-  return mined(await walletOf(key).writeContract({ address, abi, functionName, args }));
-}
-async function createAccount(signer: Key, guardians: Key[], recoveryDelay = 86_400n) {
-  const payer = await funded();
-  const config = {
-    validator: d.contracts.ecdsaValidator.address, validatorConfig: typed.signerConfig(signer.address),
-    guardians: guardians.map((g) => g.address), guardianThreshold: 2n, recoveryDelay,
-  };
-  const salt = generatePrivateKey();
-  const predicted = await reader.readContract({ address: d.contracts.factory.address, abi: factoryAbi, functionName: "predictAddress", args: [config, salt] });
-  await write(payer, d.contracts.factory.address, factoryAbi, "createAccount", [config, salt]);
-  return predicted;
-}
-async function context(account: Address): Promise<typed.SigningContext> {
-  const state = (await readAccount(reader, d, account))!;
-  const { timestamp } = await reader.getBlock();
-  return { account, chainId: 19480, instanceId: d.instanceId, nonce: state.nonce, keyEpoch: state.keyEpoch, deadline: timestamp + 3600n };
-}
-const authOf = ({ nonce, keyEpoch, deadline }: typed.SigningContext) => ({ nonce, keyEpoch, deadline });
-const finalize = () => chain.client.mine({ blocks: 3 });
-
-const noExplorer: Explorer = {
-  tokensOf: async () => [], approvalsOf: async () => ({ pairs: [], truncated: false }),
-  outboundTx: async () => null, nftCount: async () => ({ count: 0, more: false }),
-  logsOf: async () => ({ logs: [], truncated: false }),
-};
-
-/** Sends the next step the way the app does. */
-async function sendNext(plan: MigrationPlan, key: Key) {
-  const step = nextStep(plan)!;
-  const ready = await prepareStep(reader, d, plan, step);
-  if (!ready.ok) throw new Error(ready.reason);
-  const txHash = await walletOf(key).sendTransaction({ ...ready.request, gas: ready.gas, nonce: ready.nonce, maxFeePerGas: ready.fees.maxFeePerGas, maxPriorityFeePerGas: ready.fees.maxPriorityFeePerGas });
-  return replace(plan, { ...step, txHash, nonce: ready.nonce, status: "submitted" });
-}
-const replace = (plan: MigrationPlan, step: MigrationPlan["steps"][number]) => ({
-  ...plan, steps: plan.steps.map((s) => (s.id === step.id ? step : s)),
-});
-async function refresh(plan: MigrationPlan) {
-  const observations: Record<string, Awaited<ReturnType<typeof reconcileStep>>["observation"]> = {};
-  const verifications = [];
-  for (const step of plan.steps) {
-    const result = await reconcileStep(reader, plan, step);
-    observations[step.id] = result.observation;
-    const verification = await verifyStep(reader, plan, result.step, result.observation);
-    verifications.push(verification);
-    plan = replace(plan, verification.verdict === "verified" ? { ...result.step, status: "verified" } : result.step);
-  }
-  return { plan, observations, verifications };
-}
+import {
+  authOf, chain, close, context, createAccount, d, deploy, finalize, funded, mined, native, newKey, noExplorer, open, reader, refresh, replace,
+  sendNext, walletOf, write,
+} from "./kit";
 
 beforeAll(async () => {
-  chain = await startChain(8561);
-  reader = createReader(chain.rpc);
-  d = chain.deployment;
+  await open(8561);
 });
-afterAll(() => chain?.stop());
+afterAll(close);
 
 describe("signatures made by the app are accepted by the contract", () => {
   it("creates, executes, freezes, changes guardians, rotates and cancels a recovery", async () => {
@@ -194,7 +114,7 @@ describe("scanner", () => {
 
   it("says what is missing when the explorer is down", async () => {
     const down = async () => { throw new Error("QMSScan answered 503"); };
-    const scan = await scanAccount({ reader, deployment: d, address: newKey().address, explorer: { tokensOf: down, approvalsOf: down, outboundTx: down, nftCount: down, logsOf: down } });
+    const scan = await scanAccount({ reader, deployment: d, address: newKey().address, explorer: { tokensOf: down, approvalsOf: down, outboundTx: down, nftCount: down, logsOf: down, indexedTo: down } });
     expect(scan.keyExposure.status).toBe("unknown");
     expect(scan.coverage.find((c) => c.item === "Token approvals")?.status).toBe("unavailable");
     expect(scan.nfts).toBeNull();
@@ -343,7 +263,7 @@ describe("migration", () => {
     // Cancelled in the wallet: a different transaction took the nonce.
     const other = await walletOf(source).sendTransaction({ to: source.address, value: 0n, nonce: nonce + 1 });
     await mined(other);
-    const replaced = await reconcileStep(reader, plan, { ...step, status: "submitted", nonce: nonce + 1, txHash: `0x${"ab".repeat(32)}` });
+    const replaced = await reconcileStep(reader, plan, { ...step, status: "submitted", nonce: nonce + 1, nonceSeen: true, txHash: `0x${"ab".repeat(32)}` });
     expect(replaced.step).toMatchObject({ status: "replaced", txHash: undefined });
     expect(nextStep(replace(plan, replaced.step))?.id).toBe("native");
   });

@@ -108,3 +108,20 @@ contract PausableToken is MockERC20 {
         super._update(from, to, value);
     }
 }
+
+/// @dev Hides the failure of the call it makes, so its own success proves little.
+contract Swallower {
+    uint256[20] public work;
+    bool public done;
+
+    function inner() external {
+        for (uint256 i; i < 20; ++i) {
+            work[i] = 1;
+        }
+        done = true;
+    }
+
+    function run() external {
+        try this.inner() {} catch {}
+    }
+}

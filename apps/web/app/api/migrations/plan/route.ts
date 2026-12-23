@@ -1,7 +1,8 @@
 import { erc20Abi } from "viem";
 import { deployment, isLive } from "@/lib/qguard/deployment";
+import { isEndpointFailure } from "@/lib/qguard/errors";
 import { buildPlan, PlanError, type PlanAsset } from "@/lib/qguard/migration";
-import { ApiError, handle, reader, requireAddress } from "@/lib/qguard/server";
+import { ApiError, handle, reader, requireAddress, requireNetwork } from "@/lib/qguard/server";
 
 const MAX_BYTES = 8_192;
 const MAX_ASSETS = 25;
@@ -26,6 +27,7 @@ export const POST = (request: Request) =>
       throw new ApiError(400, `assets: Send 1 to ${MAX_ASSETS} assets.`);
     }
     if (!isLive(deployment)) throw new ApiError(503, "QGuard is not deployed on this network yet.");
+    await requireNetwork();
 
     const assets = await Promise.all(
       (wanted as { token?: unknown; amount?: unknown }[]).map(async (item) => {
@@ -42,7 +44,8 @@ export const POST = (request: Request) =>
         const [symbol, decimals] = await Promise.all([
           reader.readContract({ ...read, functionName: "symbol" }),
           reader.readContract({ ...read, functionName: "decimals" }),
-        ]).catch(() => {
+        ]).catch((error) => {
+          if (isEndpointFailure(error)) throw error;
           throw new ApiError(422, `${address} does not answer like an ERC-20 token.`);
         });
         return { asset: { kind: "erc20", token: address, symbol: symbol.slice(0, 20), decimals } satisfies PlanAsset, amount: value };

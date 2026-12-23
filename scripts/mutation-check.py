@@ -42,6 +42,11 @@ MUTATIONS = [
     ("stale proposal accepted", R, "if (proposal.keyEpoch != keyEpoch || proposal.guardianSetVersion != guardianSetVersion) revert ProposalStale();", ""),
     ("closed proposal accepted", R, "if (proposal.closed) revert ProposalInactive();", ""),
     ("expired proposal accepted", R, "if (block.timestamp > proposal.expiry) revert ProposalExpired();", ""),
+    ("former guardian still counts", P, "return _isGuardian[guardianSetVersion][who];", "return _isGuardian[guardianSetVersion][who] || (guardianSetVersion > 1 && _isGuardian[guardianSetVersion - 1][who]);"),
+    ("one guardian can cancel", R, ">= guardianThreshold) _cancel(proposalId);", ">= 1) _cancel(proposalId);"),
+    ("batch hides a failed call", A, "            results[i] = _call(auth.nonce, calls[i].target, calls[i].value, calls[i].data);", "            (, results[i]) = calls[i].target.call{value: calls[i].value}(calls[i].data);"),
+    ("batch amounts not signed", A, "keccak256(abi.encode(CALL_TYPEHASH, calls[i].target, calls[i].value,", "keccak256(abi.encode(CALL_TYPEHASH, calls[i].target, uint256(0),"),
+    ("anyone can initialize a clone", A, "if (msg.sender != factory) revert OnlyFactory();", ""),
     ("any signer accepted", V, "&& recovered == abi.decode(config, (address))", ""),
     ("address ignores config", F, "abi.encode(\"QGuardAccount\", instanceId, configHash, userSalt)", "abi.encode(\"QGuardAccount\", instanceId, userSalt)"),
 ]

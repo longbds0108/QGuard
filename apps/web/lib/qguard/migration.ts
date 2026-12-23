@@ -1,8 +1,8 @@
 import {
-  encodeAbiParameters, encodeFunctionData, erc20Abi, isAddressEqual, keccak256, parseEventLogs,
+  encodeAbiParameters, encodeFunctionData, erc20Abi, isAddressEqual, keccak256, parseAbiItem, parseEventLogs,
   type Address, type Hex,
 } from "viem";
-import { isQGuardAccount } from "./account";
+import { isQGuardAccount, readAccount } from "./account";
 import type { Reader } from "./chain";
 import type { LiveDeployment } from "./deployment";
 import { observeTx, type TxObservation } from "./finality";
@@ -33,8 +33,14 @@ export interface MigrationStep {
   amount: string;
   status: StepStatus;
   detail: string;
-  /** Nonce the wallet was asked to use; lets a lost hash be found again. */
+  /** Nonce the wallet was asked to use, until the network shows the one it chose. */
   nonce?: number;
+  /** Set once the network showed the transaction with this nonce. Wallets may pick their own. */
+  nonceSeen?: boolean;
+  /** When the wallet was asked, in milliseconds. */
+  askedAt?: number;
+  /** The network was searched and shows no sign of the transfer, so a person may decide to send it again. */
+  resendable?: boolean;
   txHash?: Hex;
   blockNumber?: string;
 }
@@ -193,12 +199,15 @@ export async function buildPlan({
   if (assets.length === 0) throw new PlanError("Choose at least one asset.");
   const keys = assets.map(({ asset }) => asset.token?.toLowerCase() ?? "native");
   if (new Set(keys).size !== keys.length) throw new PlanError("The same asset was chosen twice.");
-  if (!(await isQGuardAccount(reader, d, destination))) {
-    throw new PlanError("The destination is not a deployed QGuard account. Nothing can be sent to it.");
-  }
+  const account = await readAccount(reader, d, destination);
+  if (!account) throw new PlanError("The destination is not a deployed QGuard account. Nothing can be sent to it.");
   const block = await reader.getBlock({ blockTag: "latest" });
   const fees = await quoteFees(reader);
   const warnings: string[] = [];
+  if (account.freeze !== "none") warnings.push("The destination is frozen. Assets can arrive, but cannot leave until it is unfrozen.");
+  if (account.signer && isAddressEqual(account.signer, source)) {
+    warnings.push("The destination is controlled by the same key as the source, so moving assets there does not leave that key behind.");
+  }
 
   const tokens = assets.filter(({ asset }) => asset.kind === "erc20");
   const native = assets.find(({ asset }) => asset.kind === "native");
@@ -297,7 +306,7 @@ export function planStatus(plan: MigrationPlan): PlanStatus {
 
 export type Preparation =
   | { ok: true; request: ReturnType<typeof stepRequest>; gas: bigint; fees: FeeQuote; nonce: number }
-  | { ok: false; reason: string; suggestedAmount?: bigint };
+  | { ok: false; reason: string; suggestedAmount?: bigint; landed?: Hex };
 
 /** Reads everything again right before a step is sent. */
 export async function prepareStep(
@@ -310,6 +319,11 @@ export async function prepareStep(
   if (nextStep(plan)?.id !== step.id) return { ok: false, reason: "Another step has to finish first." };
   if (!(await isQGuardAccount(reader, d, plan.destination))) {
     return { ok: false, reason: "The destination is not the expected QGuard account." };
+  }
+  if (step.status === "pending" && step.nonce !== undefined) {
+    // Opened again by a person. The first attempt may have landed since.
+    const landed = await findTransfer(reader, plan, step);
+    if (landed) return { ok: false, landed: landed.hash, reason: "The first attempt at this transfer went through after all." };
   }
   const amount = BigInt(step.amount);
   const [fees, nonce, balance] = await Promise.all([
@@ -361,83 +375,122 @@ export async function findByNonce(reader: Reader, from: Address, nonce: number, 
   return block.transactions.find((tx) => isAddressEqual(tx.from, from) && tx.nonce === nonce) ?? null;
 }
 
+/** How far past the suggested nonce to look. A busier wallet is reported as unknown. */
+const NONCE_SEARCH = 20;
+
+/** The planned transfer under any nonce from the suggested one on, because wallets may choose their own. */
+export async function findTransfer(reader: Reader, plan: MigrationPlan, step: MigrationStep) {
+  const from = step.nonce!;
+  const count = await reader.getTransactionCount({ address: plan.source, blockTag: "latest" });
+  const wanted = stepRequest(plan, step);
+  for (let nonce = from; nonce < Math.min(count, from + NONCE_SEARCH); nonce++) {
+    const tx = await findByNonce(reader, plan.source, nonce, BigInt(plan.snapshot.number));
+    if (tx?.to && isAddressEqual(tx.to, wanted.to) && tx.value === wanted.value && tx.input === wanted.data) return tx;
+  }
+  return null;
+}
+
+/** What to save when the wallet is asked, when it answers, and when a person opens a step again. */
+export const askedStep = (step: MigrationStep, nonce: number, now = Date.now()): MigrationStep => ({
+  id: step.id, asset: step.asset, amount: step.amount, status: "signing", detail: "", nonce, askedAt: now,
+});
+export const sentStep = (step: MigrationStep, nonce: number, txHash: Hex, now = Date.now()): MigrationStep => ({
+  ...askedStep(step, nonce, now), status: "submitted", txHash,
+});
+/** Keeps the nonce, so prepareStep looks for the first attempt before a second one is sent. */
+export const reopenedStep = (step: MigrationStep): MigrationStep => ({
+  id: step.id, asset: step.asset, amount: step.amount, status: "pending", detail: "", nonce: step.nonce,
+});
+
+/** A new transaction can take a moment to reach the node that is asked about it. */
+const SETTLE_MS = 2 * 60_000;
+const UNREADABLE = "The network could not be read. Nothing will be sent again until it can.";
+const ASK_WALLET = "Check your wallet's own history. If it shows nothing pending, you can send this transfer again.";
+
+type Reconciled = { step: MigrationStep; observation: TxObservation | null };
+
 /**
- * Brings one step up to date from the chain. It only reads. A hash that
- * disappeared is looked up by nonce before anything is offered again.
+ * Brings one step up to date from the chain. It only reads. A transfer that
+ * cannot be seen is searched for before anything is offered again.
  */
 export async function reconcileStep(
-  reader: Reader, plan: MigrationPlan, step: MigrationStep,
-): Promise<{ step: MigrationStep; observation: TxObservation | null }> {
-  const update = (status: StepStatus, detail: string, more: Partial<MigrationStep> = {}) => ({
-    ...step, ...more, status, detail,
-  });
+  reader: Reader, plan: MigrationPlan, step: MigrationStep, now = Date.now(),
+): Promise<Reconciled> {
   const active: StepStatus[] = ["signing", "submitted", "mined", "finalized", "verified", "unknown"];
   if (!active.includes(step.status)) return { step, observation: null };
-
   if (!step.txHash) {
-    if (step.nonce === undefined) return { step: update("pending", ""), observation: null };
-    try {
-      const pending = await reader.getTransactionCount({ address: plan.source, blockTag: "pending" });
-      if (pending <= step.nonce) {
-        return {
-          step: update("unknown", "No transaction hash was saved, and none is visible on the network. If your wallet shows nothing pending, you can send this step again."),
-          observation: null,
-        };
-      }
-      return await adopt(reader, plan, step, "The wallet request finished while this page was closed.");
-    } catch {
-      return { step: update("unknown", "The network could not be read. Nothing will be sent again until it can."), observation: null };
-    }
+    if (step.nonce === undefined) return { step: { ...step, status: "pending", detail: "" }, observation: null };
+    return search(reader, plan, step, null, now);
   }
-
   const observation = await observeTx(reader, step.txHash);
-  switch (observation.state) {
-    case "PENDING": {
-      if (step.nonce !== undefined) {
-        try {
-          const mined = await reader.getTransactionCount({ address: plan.source, blockTag: "latest" });
-          if (mined > step.nonce) return await adopt(reader, plan, step, "The wallet replaced this transaction.");
-        } catch {
-          return { step: update("unknown", "The network could not be read. Nothing will be sent again until it can."), observation };
-        }
-      }
-      return { step: update("submitted", observation.detail), observation };
+  if (observation.state === "NOT_FOUND") return search(reader, plan, step, observation, now);
+  return { step: await fromObservation(reader, step, observation), observation };
+}
+
+async function fromObservation(reader: Reader, step: MigrationStep, observation: TxObservation): Promise<MigrationStep> {
+  const { state, receipt, detail } = observation;
+  if (state === "UNKNOWN" && settled.includes(step.status)) {
+    // A read that fails now does not undo what an earlier read proved.
+    return { ...step, detail: "The network could not be read just now. This is from an earlier check." };
+  }
+  const update = (status: StepStatus, text: string): MigrationStep => ({ ...step, status, detail: text, resendable: undefined });
+  if (state === "PENDING") return { ...update("submitted", detail), nonce: observation.nonce!, nonceSeen: true };
+  if (!receipt || state === "RECONCILE") return update("unknown", detail);
+
+  let seen: Partial<MigrationStep> = { blockNumber: receipt.blockNumber.toString() };
+  if (!step.nonceSeen) {
+    const tx = await reader.getTransaction({ hash: receipt.transactionHash }).catch(() => null);
+    if (tx) seen = { ...seen, nonce: tx.nonce, nonceSeen: true };
+  }
+  if (receipt.status === "reverted") {
+    return state === "FINALIZED_REVERTED"
+      ? { ...update("failed", "The transaction reverted and is final. Gas was spent, nothing was moved."), ...seen }
+      // Until then its block could be replaced, and the same transaction could succeed in another one.
+      : { ...update("submitted", "The transaction reverted. It can be sent again once that is final."), ...seen };
+  }
+  if (state === "AWAITING_FINALITY") return { ...update("mined", detail), ...seen };
+  return { ...update(step.status === "verified" ? "verified" : "finalized", detail), ...seen };
+}
+
+async function search(
+  reader: Reader, plan: MigrationPlan, step: MigrationStep, observation: TxObservation | null, now: number,
+): Promise<Reconciled> {
+  const say = (status: StepStatus, detail: string, more: Partial<MigrationStep> = {}): Reconciled => ({
+    step: { ...step, resendable: undefined, ...more, status, detail }, observation,
+  });
+  if (step.nonce === undefined) return say("unknown", observation!.detail, { resendable: true });
+  try {
+    const found = await findTransfer(reader, plan, step);
+    if (found) {
+      const adopted: MigrationStep = { ...step, txHash: found.hash, nonce: found.nonce, nonceSeen: true, resendable: undefined };
+      const seen = await observeTx(reader, found.hash);
+      return seen.receipt
+        ? { step: await fromObservation(reader, { ...adopted, status: "submitted" }, seen), observation: seen }
+        : { step: { ...adopted, status: "unknown", detail: seen.detail }, observation: seen };
     }
-    case "AWAITING_FINALITY":
-      return observation.receipt!.status === "success"
-        ? { step: update("mined", observation.detail, { blockNumber: observation.receipt!.blockNumber.toString() }), observation }
-        : { step: update("failed", "The transaction reverted. Gas was spent, nothing was moved."), observation };
-    case "FINALIZED_REVERTED":
-      return { step: update("failed", "The transaction reverted and is final. Gas was spent, nothing was moved."), observation };
-    case "FINALIZED_SUCCESS":
-      return {
-        step: update(step.status === "verified" ? "verified" : "finalized", observation.detail, {
-          blockNumber: observation.receipt!.blockNumber.toString(),
-        }),
-        observation,
-      };
-    default:
-      return { step: update("unknown", observation.detail), observation };
+    const [mined, pending] = await Promise.all([
+      reader.getTransactionCount({ address: plan.source, blockTag: "latest" }),
+      reader.getTransactionCount({ address: plan.source, blockTag: "pending" }),
+    ]);
+    if (step.nonceSeen && mined > step.nonce) {
+      return say("replaced", "A different transaction took its place, so this transfer did not happen.", { txHash: undefined });
+    }
+    const recent = step.askedAt !== undefined && now - step.askedAt < SETTLE_MS;
+    if (step.txHash && recent && mined <= step.nonce) return say("submitted", observation!.detail);
+    if (pending > mined) return say("unknown", "This transfer was not found, but a transaction from this wallet is still waiting. Nothing will be sent until it settles.");
+    return say("unknown", `The network shows no sign of this transfer. ${recent ? "It may still appear." : ASK_WALLET}`, { resendable: !recent });
+  } catch {
+    return say("unknown", UNREADABLE);
   }
 }
 
-async function adopt(reader: Reader, plan: MigrationPlan, step: MigrationStep, why: string) {
-  const found = await findByNonce(reader, plan.source, step.nonce!, BigInt(plan.snapshot.number));
-  if (!found) {
-    return { step: { ...step, status: "unknown" as const, detail: `${why} The transaction that took its place could not be found yet.` }, observation: null };
-  }
-  const wanted = stepRequest(plan, step);
-  const same = found.to !== null && isAddressEqual(found.to, wanted.to) && found.value === wanted.value && found.input === wanted.data;
-  if (same) {
-    return reconcileStep(reader, plan, { ...step, txHash: found.hash, nonce: undefined, status: "submitted" });
-  }
-  return {
-    step: {
-      ...step, txHash: undefined, status: "replaced" as const,
-      detail: `${why} A different transaction used its place, so this transfer did not happen.`,
-    },
-    observation: null,
-  };
+/** Joins what the chain says about a step with the check of its amounts. */
+export function settleStep(step: MigrationStep, { verdict, reason }: AssetVerification): MigrationStep {
+  if (verdict === "verified") return { ...step, status: "verified", detail: reason };
+  if (!["finalized", "verified"].includes(step.status)) return step;
+  if (verdict === "failed") return { ...step, status: "failed", detail: reason };
+  if (verdict === "unsupported" || step.status === "finalized") return { ...step, status: "finalized", detail: reason };
+  return step;
 }
 
 // --------------------------------------------------------------- verification
@@ -453,6 +506,8 @@ export interface AssetVerification {
     sourceBefore: string; sourceAfter: string; destinationBefore: string; destinationAfter: string;
   } | null;
 }
+
+const transferEvent = parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)");
 
 /** Decides one asset from the finalized transaction itself, not from balances alone. */
 export async function verifyStep(
@@ -505,9 +560,15 @@ export async function verifyStep(
     if (change > amount) {
       return say("verified", "Transfer and amount match. The destination also received something else in the same block, which is not counted.", balances);
     }
-    return step.asset.kind === "erc20"
-      ? say("unsupported", "Less arrived than the token reported.", balances)
-      : say("unknown", "The destination also sent QMS in the same block, so the change cannot be attributed.", balances);
+    if (step.asset.kind === "erc20") {
+      const transfers = await reader.getLogs({ address: step.asset.token!, event: transferEvent, blockHash: receipt.blockHash, strict: true });
+      const net = transfers.reduce((sum, { args }) =>
+        sum + (isAddressEqual(args.to, plan.destination) ? args.value : 0n) - (isAddressEqual(args.from, plan.destination) ? args.value : 0n), 0n);
+      return net === change
+        ? say("verified", "Transfer and amount match. The destination also sent some of this token in the same block, which its Transfer events explain.", balances)
+        : say("unsupported", "Less arrived than the token reported.", balances);
+    }
+    return say("unknown", "The destination also sent QMS in the same block, so the change cannot be attributed.", balances);
   } catch (error) {
     return say("unknown", `Not enough data: ${error instanceof Error ? error.message.split("\n")[0] : error}`);
   }

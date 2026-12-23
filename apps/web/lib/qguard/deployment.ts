@@ -74,3 +74,12 @@ export async function checkNetwork(reader: Reader, d: Deployment): Promise<Netwo
     return { status: "unreachable", reason: error instanceof Error ? error.message : String(error) };
   }
 }
+
+export const networkProblem = (status: string) =>
+  ({
+    "not-deployed": "QGuard is not deployed on QMS Testnet yet. You can scan accounts, but creating an account and moving assets are not available.",
+    "wrong-chain": "The RPC endpoint answers for a different chain. Sending is off.",
+    "genesis-mismatch": "QMS Testnet was restarted, so the saved QGuard deployment no longer exists. Sending is off until it is deployed again.",
+    "code-mismatch": "A QGuard contract does not have the expected code. Sending is off.",
+    unreachable: "QMS Testnet is not answering. Data may be out of date, and sending is off.",
+  })[status] ?? "The network could not be checked. Sending is off.";

@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { parseEther } from "viem";
+import { createWalletClient, encodeAbiParameters, http, parseEther, type Address } from "viem";
+import { factoryAbi } from "../lib/qguard/abi";
 import { chainInfo, installWallet, newKey, testClient } from "./wallet";
 
 const connect = async (page: Page) => {
@@ -231,6 +232,128 @@ test("a wallet on another genesis cannot send", async ({ page }) => {
   expect(wallet.state.requests).not.toContain("eth_sendTransaction");
 });
 
+/** A smart account made outside the page, with its own key and guardians. */
+async function accountFor(key: Address, guardians = [newKey(), newKey(), newKey()].map((g) => g.address)) {
+  const { rpc, deployment } = chainInfo();
+  const node = testClient();
+  const payer = newKey();
+  await node.setBalance({ address: payer.address, value: parseEther("1") });
+  const config = {
+    validator: deployment.contracts.ecdsaValidator.address, validatorConfig: encodeAbiParameters([{ type: "address" }], [key]),
+    guardians, guardianThreshold: 2n, recoveryDelay: 86_400n,
+  };
+  const call = { address: deployment.contracts.factory.address, abi: factoryAbi, args: [config, `0x${"00".repeat(32)}`] } as const;
+  const account = await node.readContract({ ...call, functionName: "predictAddress" });
+  const hash = await createWalletClient({ account: payer, transport: http(rpc) }).writeContract({ ...call, functionName: "createAccount", chain: null });
+  await node.waitForTransactionReceipt({ hash });
+  return account;
+}
+const openAccount = async (page: Page, account: Address) => {
+  await go(page, "Smart Account");
+  await page.getByLabel("Account address").fill(account);
+  await page.getByRole("button", { name: "Open account" }).click();
+  await expect(page.getByText("Account details")).toBeVisible();
+};
+
+test("a wallet on another genesis cannot sign either", async ({ page }) => {
+  const [source, owner] = [newKey(), newKey()];
+  await testClient().setBalance({ address: source.address, value: parseEther("1") });
+  const account = await accountFor(owner.address);
+  const wallet = await installWallet(page, [source, owner]);
+  await page.goto("/app");
+  await connect(page);
+  await openAccount(page, account);
+  await go(page, "Security");
+  await page.getByRole("button", { name: "Freeze account" }).click();
+  wallet.state.fakeGenesis = true;
+  await dialog(page).getByRole("button", { name: /^Sign with/ }).click();
+  await expect(dialog(page).getByText(/different network that uses the same chain ID/)).toBeVisible();
+  expect(wallet.state.requests).not.toContain("eth_signTypedData_v4");
+});
+
+test("a wallet that picks its own nonce and never answers does not cause a second transfer", async ({ page }) => {
+  const [source, owner] = [newKey(), newKey()];
+  const node = testClient();
+  await node.setBalance({ address: source.address, value: parseEther("5") });
+  const account = await accountFor(owner.address);
+  const wallet = await installWallet(page, [source]);
+  await page.goto("/app");
+  await connect(page);
+  await openAccount(page, account);
+  await go(page, "Migration");
+  await page.getByLabel("Amount of QMS to move").fill("1.5");
+  await page.getByRole("button", { name: "Review plan" }).click();
+  // The wallet never shared the key that will control the assets.
+  await expect(page.getByText("Check who controls the destination")).toBeVisible();
+  await page.getByRole("button", { name: "Start migration" }).click();
+  await page.getByRole("button", { name: "Review transfer" }).click();
+  wallet.state.ownNonceAndNoAnswer = true;
+  await dialog(page).getByRole("button", { name: "Move QMS" }).click();
+  await expect(dialog(page).getByText("Your wallet did not say whether this was sent")).toBeVisible();
+  // Offering the button again would invite a second transfer.
+  await expect(dialog(page).getByRole("button", { name: "Move QMS" })).toHaveCount(0);
+  await dialog(page).getByRole("button", { name: "Close", exact: true }).last().click();
+  await expect(page.locator('.transfers > [data-state="done"]')).toHaveCount(1, { timeout: 30_000 });
+  expect(await node.getBalance({ address: account })).toBe(parseEther("1.5"));
+  expect(wallet.state.requests.filter((method) => method === "eth_sendTransaction")).toHaveLength(1);
+  // The page shows what is left now, and the transfer is in the list although the wallet never named it.
+  await expect(page.locator(".rows > div", { hasText: "QMS left in the source" })).toContainText("3.49");
+  await go(page, "Activity");
+  await expect(page.getByRole("row", { name: /Migrate QMS/ })).toContainText("Success");
+});
+
+test("a failed transaction is shown as failed, also once it is final", async ({ page }) => {
+  const source = newKey();
+  await testClient().setBalance({ address: source.address, value: parseEther("1") });
+  const wallet = await installWallet(page, [source]);
+  await page.goto("/app/assets");
+  await connect(page);
+  wallet.state.starveGas = true;
+  await page.getByRole("button", { name: "Mint 100 QTA" }).click();
+  await dialog(page).getByRole("button", { name: "Mint QTA" }).click();
+  await expect(dialog(page).locator(".badge", { hasText: "Finalized" })).toBeVisible({ timeout: 30_000 });
+  await expect(dialog(page).locator(".badge", { hasText: "Failed" })).toBeVisible();
+  await expect(dialog(page).locator(".badge", { hasText: "Success" })).toHaveCount(0);
+  await dialog(page).getByRole("button", { name: "Done" }).click();
+  await go(page, "Activity");
+  await expect(page.getByRole("row", { name: /Mint QTA/ })).toContainText("Failed");
+});
+
+test("a testnet restart while the app is open stops sending", async ({ page }) => {
+  const source = newKey();
+  await testClient().setBalance({ address: source.address, value: parseEther("1") });
+  const wallet = await installWallet(page, [source]);
+  await page.goto("/app/assets");
+  await connect(page);
+  await page.getByRole("button", { name: "Mint 100 QTA" }).click();
+  await expect(dialog(page).getByRole("button", { name: "Mint QTA" })).toBeEnabled();
+  await page.route(`${chainInfo().rpc}/**`, async (route) => {
+    const { method, params } = route.request().postDataJSON() ?? {};
+    if (method !== "eth_getBlockByNumber" || params[0] !== "0x0") return route.continue();
+    const response = await route.fetch();
+    const body = await response.json();
+    body.result.hash = `0x${"77".repeat(32)}`;
+    return route.fulfill({ response, json: body });
+  });
+  await dialog(page).getByRole("button", { name: "Mint QTA" }).click();
+  await expect(dialog(page).getByText(/QMS Testnet was restarted/)).toBeVisible();
+  expect(wallet.state.requests).not.toContain("eth_sendTransaction");
+  await page.reload();
+  await expect(page.getByRole("alert").getByText("Sending is off", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mint 100 QTA" })).toBeDisabled();
+});
+
+test("a rate-limited RPC is named, and nothing reads as zero", async ({ page }) => {
+  await installWallet(page, [newKey()]);
+  await page.route(`${chainInfo().rpc}/**`, (route) => route.fulfill({ status: 429, headers: { "access-control-allow-origin": "*" }, body: "slow down" }));
+  await page.goto("/app/scanner");
+  await page.getByLabel("Address", { exact: true }).fill(newKey().address);
+  await page.getByRole("button", { name: "Start scan" }).click();
+  await expect(page.getByText(/limiting requests/).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Failed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Assets" })).toHaveCount(0);
+});
+
 test("a dead RPC blocks sending and never shows a zero balance", async ({ page }) => {
   const source = newKey();
   await testClient().setBalance({ address: source.address, value: parseEther("3") });
@@ -291,6 +414,7 @@ for (const [name, viewport] of [
   test(`every page fits and is accessible: ${name}`, async ({ page }) => {
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(`${page.url()} ${error.message}`));
+    page.on("console", (message) => /Content Security Policy/i.test(message.text()) && problems.push(`${page.url()} ${message.text()}`));
     await page.setViewportSize(viewport);
     const source = newKey();
     await installWallet(page, [source]);

@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { isAddressEqual, type Address } from "viem";
 import { explorerUrl, qmsTestnet } from "@/lib/qguard/chain";
-import { explain } from "@/lib/qguard/errors";
+import { explain, provesNothingSent } from "@/lib/qguard/errors";
 import type { TxObservation } from "@/lib/qguard/finality";
 import { formatAmount, formatTime, parseAmount, shorten } from "@/lib/qguard/format";
 import {
-  buildPlan, nextStep, planStatus, prepareStep, reconcileStep, verifyStep,
+  askedStep, buildPlan, nextStep, planStatus, prepareStep, reconcileStep, reopenedStep, sentStep, settleStep, verifyStep,
   type AssetVerification, type MigrationPlan, type MigrationStep, type PlanAsset, type PlanDraft, type StepStatus,
 } from "@/lib/qguard/migration";
 import { buildReport, reportToMarkdown } from "@/lib/qguard/report";
@@ -19,7 +19,7 @@ import { useAction } from "./action";
 import { AccountSelector } from "./account-bits";
 import { PlanBadge, StepBadge } from "./migration-status";
 import { approvalsKnown, ScanCoverage, tokenAmount } from "./scanner";
-import { identity, live, POLL_MS, reader, save, useAccounts, useAccountState, useRead, useSaved, useScan, useWallet, useWriteBlock } from "./state";
+import { holds, identity, live, POLL_MS, reader, refreshBalances, rememberSent, save, useAccounts, useAccountState, useRead, useSaved, useScan, useWallet, useWriteBlock } from "./state";
 import {
   AccountAddress, DataTable, Disclosure, EmptyState, ErrorState, ExplorerLink, Freshness, LoadingSkeleton, Notice, PageHeader, Panel, Rows, Spinner, StatusBadge,
   Token, TokenIcon,
@@ -251,6 +251,9 @@ function ReviewPlan({ draft, native, onBack, onStart }: { draft: PlanDraft; nati
   const highestFee = gasLimits.reduce((sum, gas) => sum + gas * fees.maxFeePerGas, 0n);
   const leaving = plan.steps.filter(({ asset }) => !asset.token).reduce((sum, { amount }) => sum + BigInt(amount), 0n);
   const left = native === null ? null : native - leaving - highestFee;
+  // Accounts someone only guards can be opened here too, so say whose key will control the assets.
+  const { addresses } = useWallet();
+  const key = useAccountState(plan.destination).data?.signer;
   return (
     <div className="grid-main">
       <Panel title="Review migration plan" flush>
@@ -276,12 +279,18 @@ function ReviewPlan({ draft, native, onBack, onStart }: { draft: PlanDraft; nati
       <Summary rows={[
         ["Source", <AccountAddress key="s" value={plan.source} full />],
         ["Destination", <AccountAddress key="d" value={plan.destination} full />],
+        ["Destination key", key ? <AccountAddress key="k" value={key} /> : "Unknown"],
         ["Network", `QMS Testnet, chain ${qmsTestnet.id}`],
         ["Selected assets", plan.steps.map(({ asset }) => asset.symbol).join(", ")],
         ["Estimated network fee", `At most ${formatAmount(highestFee, 18, 9)} QMS`],
         ["QMS left in the source", left === null ? "Unknown" : `At least ${formatAmount(left > 0n ? left : 0n, 18, 9)} QMS`],
         ["Required signatures", `${plan.steps.length}, one per transfer`],
       ]}>
+        {!holds(addresses, key) && (
+          <Notice tone="warn" title="Check who controls the destination">
+            Your wallet has not shared {key ? shorten(key) : "its key"} here. Continue only if you hold that key, because only it can move the assets again.
+          </Notice>
+        )}
         <button type="button" className="btn btn-primary w-full" disabled={Boolean(blocked)} onClick={onStart}>Start migration</button>
         <button type="button" className="btn btn-secondary w-full" onClick={onBack}>Change plan</button>
         <p className="text-sm text-muted">{blocked ?? "You still confirm every transfer."}</p>
@@ -295,7 +304,8 @@ function ReviewPlan({ draft, native, onBack, onStart }: { draft: PlanDraft; nati
 const markOf = (status: StepStatus) =>
   status === "verified" ? "done" : ["failed", "rejected", "replaced", "unknown"].includes(status) ? "stopped" : status === "pending" ? "next" : "active";
 
-const sameStep = (a: MigrationStep, b: MigrationStep) => a.status === b.status && a.txHash === b.txHash && a.nonce === b.nonce;
+const sameStep = (a: MigrationStep, b: MigrationStep) =>
+  a.status === b.status && a.txHash === b.txHash && a.nonce === b.nonce && a.nonceSeen === b.nonceSeen && a.resendable === b.resendable;
 
 /** Replaces one step, unless something else changed it in the meantime. */
 const putStep = (planId: string, before: MigrationStep | null, after: MigrationStep) =>
@@ -328,11 +338,12 @@ function PlanView({ plan }: { plan: MigrationPlan }) {
         const verification = await verifyStep(reader, plan, now, observation);
         observations[step.id] = observation;
         verifications.push(verification);
-        // A failed check after finality is kept visible instead of "verified".
-        const next: MigrationStep =
-          verification.verdict === "verified" ? { ...now, status: "verified", detail: verification.reason }
-          : now.status === "verified" ? { ...now, status: "finalized" } : now;
+        const next = settleStep(now, verification);
         if (!sameStep(next, step) || next.detail !== step.detail) putStep(plan.id, step, next);
+        const landed = (s: MigrationStep) => ["mined", "finalized", "verified", "failed"].includes(s.status);
+        if (landed(next) && !landed(step)) void refreshBalances();
+        // Found without the wallet's answer, so nothing else has recorded it yet.
+        if (next.txHash && !step.txHash) rememberSent({ hash: next.txHash, label: `Migrate ${step.asset.symbol}`, from: plan.source, account: plan.destination, sentAt: new Date().toISOString() });
       }
       return { observations, verifications };
     },
@@ -349,7 +360,10 @@ function PlanView({ plan }: { plan: MigrationPlan }) {
     setPreparing(true);
     const prepare = async () => {
       const ready = await prepareStep(reader, live!, plan, step);
-      if (!ready.ok) throw new Error(ready.reason);
+      if (!ready.ok) {
+        if (ready.landed) putStep(plan.id, step, { ...step, status: "submitted", txHash: ready.landed });
+        throw new Error(ready.reason);
+      }
       return ready;
     };
     try {
@@ -374,15 +388,15 @@ function PlanView({ plan }: { plan: MigrationPlan }) {
           const stored = load(identity).plans.find(({ id }) => id === plan.id);
           if (!stored || nextStep(stored)?.id !== step.id) throw new Error("This transfer was already started in another tab.");
           setAsking(true);
-          putStep(plan.id, null, { ...step, status: "signing", detail: "", nonce, txHash: undefined });
+          putStep(plan.id, null, askedStep(step, nonce));
         },
         onSent: (txHash, nonce) => {
-          putStep(plan.id, null, { ...step, status: "submitted", detail: "", nonce, txHash });
+          putStep(plan.id, null, sentStep(step, nonce, txHash));
           setAsking(false);
         },
-        onProblem: ({ kind, message }) => {
-          // Only a clear refusal proves nothing was sent. Anything else is looked up by nonce.
-          if (kind === "rejected") putStep(plan.id, null, { ...step, status: "rejected", detail: message, nonce: undefined, txHash: undefined });
+        onProblem: (failure) => {
+          // Only a clear refusal proves nothing was sent. Anything else is searched for on chain.
+          if (provesNothingSent(failure)) putStep(plan.id, null, { ...reopenedStep(step), status: "rejected", detail: failure.message, nonce: undefined });
           setAsking(false);
         },
       });
@@ -420,8 +434,8 @@ function PlanView({ plan }: { plan: MigrationPlan }) {
                     <h3 className="font-medium wrap-anywhere">{amountOf(step)}</h3>
                     <p className="flex flex-wrap items-center gap-x-4 gap-y-1"><StepBadge status={step.status} />{step.txHash && <ExplorerLink kind="tx" value={step.txHash} />}</p>
                     {step.detail && <p className="text-sm text-muted">{step.detail}</p>}
-                    {step.status === "unknown" && !step.txHash && !asking && (
-                      <button type="button" className="btn btn-secondary" onClick={() => putStep(plan.id, step, { ...step, status: "pending", detail: "", nonce: undefined })}>
+                    {step.resendable && !asking && (
+                      <button type="button" className="btn btn-secondary" onClick={() => putStep(plan.id, step, reopenedStep(step))}>
                         My wallet shows nothing pending
                       </button>
                     )}

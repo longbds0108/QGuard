@@ -6,12 +6,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { LogoMark } from "@/components/landing/icons";
 import { GlyphPaint } from "@/components/landing/q-glyph";
+import { networkProblem } from "@/lib/qguard/deployment";
 import { site } from "@/lib/site";
 import { ActionProvider } from "./action";
 import { TransactionToasts } from "./finality";
 import { docsSections, navigation } from "./nav";
 import { ToastNotifications } from "./overlay";
-import { AppState, networkProblem, useHeads, useNetwork, useWallet } from "./state";
+import { AppState, useHeads, useNetwork, useWallet } from "./state";
 import { Notice } from "./ui";
 import { SwitchNetwork, WalletConnect } from "./wallet";
 

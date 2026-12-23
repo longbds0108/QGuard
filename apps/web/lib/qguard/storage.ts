@@ -24,8 +24,28 @@ export const EMPTY: Saved = { accounts: [], selected: null, tokens: [], plans: [
 const listeners = new Set<() => void>();
 const cache = new Map<string, { text: string | null; value: Saved }>();
 
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
 // The deployment identity is part of the key, so nothing survives a testnet reset.
 const keyOf = (identity: string) => `qguard:v1:${identity}`;
+
+/** Fields of the wrong shape are dropped one by one, so one bad field cannot stop the app. */
+function clean(raw: unknown): Saved {
+  const saved = (typeof raw === "object" && raw !== null ? raw : {}) as Partial<Record<keyof Saved, unknown>>;
+  const list = <T,>(value: unknown, ok: (item: never) => boolean) => (Array.isArray(value) ? value.filter((item) => item && ok(item as never)) : []) as T[];
+  const text = (value: unknown) => typeof value === "string";
+  return {
+    accounts: list(saved.accounts, text), tokens: list(saved.tokens, text),
+    selected: text(saved.selected) ? (saved.selected as Address) : null,
+    plans: list(saved.plans, (plan: MigrationPlan) => text(plan.id) && Array.isArray(plan.steps)),
+    sent: list(saved.sent, (tx: SentTx) => text(tx.hash) && text(tx.label)),
+  };
+}
 
 export function load(identity: string): Saved {
   const key = keyOf(identity);
@@ -39,7 +59,7 @@ export function load(identity: string): Saved {
   if (hit && hit.text === text) return hit.value;
   let value = EMPTY;
   try {
-    if (text) value = { ...EMPTY, ...(JSON.parse(text) as Partial<Saved>) };
+    if (text) value = clean(JSON.parse(text));
   } catch {
     // Unreadable data is treated as absent. The chain still has the history.
   }
@@ -56,8 +76,9 @@ export function update(identity: string, change: (saved: Saved) => Saved) {
     localStorage.setItem(key, text);
     cache.set(key, { text, value });
   } catch {
-    // Private mode or full storage: keep it for this visit.
-    cache.set(key, { text: load(identity) === EMPTY ? null : text, value });
+    // Private mode or full storage: keep it for this visit. load() compares with
+    // what is really stored, so that text is remembered, not the one that failed.
+    cache.set(key, { text: stored(key), value });
   }
   listeners.forEach((notify) => notify());
 }

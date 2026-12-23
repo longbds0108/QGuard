@@ -19,6 +19,7 @@ const describe: Record<string, (args: Record<string, unknown>) => string> = {
   RecoveryScheduled: ({ executeAfter }) => `Recovery can be finalized from ${formatTime(executeAfter as bigint)}`,
   RecoveryCancelled: () => "Recovery cancelled",
   RecoveryExecuted: ({ newEpoch }) => `Recovery finalized, now epoch ${text(newEpoch)}`,
+  ValidatorApproved: ({ validator, usableAt }) => `Validator ${shorten(text(validator))} approved, usable from ${formatTime(usableAt as bigint)}`,
   FreezeVoted: ({ guardian, freeze }) => `${shorten(text(guardian))} voted to ${freeze ? "freeze" : "unfreeze"}`,
   FreezeChanged: ({ frozen }) => (frozen ? "Account frozen" : "Account unfrozen"),
 };

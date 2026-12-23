@@ -2,10 +2,10 @@ import {
   erc20Abi, getAddress, isAddressEqual, parseAbi, recoverTransactionAddress, serializeTransaction,
   type Abi, type Address, type Hex, type TransactionSerializable,
 } from "viem";
-import { cloneCode } from "./account";
+import { cloneCode, isInitialized } from "./account";
 import { PERMIT2, type Reader } from "./chain";
 import { isLive, type Deployment } from "./deployment";
-import type { Explorer } from "./explorer";
+import { recentStart, rpcApprovals, type Explorer } from "./explorer";
 import { readMany, type ReadCall } from "./read";
 
 const permit2Abi = parseAbi([
@@ -104,7 +104,7 @@ export async function confirmOutbound(reader: Reader, hash: Hex, address: Addres
 }
 
 export async function scanAccount({
-  reader, explorer, deployment: d, address, extraTokens = [],
+  reader, explorer, deployment, address, extraTokens = [],
 }: {
   reader: Reader;
   explorer: Explorer;
@@ -122,26 +122,37 @@ export async function scanAccount({
   };
 
   // Without a block there is nothing honest to report, so this one may throw.
-  const latest = await reader.getBlock({ blockTag: "latest" });
+  const [latest, genesis] = await Promise.all([reader.getBlock({ blockTag: "latest" }), reader.getBlock({ blockNumber: 0n })]);
   const at = latest.number;
-  const [code, native, sentCount, listed, approvalLogs, outbound, nfts] = await Promise.all([
+  // After a testnet restart the scan still works, but the saved contracts are gone.
+  const d: Deployment = genesis.hash === deployment.genesisHash
+    ? deployment
+    : { ...deployment, status: "not-deployed", instanceId: null, contracts: null, testTokens: [] };
+  const recentFrom = recentStart(at);
+  const [code, native, sentCount, listed, approvalLogs, recentApprovals, indexed, outbound, nfts] = await Promise.all([
     attempt(() => reader.getCode({ address, blockNumber: at })),
     attempt(() => reader.getBalance({ address, blockNumber: at })),
     attempt(() => reader.getTransactionCount({ address, blockNumber: at })),
     attempt(() => explorer.tokensOf(address)),
     attempt(() => explorer.approvalsOf(address)),
+    attempt(() => rpcApprovals(reader, address, recentFrom)),
+    attempt(() => explorer.indexedTo()),
     attempt(() => explorer.outboundTx(address)),
     attempt(() => explorer.nftCount(address)),
   ]);
+
+  // What QMSScan knows, plus the newest blocks it may not have indexed yet.
+  const pairs = [...new Map(
+    [...(approvalLogs.ok ? approvalLogs.value.pairs : []), ...(recentApprovals.ok ? recentApprovals.value : [])]
+      .map((pair) => [`${pair.token}:${pair.spender}`, pair]),
+  ).values()];
 
   // ---- tokens
   const origins = new Map<Address, TokenAsset["origin"]>();
   if (listed.ok) listed.value.forEach((token) => origins.set(token.address, "explorer"));
   d.testTokens.forEach((token) => origins.set(getAddress(token.address), "registry"));
   extraTokens.forEach((token) => origins.set(getAddress(token), "manual"));
-  if (approvalLogs.ok) {
-    approvalLogs.value.pairs.forEach(({ token }) => origins.has(token) || origins.set(token, "explorer"));
-  }
+  pairs.forEach(({ token }) => origins.has(token) || origins.set(token, "explorer"));
   const addresses = [...origins.keys()];
   const per = ["balanceOf", "decimals", "symbol", "name"] as const;
   const { results } = await readMany(
@@ -185,63 +196,85 @@ export async function scanAccount({
 
   // ---- approvals
   const approvals: KnownApproval[] = [];
+  let unreadAllowances = 0;
+  const allowances = await readMany(
+    reader,
+    pairs.map(({ token, spender }) => ({
+      address: token, abi: erc20Abi as Abi, functionName: "allowance", args: [address, spender],
+    })),
+    at,
+  );
+  pairs.forEach(({ token, spender }, i) => {
+    const result = allowances.results[i];
+    const amount = result.ok ? (result.value as bigint) : null;
+    if (amount === null) unreadAllowances++;
+    if (amount === 0n) return;
+    approvals.push({
+      token, spender, amount, symbol: symbolOf.get(token) ?? "Unnamed token",
+      unlimited: amount !== null && amount >= UNLIMITED, via: "erc20",
+    });
+  });
+  // Second hop: what Permit2 lets known spenders take, for tokens approved to it.
+  const viaPermit2 = pairs.filter(({ spender }) => isAddressEqual(spender, PERMIT2)).map(({ token }) => token);
+  const spenders = [...new Set(pairs.map(({ spender }) => spender))].filter((s) => !isAddressEqual(s, PERMIT2));
+  const second = viaPermit2.flatMap((token) => spenders.map((spender) => ({ token, spender })));
+  const inner = await readMany(
+    reader,
+    second.map(({ token, spender }) => ({
+      address: PERMIT2, abi: permit2Abi as Abi, functionName: "allowance", args: [address, token, spender],
+    })),
+    at,
+  );
+  second.forEach(({ token, spender }, i) => {
+    const result = inner.results[i];
+    if (!result.ok) {
+      unreadAllowances++;
+      return;
+    }
+    const [amount, expiration] = result.value as [bigint, number, number];
+    if (amount === 0n || expiration < Number(latest.timestamp)) return;
+    approvals.push({
+      token, spender, amount, expiration, symbol: symbolOf.get(token) ?? "Unnamed token",
+      unlimited: amount >= UNLIMITED, via: "permit2",
+    });
+  });
   if (approvalLogs.ok) {
-    const { pairs, truncated } = approvalLogs.value;
-    const allowances = await readMany(
-      reader,
-      pairs.map(({ token, spender }) => ({
-        address: token, abi: erc20Abi as Abi, functionName: "allowance", args: [address, spender],
-      })),
-      at,
-    );
-    pairs.forEach(({ token, spender }, i) => {
-      const result = allowances.results[i];
-      const amount = result.ok ? (result.value as bigint) : null;
-      if (amount === 0n) return;
-      approvals.push({
-        token, spender, amount, symbol: symbolOf.get(token) ?? "Unnamed token",
-        unlimited: amount !== null && amount >= UNLIMITED, via: "erc20",
-      });
-    });
-    // Second hop: what Permit2 lets known spenders take, for tokens approved to it.
-    const viaPermit2 = pairs.filter(({ spender }) => isAddressEqual(spender, PERMIT2)).map(({ token }) => token);
-    const spenders = [...new Set(pairs.map(({ spender }) => spender))].filter((s) => !isAddressEqual(s, PERMIT2));
-    const second = viaPermit2.flatMap((token) => spenders.map((spender) => ({ token, spender })));
-    const inner = await readMany(
-      reader,
-      second.map(({ token, spender }) => ({
-        address: PERMIT2, abi: permit2Abi as Abi, functionName: "allowance", args: [address, token, spender],
-      })),
-      at,
-    );
-    second.forEach(({ token, spender }, i) => {
-      const result = inner.results[i];
-      if (!result.ok) return;
-      const [amount, expiration] = result.value as [bigint, number, number];
-      if (amount === 0n || expiration < Number(latest.timestamp)) return;
-      approvals.push({
-        token, spender, amount, expiration, symbol: symbolOf.get(token) ?? "Unnamed token",
-        unlimited: amount >= UNLIMITED, via: "permit2",
-      });
-    });
+    const gaps = [
+      approvalLogs.value.truncated && "QMSScan cut the list at 1,000 events.",
+      viaPermit2.length > 0 && "Permit2 is checked only for spenders already seen.",
+      unreadAllowances > 0 && `${unreadAllowances} allowance${unreadAllowances === 1 ? "" : "s"} could not be read.`,
+      !recentApprovals.ok && `The newest blocks, from ${recentFrom} on, could not be read from the RPC.`,
+      !indexed.ok && "QMSScan did not say how far it has indexed.",
+      indexed.ok && indexed.value + 1n < recentFrom && `Blocks ${indexed.value + 1n} to ${recentFrom - 1n} are not indexed by QMSScan yet.`,
+    ].filter((gap) => gap !== false);
     coverage.push({
-      item: "Token approvals", source: "Approval events on QMSScan, allowances read from the RPC",
-      status: truncated || viaPermit2.length ? "partial" : "complete",
-      detail: `${pairs.length} token and spender pair${pairs.length === 1 ? "" : "s"} checked from block 0 to ${at}.${truncated ? " QMSScan cut the list at 1,000 events." : ""}${viaPermit2.length ? " Permit2 is checked only for spenders already seen." : ""} Signed permits that were never submitted cannot be seen.`,
+      item: "Token approvals", source: "Approval events on QMSScan and in recent blocks, allowances read from the RPC",
+      status: gaps.length ? "partial" : "complete",
+      detail: [
+        `${pairs.length} token and spender pair${pairs.length === 1 ? "" : "s"} checked at block ${at}.`, ...gaps,
+        "Signed permits that were never submitted cannot be seen.",
+      ].join(" "),
     });
   } else {
     coverage.push({
-      item: "Token approvals", source: "Approval events on QMSScan",
-      status: "unavailable", detail: `Not checked: ${approvalLogs.reason}.`,
+      item: "Token approvals", source: "Approval events on QMSScan", status: "unavailable",
+      detail: `Not checked: ${approvalLogs.reason}.${approvals.length ? " Only approvals from recent blocks are listed." : ""}`,
     });
   }
 
   // ---- account type and key exposure
-  const kind = code.ok ? classifyCode(code.value, d) : ({ type: "unknown", delegate: null } as const);
+  let kind: { type: AccountType; delegate: Address | null } = code.ok ? classifyCode(code.value, d) : { type: "unknown", delegate: null };
+  let typeProblem = code.ok ? null : code.reason;
+  if (kind.type === "qguard") {
+    const ready = await attempt(() => isInitialized(reader, address));
+    if (!ready.ok) typeProblem = ready.reason;
+    // Our code without an owner: anyone can deploy that, and nobody can use it.
+    if (!ready.ok || !ready.value) kind = { type: ready.ok ? "contract" : "unknown", delegate: null };
+  }
   coverage.push(
-    code.ok
+    typeProblem === null
       ? { item: "Account type", source: "Bytecode from the RPC", status: "complete", detail: `Read at block ${at}.` }
-      : { item: "Account type", source: "Bytecode from the RPC", status: "unavailable", detail: code.reason },
+      : { item: "Account type", source: "Bytecode from the RPC", status: "unavailable", detail: typeProblem },
   );
   let keyExposure: Scan["keyExposure"] = { status: "unknown", txHash: null };
   let exposureNote = "";
@@ -273,7 +306,7 @@ export async function scanAccount({
   );
 
   const scan: Scan = {
-    address, chainId: d.chainId, genesisHash: d.genesisHash,
+    address, chainId: d.chainId, genesisHash: genesis.hash,
     block: { number: at, hash: latest.hash, timestamp: latest.timestamp },
     scannedAt: new Date().toISOString(),
     accountType: kind.type, delegate: kind.delegate,
@@ -307,7 +340,7 @@ export function findingsFor(scan: Scan): Finding[] {
   if (scan.accountType === "contract") {
     findings.push({
       level: "notice", title: "This is a contract QGuard does not recognize",
-      evidence: "Its bytecode is not a QGuard account. How it authenticates is unknown.",
+      evidence: "Its bytecode is not a QGuard account, or it was never set up by the QGuard factory. How it authenticates is unknown.",
     });
   }
   if (scan.accountType === "unknown") {
@@ -326,12 +359,20 @@ export function findingsFor(scan: Scan): Finding[] {
     });
   }
   const unlimited = scan.approvals.filter((approval) => approval.unlimited).length;
-  if (scan.approvals.length > 0) {
+  const open = scan.approvals.filter(({ amount }) => amount !== null).length;
+  if (open > 0) {
     findings.push({
       level: "action",
-      title: `${scan.approvals.length} approval${scan.approvals.length === 1 ? "" : "s"} still let other contracts move tokens`,
+      title: open === 1 ? "1 approval still lets another address move tokens" : `${open} approvals still let other addresses move tokens`,
       evidence: `${unlimited} unlimited. Moving tokens out does not cancel approvals on this address.`,
       action: "Revoke approvals you no longer use, in your wallet or on QMSScan.",
+    });
+  }
+  const unreadApprovals = scan.approvals.length - open;
+  if (unreadApprovals > 0) {
+    findings.push({
+      level: "notice", title: `${unreadApprovals} approval${unreadApprovals === 1 ? "" : "s"} could not be read`,
+      evidence: "An approval was made, but how much is left is unknown.", action: "Scan again, or check it on QMSScan.",
     });
   }
   const unread = scan.tokens.filter(({ balance }) => balance === null).length;

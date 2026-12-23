@@ -2,7 +2,7 @@
 pragma solidity 0.8.30;
 
 import {Base} from "../Base.t.sol";
-import {AccountConfig, Auth, SignedCall} from "../../src/interfaces/IQGuardAccount.sol";
+import {AccountConfig, Auth, Call, SignedCall} from "../../src/interfaces/IQGuardAccount.sol";
 import {AccountStorage} from "../../src/modules/AccountStorage.sol";
 import {PolicyModule} from "../../src/modules/PolicyModule.sol";
 import {RecoveryModule} from "../../src/modules/RecoveryModule.sol";
@@ -23,6 +23,67 @@ contract AccountFuzzTest is Base {
         SignedCall memory c = call_(recipient, 1, "");
         vm.expectRevert(AccountStorage.InvalidSignature.selector);
         account.executeSigned(c, signature);
+    }
+
+    /// Changing any signed field must void the signature, whatever the call is.
+    function testFuzz_anyChangedFieldIsRefused(
+        address target,
+        uint256 value,
+        bytes calldata data,
+        uint8 field,
+        uint256 change
+    ) public {
+        SignedCall memory c = call_(target, value, data);
+        bytes memory signature = signCall(ownerKey, c);
+        field = uint8(bound(field, 0, 3));
+        if (field == 0) c.target = address(uint160(target) ^ uint160(bound(change, 1, type(uint160).max)));
+        if (field == 1) c.value = value ^ bound(change, 1, type(uint256).max);
+        if (field == 2) c.data = abi.encodePacked(data, uint8(change));
+        if (field == 3) c.deadline += bound(change, 1, type(uint64).max);
+        vm.expectRevert(AccountStorage.InvalidSignature.selector);
+        account.executeSigned(c, signature);
+        assertEq(account.nonce(), 0);
+    }
+
+    function testFuzz_batchMovesExactlyWhatWasSigned(uint96[4] memory values, uint8 count) public {
+        count = uint8(bound(count, 1, 4));
+        Call[] memory calls = new Call[](count);
+        uint256 total;
+        for (uint256 i; i < count; ++i) {
+            calls[i] = Call(address(uint160(0xF000 + i)), bound(values[i], 0, 25 ether), "");
+            total += calls[i].value;
+        }
+        Auth memory a = auth();
+        bytes memory signature = signBatch(ownerKey, calls, a);
+        // One changed amount voids the whole batch.
+        calls[count - 1].value += 1;
+        vm.expectRevert(AccountStorage.InvalidSignature.selector);
+        account.executeBatchSigned(calls, a, signature);
+        calls[count - 1].value -= 1;
+        account.executeBatchSigned(calls, a, signature);
+        assertEq(address(account).balance, 100 ether - total);
+        for (uint256 i; i < count; ++i) {
+            assertEq(calls[i].target.balance, calls[i].value);
+        }
+        assertEq(account.nonce(), 1);
+    }
+
+    /// QMS-12: blocks come unevenly. Only the time that passed counts, not how many blocks.
+    function testFuzz_QMS12_unevenBlocks(uint16[12] memory gaps) public {
+        bytes32 id = schedule(next);
+        uint256 executeAfter = block.timestamp + DELAY;
+        for (uint256 i; i < gaps.length; ++i) {
+            vm.warp(block.timestamp + gaps[i]);
+            vm.roll(block.number + (gaps[i] % 3 == 0 ? 0 : gaps[i]));
+            if (block.timestamp >= executeAfter) {
+                account.executeRecovery(id);
+                assertEq(account.keyEpoch(), 2);
+                return;
+            }
+            vm.expectRevert(abi.encodeWithSelector(RecoveryModule.DelayNotElapsed.selector, executeAfter));
+            account.executeRecovery(id);
+        }
+        assertEq(account.keyEpoch(), 1);
     }
 
     function testFuzz_nonceMustMatch(uint256 nonce) public {

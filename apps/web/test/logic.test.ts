@@ -1,11 +1,12 @@
-import { TransactionReceiptNotFoundError, type Address, type Hex } from "viem";
+import { TransactionNotFoundError, TransactionReceiptNotFoundError, type Address, type Hex } from "viem";
 import { describe, expect, it } from "vitest";
 import type { Reader } from "../lib/qguard/chain";
 import { checkNetwork, type Deployment } from "../lib/qguard/deployment";
 import { explain } from "../lib/qguard/errors";
 import { observeTx } from "../lib/qguard/finality";
 import {
-  gasReserve, nextStep, planId, planStatus, spendable, verifyStep, type MigrationPlan, type StepStatus,
+  askedStep, gasReserve, nextStep, planId, planStatus, reconcileStep, reopenedStep, sentStep, settleStep, spendable, verifyStep,
+  type MigrationPlan, type StepStatus,
 } from "../lib/qguard/migration";
 import { classifyCode, findingsFor, type Scan } from "../lib/qguard/scanner";
 
@@ -25,13 +26,17 @@ const plan = (...statuses: StepStatus[]): MigrationPlan => ({
   })),
 });
 
-interface Fake { receipt?: { blockNumber: bigint; blockHash: Hex; status: "success" | "reverted" } | null; latest?: bigint; finalized?: bigint; canonical?: Hex; down?: boolean }
-const fake = ({ receipt = null, latest = 100n, finalized = 98n, canonical, down }: Fake) =>
+interface Fake { receipt?: { blockNumber: bigint; blockHash: Hex; status: "success" | "reverted" } | null; latest?: bigint; finalized?: bigint; canonical?: Hex; down?: boolean; pooled?: boolean }
+const fake = ({ receipt = null, latest = 100n, finalized = 98n, canonical, down, pooled }: Fake) =>
   ({
     getTransactionReceipt: async () => {
       if (down) throw new Error("request timed out");
       if (!receipt) throw new TransactionReceiptNotFoundError({ hash: h(5) });
       return { ...receipt, transactionHash: h(5), logs: [] };
+    },
+    getTransaction: async () => {
+      if (!pooled) throw new TransactionNotFoundError({ hash: h(5) });
+      return { nonce: 7 };
     },
     getBlock: async ({ blockTag, blockNumber }: { blockTag?: string; blockNumber?: bigint }) => {
       const number = blockNumber ?? (blockTag === "latest" ? latest : finalized);
@@ -67,8 +72,9 @@ describe("finality", () => {
   it("QMS-09: reverted can be final and is still a failure", async () => {
     expect((await observeTx(fake({ receipt: mined(98n, "reverted") }), h(5))).state).toBe("FINALIZED_REVERTED");
   });
-  it("reports a missing receipt as pending", async () => {
-    expect((await observeTx(fake({}), h(5))).state).toBe("PENDING");
+  it("tells a waiting transaction from one the node does not know", async () => {
+    expect(await observeTx(fake({ pooled: true }), h(5))).toMatchObject({ state: "PENDING", nonce: 7 });
+    expect((await observeTx(fake({}), h(5))).state).toBe("NOT_FOUND");
   });
 });
 
@@ -118,6 +124,33 @@ describe("plan state", () => {
     expect(planStatus(plan("verified", "verified"))).toBe("VERIFIED");
     expect(planStatus(plan("failed", "rejected"))).toBe("FAILED");
     expect(nextStep(plan("verified"))).toBeNull();
+  });
+  it("keeps the outcome of a check in the step", () => {
+    const [step] = plan("finalized").steps;
+    const check = (verdict: "verified" | "failed" | "unsupported" | "unknown") => ({ stepId: "0", verdict, reason: verdict, balances: null });
+    expect(settleStep(step, check("verified"))).toMatchObject({ status: "verified" });
+    // Another transaction than the planned one: the transfer did not happen, so it is offered again.
+    expect(settleStep(step, check("failed"))).toMatchObject({ status: "failed", detail: "failed" });
+    // It happened, but the amount cannot be proven. Never offered again, never called verified.
+    expect(settleStep(step, check("unsupported"))).toMatchObject({ status: "finalized", detail: "unsupported" });
+    expect(settleStep({ ...step, status: "verified" }, check("unknown"))).toMatchObject({ status: "verified" });
+    expect(settleStep({ ...step, status: "submitted" }, check("unknown"))).toMatchObject({ status: "submitted" });
+  });
+  it("offers a lost transfer again only after a wait, and never while the wallet has something waiting", async () => {
+    const lost = (latest: number, pending: number) => ({
+      ...fake({}), getTransactionCount: async ({ blockTag }: { blockTag: string }) => (blockTag === "pending" ? pending : latest),
+    }) as unknown as Reader;
+    const base = plan("pending");
+    const sent = sentStep(base.steps[0], 3, h(5), 1_000);
+    const at = async (reader: Reader, step: typeof sent, now: number) => (await reconcileStep(reader, base, step, now)).step;
+    expect(await at(lost(3, 3), sent, 2_000)).toMatchObject({ status: "submitted", resendable: undefined });
+    expect(await at(lost(3, 3), sent, 500_000)).toMatchObject({ status: "unknown", resendable: true });
+    expect(await at(lost(3, 4), sent, 500_000)).toMatchObject({ status: "unknown", resendable: undefined });
+    expect(await at(lost(3, 3), askedStep(base.steps[0], 3, 1_000), 2_000)).toMatchObject({ status: "unknown", resendable: false });
+    const down = { getTransactionReceipt: async () => { throw new Error("timed out"); } } as unknown as Reader;
+    expect(await at(down, sent, 500_000)).toMatchObject({ status: "unknown", resendable: undefined });
+    // Opened again, it keeps the nonce so the first attempt can still be found.
+    expect(reopenedStep(sent)).toEqual({ ...base.steps[0], nonce: 3 });
   });
   it("changes its ID with any term of the plan", () => {
     const base = plan("pending");

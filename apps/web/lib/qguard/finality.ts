@@ -1,4 +1,4 @@
-import { TransactionReceiptNotFoundError, type Hex, type TransactionReceipt } from "viem";
+import { TransactionNotFoundError, TransactionReceiptNotFoundError, type Hex, type TransactionReceipt } from "viem";
 import type { Reader } from "./chain";
 
 /**
@@ -6,7 +6,8 @@ import type { Reader } from "./chain";
  * reverted transaction can be final too.
  */
 export type TxState =
-  | "PENDING"
+  | "PENDING" // the node holds it, no block has it yet
+  | "NOT_FOUND" // the node does not know it
   | "AWAITING_FINALITY"
   | "FINALIZED_SUCCESS"
   | "FINALIZED_REVERTED"
@@ -23,6 +24,8 @@ export interface TxObservation {
   state: TxState;
   detail: string;
   receipt: TransactionReceipt | null;
+  /** The nonce the transaction really has, once the node has shown it. */
+  nonce: number | null;
   canonicality: "canonical" | "not-canonical" | "unknown";
   latest: Head | null;
   finalized: Head | null;
@@ -41,9 +44,22 @@ export async function readHeads(reader: Reader) {
   return { latest: head(latest), finalized: head(finalized) };
 }
 
+async function lookForPending(reader: Reader, hash: Hex, base: Omit<TxObservation, "state" | "detail">): Promise<TxObservation> {
+  try {
+    const { nonce } = await reader.getTransaction({ hash });
+    return { ...base, nonce, state: "PENDING", detail: "Waiting to be put in a block." };
+  } catch (error) {
+    if (!(error instanceof TransactionNotFoundError)) throw error;
+    return {
+      ...base, state: "NOT_FOUND",
+      detail: "The network does not know this transaction. It can take a few seconds to appear after sending. Otherwise it was dropped or replaced.",
+    };
+  }
+}
+
 export async function observeTx(reader: Reader, hash: Hex): Promise<TxObservation> {
   const base = {
-    hash, receipt: null, canonicality: "unknown", latest: null, finalized: null,
+    hash, receipt: null, nonce: null, canonicality: "unknown", latest: null, finalized: null,
     observedAt: new Date().toISOString(),
   } as const;
   try {
@@ -52,7 +68,7 @@ export async function observeTx(reader: Reader, hash: Hex): Promise<TxObservatio
       receipt = await reader.getTransactionReceipt({ hash });
     } catch (error) {
       if (error instanceof TransactionReceiptNotFoundError) {
-        return { ...base, state: "PENDING", detail: "Not in a block yet." };
+        return await lookForPending(reader, hash, base);
       }
       throw error;
     }

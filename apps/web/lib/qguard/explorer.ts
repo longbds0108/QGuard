@@ -1,6 +1,10 @@
 import { getAddress, isAddressEqual, pad, parseAbiItem, type Address, type Hex } from "viem";
 import { explorerUrl, type Reader } from "./chain";
 
+/** The public RPC answers log queries for at most 100 blocks at a time. */
+export const RECENT_BLOCKS = 90n;
+export const recentStart = (latest: bigint) => (latest > RECENT_BLOCKS ? latest - RECENT_BLOCKS : 0n);
+
 const APPROVAL = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
 /** Blockscout returns at most this many logs per request. */
 export const LOG_LIMIT = 1000;
@@ -18,6 +22,8 @@ export interface Explorer {
   /** A transaction sent by this address, newest page only. */
   outboundTx(address: Address): Promise<Hex | null>;
   nftCount(address: Address): Promise<{ count: number; more: boolean }>;
+  /** The newest block the explorer has indexed. */
+  indexedTo(): Promise<bigint>;
   /** Every event a contract emitted, oldest first, optionally by its first two topics. */
   logsOf(contract: Address, topics?: { topic0?: Hex; topic2?: Hex }): Promise<{ logs: RawLog[]; truncated: boolean }>;
 }
@@ -44,6 +50,13 @@ async function get(path: string): Promise<unknown> {
   }
 }
 
+/** QMSScan reports a failed query as HTTP 200 with a null result, which must not read as "none". */
+async function getLogs<T>(query: URLSearchParams): Promise<T[]> {
+  const body = (await get(`/api?${query}`)) as { result?: T[] | null; message?: string } | null;
+  if (!Array.isArray(body?.result)) throw new Error(`QMSScan could not list events: ${body?.message ?? "no answer"}`);
+  return body.result;
+}
+
 interface RawToken {
   token: { address_hash: string; symbol: string | null; name: string | null; decimals: string | null; type: string };
 }
@@ -65,8 +78,7 @@ export const qmsscan: Explorer = {
       module: "logs", action: "getLogs", fromBlock: "0", toBlock: "latest",
       topic0: APPROVAL, topic1: pad(owner.toLowerCase() as Hex), topic0_1_opr: "and",
     });
-    const body = (await get(`/api?${query}`)) as { result: { address: string; topics: (string | null)[] }[] | null } | null;
-    const logs = body?.result ?? [];
+    const logs = await getLogs<{ address: string; topics: (string | null)[] }>(query);
     const pairs = new Map<string, { token: Address; spender: Address }>();
     for (const { address, topics } of logs) {
       // ERC-721 uses the same event with a fourth topic.
@@ -83,6 +95,11 @@ export const qmsscan: Explorer = {
     const own = body?.items.find(({ from }) => from.hash.toLowerCase() === address.toLowerCase());
     return own?.hash ?? null;
   },
+  async indexedTo() {
+    const body = (await get("/api?module=block&action=eth_block_number")) as { result?: string } | null;
+    if (!body?.result) throw new Error("QMSScan did not say how far it has indexed");
+    return BigInt(body.result);
+  },
   async nftCount(address) {
     const body = (await get(`/api/v2/addresses/${address}/nft?type=ERC-721%2CERC-1155`)) as {
       items: unknown[]; next_page_params: unknown;
@@ -94,10 +111,8 @@ export const qmsscan: Explorer = {
       module: "logs", action: "getLogs", fromBlock: "0", toBlock: "latest", address: contract,
       ...(topic0 && { topic0 }), ...(topic2 && { topic2, topic0_2_opr: "and" }),
     });
-    const body = (await get(`/api?${query}`)) as {
-      result: { topics: (Hex | null)[]; data: Hex; blockNumber: Hex; logIndex: Hex; transactionHash: Hex }[] | null;
-    } | null;
-    const logs = (body?.result ?? []).map((log) => ({
+    const rows = await getLogs<{ topics: (Hex | null)[]; data: Hex; blockNumber: Hex; logIndex: Hex; transactionHash: Hex }>(query);
+    const logs = rows.map((log) => ({
       topics: log.topics.filter((topic) => topic !== null) as RawLog["topics"],
       data: log.data,
       blockNumber: BigInt(log.blockNumber),
@@ -113,14 +128,8 @@ const APPROVAL_EVENT = parseAbiItem("event Approval(address indexed owner, addre
 /** The same questions answered by an RPC alone. Only for local chains, where every block can be read. */
 export const rpcExplorer = (reader: Reader): Explorer => ({
   tokensOf: async () => [],
-  async approvalsOf(owner) {
-    const logs = await reader.getLogs({ event: APPROVAL_EVENT, args: { owner }, fromBlock: 0n, strict: true });
-    const pairs = new Map(logs.map(({ address, args }) => {
-      const pair = { token: getAddress(address), spender: args.spender };
-      return [`${pair.token}:${pair.spender}`, pair];
-    }));
-    return { pairs: [...pairs.values()], truncated: false };
-  },
+  approvalsOf: async (owner) => ({ pairs: await rpcApprovals(reader, owner, 0n), truncated: false }),
+  indexedTo: () => reader.getBlockNumber({ cacheTime: 0 }),
   async outboundTx(address) {
     const latest = await reader.getBlockNumber({ cacheTime: 0 });
     for (let number = latest; number > 0n; number--) {
@@ -133,6 +142,15 @@ export const rpcExplorer = (reader: Reader): Explorer => ({
   nftCount: async () => ({ count: 0, more: false }),
   logsOf: async (contract, topics) => ({ logs: await rpcLogs(reader, contract, 0n, topics), truncated: false }),
 });
+
+/** Token and spender pairs this owner approved since a block. */
+export async function rpcApprovals(reader: Reader, owner: Address, fromBlock: bigint) {
+  const logs = await reader.getLogs({ event: APPROVAL_EVENT, args: { owner }, fromBlock, strict: true });
+  return [...new Map(logs.map(({ address, args }) => {
+    const pair = { token: getAddress(address), spender: args.spender };
+    return [`${pair.token}:${pair.spender}`, pair];
+  })).values()];
+}
 
 export async function rpcLogs(
   reader: Reader, address: Address, fromBlock: bigint, { topic0, topic2 }: { topic0?: Hex; topic2?: Hex } = {},

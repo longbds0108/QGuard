@@ -141,6 +141,7 @@ export function FinalityBadge({ observation: o }: { observation: TxObservation |
   switch (o?.state) {
     case undefined: return <StatusBadge tone="neutral" icon={Clock}>Reading</StatusBadge>;
     case "PENDING": return <StatusBadge tone="neutral" icon={Clock}>Submitted</StatusBadge>;
+    case "NOT_FOUND": return <StatusBadge tone="warn" icon={CircleHelp}>Not found</StatusBadge>;
     case "AWAITING_FINALITY": return <StatusBadge tone="info" icon={Clock}>Awaiting finality</StatusBadge>;
     case "RECONCILE": return <StatusBadge tone="warn">Checking again</StatusBadge>;
     case "UNKNOWN": return <StatusBadge tone="warn" icon={CircleHelp}>Unknown</StatusBadge>;

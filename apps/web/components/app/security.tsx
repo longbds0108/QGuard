@@ -177,7 +177,7 @@ function SecurityEvents({ account }: { account: AccountState }) {
       {(history.isError || history.data?.problem) && (
         <div className="surface-body">
           <ErrorState query={history} what="The history" />
-          {history.data?.problem && <Notice tone="warn" title="Older events are missing">QMSScan did not answer. Only blocks after {history.data.recentFrom.toString()} were read.</Notice>}
+          {history.data?.problem && <Notice tone="warn" title="Some events may be missing">{history.data.problem}</Notice>}
         </div>
       )}
       {history.isPending ? <div className="surface-body"><LoadingSkeleton /></div> : history.data && (

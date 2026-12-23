@@ -55,9 +55,11 @@ const errors = [
   ["400", "The address, hash or body is not valid"],
   ["404", "The address is not a QGuard account"],
   ["413", "The request body is too large"],
+  ["422", "The plan is not possible, for example more than the balance"],
   ["429", "Too many requests. Wait before trying again"],
   ["502", "QMS Testnet could not be read"],
-  ["503", "QGuard is not deployed on this network yet"],
+  ["503", "QGuard is not deployed on this network, or the testnet was restarted"],
+  ["504", "QMS Testnet took too long to answer"],
 ];
 
 /** Headings under each section, for the list on the right. */
@@ -204,7 +206,8 @@ export default function Docs() {
           </ol>
           <p>
             The current key can cancel a recovery at any time, and guardians can vote to cancel. If a thief has the current key, they can keep
-            cancelling recoveries. Guardians should freeze first, though the freeze does not stop those cancellations.
+            cancelling recoveries. Guardians should freeze first and quickly: until enough of them have voted, the key can still send, replace
+            the guardians or void their votes. A freeze stops all of that, but not the cancellations.
           </p>
         </Section>
 

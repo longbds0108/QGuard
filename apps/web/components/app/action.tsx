@@ -6,14 +6,14 @@ import { createContext, use, useCallback, useEffect, useState, type ReactNode } 
 import { isAddressEqual, recoverTypedDataAddress, type Address, type Hex, type RecoverTypedDataAddressParameters, type SignTypedDataParameters } from "viem";
 import { getWalletClient } from "wagmi/actions";
 import { qmsTestnet } from "@/lib/qguard/chain";
-import { checkNetwork, deployment } from "@/lib/qguard/deployment";
-import { explain, type Problem } from "@/lib/qguard/errors";
+import { checkNetwork, deployment, networkProblem } from "@/lib/qguard/deployment";
+import { explain, provesNothingSent, type Problem } from "@/lib/qguard/errors";
 import { formatAmount, shorten } from "@/lib/qguard/format";
 import { quoteFees, type FeeQuote } from "@/lib/qguard/migration";
 import { FinalityIndicator } from "./finality";
 import { Overlay } from "./overlay";
 import { AccountAddress, Notice, Rows, Spinner } from "./ui";
-import { holds, networkProblem, reader, refreshAll, save, useObservation, useWallet, wagmi } from "./state";
+import { holds, reader, refreshAll, rememberSent, useObservation, useWallet, wagmi } from "./state";
 import { chooseAccounts } from "./wallet";
 
 export interface TxRequest {
@@ -85,7 +85,8 @@ async function requireSameChain(client: Awaited<ReturnType<typeof getWalletClien
   const genesis = await client
     .request({ method: "eth_getBlockByNumber", params: ["0x0", false] } as never)
     .catch(() => null) as { hash?: Hex } | null;
-  if (genesis?.hash && genesis.hash !== deployment.genesisHash) {
+  if (!genesis?.hash) throw new Error("Your wallet could not show which network it is connected to. Check its QMS Testnet settings, then try again.");
+  if (genesis.hash !== deployment.genesisHash) {
     throw new Error("Your wallet is connected to a different network that uses the same chain ID. Remove it and add QMS Testnet again.");
   }
 }
@@ -98,12 +99,14 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [hash, setHash] = useState<Hex | null>(null);
+  // The wallet was asked and failed without saying whether it sent anything.
+  const [uncertain, setUncertain] = useState(false);
   const signed = signatures.length === needed.length;
 
   const quote = useQuery({
     queryKey: ["quote", id, signatures.length],
     queryFn: () => (action.quote ? action.quote() : estimate(action, signatures)),
-    enabled: signed && hash === null && !busy,
+    enabled: signed && hash === null && !busy && !uncertain,
     refetchInterval: 20_000,
     gcTime: 0,
   });
@@ -122,6 +125,7 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
     setProblem(null);
     try {
       const client = await getWalletClient(wagmi, { account: next.by, chainId: qmsTestnet.id });
+      await requireSameChain(client);
       const signature = await client.signTypedData({ account: next.by, ...(next.data as object) } as SignTypedDataParameters);
       const by = await recoverTypedDataAddress({ ...(next.data as object), signature } as RecoverTypedDataAddressParameters);
       if (!isAddressEqual(by, next.by)) {
@@ -149,16 +153,16 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
         account: action.sender, chain: qmsTestnet, ...action.request(signatures), gas, nonce,
         maxFeePerGas: fees.maxFeePerGas, maxPriorityFeePerGas: fees.maxPriorityFeePerGas,
       });
-      save((saved) => ({
-        ...saved,
-        sent: [{ hash: sent, label: action.label, from: action.sender, account: action.account, sentAt: new Date().toISOString() }, ...saved.sent].slice(0, 200),
-      }));
+      rememberSent({ hash: sent, label: action.label, from: action.sender, account: action.account, sentAt: new Date().toISOString() });
       action.onSent?.(sent, nonce);
       setHash(sent);
     } catch (error) {
       const found = explain(error);
       setProblem(found);
-      if (asked) action.onProblem?.(found);
+      if (asked) {
+        setUncertain(!provesNothingSent(found));
+        action.onProblem?.(found);
+      }
     } finally {
       setBusy(false);
     }
@@ -174,10 +178,10 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
       {shown && (
         <Notice
           tone="bad"
-          title={problem ? undefined : ["contract", "funds", "unsupported", "other"].includes(quoteProblem!.kind) ? "This would fail, so it cannot be sent" : "The fee could not be estimated"}
+          title={uncertain ? "Your wallet did not say whether this was sent" : problem ? undefined : ["contract", "funds", "unsupported", "other"].includes(quoteProblem!.kind) ? "This would fail, so it cannot be sent" : "The fee could not be estimated"}
           action={!problem && <button type="button" className="btn btn-secondary" disabled={quote.isFetching} onClick={() => quote.refetch()}>Check again</button>}
         >
-          {shown.message}
+          {shown.message}{uncertain && " Look at your wallet's history before you try again."}
         </Notice>
       )}
       {!available && (
@@ -196,6 +200,8 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
       title={action.title} onClose={onClose} locked={busy} alert={alert}
       footer={hash ? (
         <button type="button" className="btn btn-secondary" onClick={onClose}>Done</button>
+      ) : uncertain ? (
+        <button type="button" className="btn btn-secondary" onClick={onClose}>Close</button>
       ) : (
         <>
           <button type="button" className="btn btn-secondary" disabled={busy} onClick={onClose}>Cancel</button>

@@ -54,7 +54,7 @@ export function Activity() {
             <div className="surface-body stack stack-tight">
               <div className="flex flex-wrap items-center gap-4"><AccountAddress value={selected} /><AccountSelector accounts={accounts} selected={selected} /></div>
               <ErrorState query={history} what="Account events" />
-              {history.data?.problem && <Notice tone="warn" title="Older events are missing">QMSScan did not answer. Only blocks after {history.data.recentFrom.toString()} were read.</Notice>}
+              {history.data?.problem && <Notice tone="warn" title="Some events may be missing">{history.data.problem}</Notice>}
               {history.data?.truncated && <Notice tone="warn">QMSScan returned its first 1,000 events. See <a className="text-link" href={`${explorerUrl}/address/${selected}`}>QMSScan</a> for the rest.</Notice>}
             </div>
             {history.isPending ? <div className="surface-body"><LoadingSkeleton /></div> : history.data && <Events events={events} />}
@@ -69,7 +69,7 @@ export function Activity() {
 }
 
 const executionOf = ({ observation: o }: ActivityRow) => (o?.receipt ? o.receipt.status : o?.state === "PENDING" ? "pending" : "unknown");
-const finalityOf = ({ observation: o }: ActivityRow) => (!o ? "unknown" : o.state.startsWith("FINALIZED") ? "final" : o.state === "UNKNOWN" ? "unknown" : "waiting");
+const finalityOf = ({ observation: o }: ActivityRow) => (!o ? "unknown" : o.state.startsWith("FINALIZED") ? "final" : ["UNKNOWN", "NOT_FOUND"].includes(o.state) ? "unknown" : "waiting");
 const DAY = 86_400_000;
 
 function Transactions() {

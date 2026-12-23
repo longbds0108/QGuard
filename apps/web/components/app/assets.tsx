@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { encodeFunctionData, erc20Abi, isAddressEqual, parseUnits, type Address } from "viem";
 import { testTokenAbi } from "@/lib/qguard/abi";
+import { explain, isEndpointFailure } from "@/lib/qguard/errors";
 import { formatAmount } from "@/lib/qguard/format";
 import type { TokenAsset } from "@/lib/qguard/scanner";
 import { useAction } from "./action";
@@ -44,8 +45,10 @@ export function Assets() {
     if (!scan.data) return { text: scan.isError ? "Unknown" : "Reading", held: false };
     if (!token) return { text: scan.data.native === null ? "Unknown" : formatAmount(scan.data.native, 18), held: scan.data.native !== 0n };
     const found = scan.data.tokens.find((t) => t.address === token);
-    // The other scan found this token; this one had no balance to list.
-    return found ? { text: tokenAmount(found), held: found.balance !== 0n } : { text: "0", held: false };
+    if (found) return { text: tokenAmount(found), held: found.balance !== 0n };
+    // The other scan found this token. Its absence here means zero only if this scan's list is complete.
+    const complete = scan.data.coverage.some(({ item, status }) => item === "ERC-20 balances" && status === "complete");
+    return { text: complete ? "0" : "Unknown", held: false };
   };
   const tokens = new Map<Address, TokenAsset>();
   [...(source.data?.tokens ?? []), ...(account.data?.tokens ?? [])].forEach((token) => tokens.set(token.address, token));
@@ -152,8 +155,8 @@ function AddToken() {
             ]);
             save((saved) => ({ ...saved, tokens: saved.tokens.some((t) => isAddressEqual(t, address)) ? saved.tokens : [...saved.tokens, address] }));
             setText("");
-          } catch {
-            setProblem("This contract does not answer like an ERC-20 token.");
+          } catch (error) {
+            setProblem(isEndpointFailure(error) ? explain(error).message : "This contract does not answer like an ERC-20 token.");
           } finally {
             setBusy(false);
           }

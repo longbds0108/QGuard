@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
-  workers: 4,
+  workers: 2,
   outputDir: "test-results",
   timeout: 120_000,
   expect: { timeout: 15_000 },

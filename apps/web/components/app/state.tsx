@@ -6,7 +6,7 @@ import { isAddressEqual, type Address, type Hex } from "viem";
 import { createConfig, http, injected, useConnection, WagmiProvider } from "wagmi";
 import { readAccount } from "@/lib/qguard/account";
 import { createReader, qmsTestnet } from "@/lib/qguard/chain";
-import { checkNetwork, deployment, identityOf, isLive } from "@/lib/qguard/deployment";
+import { checkNetwork, deployment, identityOf, isLive, networkProblem } from "@/lib/qguard/deployment";
 import { accountsCreatedBy, readHistory, readProposals } from "@/lib/qguard/events";
 import { qmsscan, rpcExplorer } from "@/lib/qguard/explorer";
 import { observeTx, readHeads, type TxObservation, type TxState } from "@/lib/qguard/finality";
@@ -92,6 +92,9 @@ export const rememberAccount = (address: Address) =>
     accounts: saved.accounts.some((known) => isAddressEqual(known, address)) ? saved.accounts : [...saved.accounts, address],
   }));
 
+export const rememberSent = (tx: storage.SentTx) =>
+  save((saved) => (saved.sent.some(({ hash }) => hash === tx.hash) ? saved : { ...saved, sent: [tx, ...saved.sent].slice(0, 200) }));
+
 // --------------------------------------------------------------------- wallet
 
 const disconnected = { address: undefined, addresses: undefined, chainId: undefined, status: "disconnected" } as const;
@@ -130,15 +133,6 @@ export function useWriteBlock(): string | null {
   if (!rightChain) return "Switch your wallet to QMS Testnet first.";
   return null;
 }
-
-export const networkProblem = (status: string) =>
-  ({
-    "not-deployed": "QGuard is not deployed on QMS Testnet yet. You can scan accounts, but creating an account and moving assets are not available.",
-    "wrong-chain": "The RPC endpoint answers for a different chain. Sending is off.",
-    "genesis-mismatch": "QMS Testnet was restarted, so the saved QGuard deployment no longer exists. Sending is off until it is deployed again.",
-    "code-mismatch": "A QGuard contract does not have the expected code. Sending is off.",
-    unreachable: "QMS Testnet is not answering. Data may be out of date, and sending is off.",
-  })[status] ?? "The network could not be checked. Sending is off.";
 
 export function useScan(address: Address | null) {
   const { tokens } = useSaved();
@@ -212,3 +206,4 @@ export const useObservation = (hash: Hex | null) => useRead(observationQuery(has
 
 /** Everything an account shows, read again. Called when a transaction lands. */
 export const refreshAll = () => queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== "tx" });
+export const refreshBalances = () => queryClient.invalidateQueries({ queryKey: ["scan"] });

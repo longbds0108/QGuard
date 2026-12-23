@@ -136,7 +136,7 @@ function Recommended() {
   if (account?.signer && address && isAddressEqual(account.signer, address)) actions.push({ icon: ListChecks, title: "Use a separate key", text: "The smart account uses your connected wallet's key.", href: "/app/security" });
   if (account && account.freeze !== "none") actions.push({ icon: ListChecks, title: "Review the freeze", text: "The smart account cannot send.", href: account.freeze === "owner" ? "/app/security" : "/app/recovery" });
   if (scan?.approvals.length) actions.push({ icon: FileKey, title: "Review approvals", text: `${scan.approvals.length} observed. Moving tokens does not cancel them.`, href: "/app/scanner" });
-  if (connected && !account && live && !blocked) actions.push({ icon: ListChecks, title: "Create a smart account", text: "You need one before anything can move.", href: "/app/account" });
+  if (connected && !selected && live && !blocked) actions.push({ icon: ListChecks, title: "Create a smart account", text: "You need one before anything can move.", href: "/app/account" });
   if (!connected) actions.push({ icon: Coins, title: "Scan any address", text: "Works without a wallet.", href: "/app/scanner" });
   return (
     <Panel title="Recommended actions">

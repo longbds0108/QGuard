@@ -125,7 +125,7 @@ export function Scanner() {
   const scan = query.data;
   const value = text ?? subject ?? "";
   const valid = addressOf(value);
-  const status: [Tone, string] = query.isFetching ? ["info", "Scanning"] : query.isError ? ["bad", scan ? "Failed, showing older data" : "Failed"] : scan ? ["good", "Complete"] : ["neutral", "Not started"];
+  const status: [Tone, string] = query.isFetching ? ["info", "Scanning"] : query.isError ? ["bad", scan ? "Failed, showing older data" : "Failed"] : scan ? (approvalsKnown(scan) && scan.native !== null ? ["good", "Complete"] : ["warn", "Finished with gaps"]) : ["neutral", "Not started"];
 
   return (
     <>

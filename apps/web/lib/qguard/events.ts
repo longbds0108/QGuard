@@ -2,11 +2,8 @@ import { decodeEventLog, pad, toEventSelector, type Address, type Hex } from "vi
 import { accountAbi, factoryAbi } from "./abi";
 import type { Reader } from "./chain";
 import type { LiveDeployment } from "./deployment";
-import { rpcLogs, type Explorer, type RawLog } from "./explorer";
+import { recentStart, rpcLogs, type Explorer, type RawLog } from "./explorer";
 import { readMany, type ReadCall } from "./read";
-
-/** The public RPC answers for at most 100 blocks at a time. */
-const RECENT = 90n;
 
 /**
  * Explorer history plus the newest blocks from the RPC, so an event shows up
@@ -14,19 +11,27 @@ const RECENT = 90n;
  */
 async function logsOf(reader: Reader, explorer: Explorer, contract: Address, topics?: { topic0?: Hex; topic2?: Hex }) {
   const latest = await reader.getBlockNumber({ cacheTime: 0 });
-  const recentFrom = latest > RECENT ? latest - RECENT : 0n;
-  const [history, recent] = await Promise.all([
+  const recentFrom = recentStart(latest);
+  const [history, indexed, recent] = await Promise.all([
     explorer.logsOf(contract, topics).then(
-      (value) => ({ ...value, problem: null as string | null }),
-      (error) => ({ logs: [] as RawLog[], truncated: false, problem: error instanceof Error ? error.message : String(error) }),
+      (value) => ({ ...value, failed: false }),
+      () => ({ logs: [] as RawLog[], truncated: false, failed: true }),
     ),
+    explorer.indexedTo().catch(() => null),
     rpcLogs(reader, contract, recentFrom, topics),
   ]);
   const unique = new Map([...history.logs, ...recent].map((log) => [`${log.transactionHash}:${log.logIndex}`, log]));
   const logs = [...unique.values()].sort((a, b) =>
     a.blockNumber === b.blockNumber ? a.logIndex - b.logIndex : a.blockNumber < b.blockNumber ? -1 : 1,
   );
-  return { logs, truncated: history.truncated, problem: history.problem, recentFrom };
+  const problem = history.failed
+    ? `QMSScan did not answer. Only blocks from ${recentFrom} on were read.`
+    : indexed === null
+      ? "QMSScan did not say how far it has indexed, so some events may be missing."
+      : indexed + 1n < recentFrom
+        ? `QMSScan is behind. Blocks ${indexed + 1n} to ${recentFrom - 1n} were not read.`
+        : null;
+  return { logs, truncated: history.truncated, problem };
 }
 
 export interface AccountEvent {
@@ -39,9 +44,8 @@ export interface AccountEvent {
 export interface AccountHistory {
   events: AccountEvent[];
   truncated: boolean;
-  /** Set when QMSScan failed; only the newest blocks are then covered. */
+  /** Says which blocks are missing, when QMSScan failed or is behind. */
   problem: string | null;
-  recentFrom: bigint;
 }
 
 export async function readHistory(reader: Reader, explorer: Explorer, account: Address): Promise<AccountHistory> {

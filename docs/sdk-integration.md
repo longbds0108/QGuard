@@ -2,7 +2,14 @@
 
 `qguard-sdk` is the logic of the QGuard app as a package. The app uses the same source, so there is no second copy that could behave differently. It lives in [packages/sdk](../packages/sdk) and is not published on npm.
 
-It needs `viem` 2.58 or later as a peer dependency, and runs in browsers and Node 20 or later. Start with the [README](../packages/sdk/README.md) and the [examples](../packages/sdk/examples).
+It needs `viem` 2.58 or later as a peer dependency, and runs in browsers and Node 20 or later. Start with the [README](../packages/sdk/README.md).
+
+| Example | Shows |
+|---|---|
+| [standalone](../packages/sdk/examples/standalone) | A project of its own that installs the package. Reads an account, and freezes it with a browser wallet. |
+| [read-account.ts](../packages/sdk/examples/read-account.ts) | Network check, scan and account state |
+| [verify-plan.ts](../packages/sdk/examples/verify-plan.ts) | Checks a saved migration and prints the report |
+| [migrate.ts](../packages/sdk/examples/migrate.ts) | Moves assets, and continues after a crash without sending twice |
 
 ## Client
 
@@ -113,5 +120,21 @@ npm test -w qguard-sdk
 ```
 
 This builds the package and tests the build against the real contracts on a local chain: account creation, migration with a crash in between, key replacement, freeze, recovery, and error codes. The tests also compare the ABIs and addresses with the compiled contracts and the manifest, and check that the SDK never called a method that signs or sends.
+
+```bash
+npx tsx scripts/check-package.mts
+```
+
+This packs the SDK, installs it in an empty project and uses it from there. [The last run](../evidence/sdk/package.txt) covered:
+
+| | Checked |
+|---|---|
+| viem | 2.58.0, the oldest allowed, and 2.58.15 |
+| TypeScript | 5.9.3 and 7.1.2, with `NodeNext` and `Bundler` resolution |
+| Node | 20.20 and 24.18, with `import` and `require` |
+| Browsers | Chromium, Firefox and WebKit, reading from QMS Testnet |
+| Size | 434 KB bundled, 138 KB with gzip, viem included |
+
+Signing in a real browser wallet is not part of it.
 
 `"private": true` in the package file blocks publishing by accident. Remove it only when the owner decides to publish.

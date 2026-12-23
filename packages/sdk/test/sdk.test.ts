@@ -11,6 +11,7 @@ import {
   chain, close, d, finalize, funded, mined, newKey, noExplorer, open, startFaultyRpc, walletOf, write, type Key,
 } from "../../../apps/web/test/kit";
 import { migrate } from "../examples/migrate";
+import { setFrozen } from "../examples/standalone/freeze";
 
 const root = join(import.meta.dirname, "../../..");
 let rpc: Awaited<ReturnType<typeof startFaultyRpc>>;
@@ -266,6 +267,29 @@ describe("the migration example", () => {
     const { plan: current, next } = await qguard.migration.resumeMigration(reopened);
     expect(current.steps[0].status).toBe("verified");
     expect(next?.id).toBe("native");
+  });
+});
+
+describe("the standalone example", () => {
+  it("freezes with one wallet that signs and sends, and refuses another key", async () => {
+    const mining = setInterval(() => void finalize().catch(() => {}), 250);
+    try {
+      const signer = await funded();
+      const { account } = await newAccount(signer);
+      const walletFor = (key: Key) => createWalletClient({ account: key, chain: qmsTestnet, transport: http(chain.rpc) });
+      const said: string[] = [];
+      await setFrozen(qguard, walletFor(signer), account, true, (message) => said.push(message), 100);
+      expect((await qguard.account.getAccount(account)).freeze).toBe("owner");
+      expect(said).toHaveLength(3);
+      const stranger = await funded();
+      const before = await qguard.reader.getTransactionCount({ address: stranger.address });
+      await expect(setFrozen(qguard, walletFor(stranger), account, false, undefined, 100)).rejects.toThrow("Only the account's key");
+      expect(await qguard.reader.getTransactionCount({ address: stranger.address })).toBe(before);
+      await setFrozen(qguard, walletFor(signer), account, false, undefined, 100);
+      expect((await qguard.account.getAccount(account)).freeze).toBe("none");
+    } finally {
+      clearInterval(mining);
+    }
   });
 });
 

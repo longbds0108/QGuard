@@ -27,12 +27,13 @@ const account = await qguard.account.getAccount("0x…");
 The SDK never holds a key, signs, or sends. A change has three steps, and your wallet does the middle and the last one:
 
 ```ts
+import type { Hex } from "viem";
 import { createQGuardActions } from "qguard-sdk";
 
 const actions = createQGuardActions(qguard);
 const operation = await actions.freezeAccount(account.address);
 
-const signatures = [];
+const signatures: Hex[] = [];
 for (const { typedData } of operation.signatures) signatures.push(await wallet.signTypedData(typedData as never));
 
 const transaction = await actions.prepareTransaction(operation, wallet.account.address, signatures);
@@ -44,6 +45,7 @@ Each signature names the key that has to make it in `by`. `prepareTransaction` r
 
 ## Examples
 
+- [standalone](examples/standalone): a small project of its own that installs the package, reads an account and freezes it with a browser wallet. Start here.
 - [read-account.ts](examples/read-account.ts): network check, scan and account state
 - [verify-plan.ts](examples/verify-plan.ts): checks a saved migration and prints the report
 - [migrate.ts](examples/migrate.ts): moves assets, and continues after a crash without sending twice

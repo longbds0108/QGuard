@@ -1,0 +1,20 @@
+{
+  "name": "qguard-standalone-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "read": "node read.ts",
+    "typecheck": "tsc",
+    "build": "esbuild main.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/main.js",
+    "start": "npm run build && esbuild --servedir=. --serve=127.0.0.1:5173"
+  },
+  "dependencies": {
+    "qguard-sdk": "file:./qguard-sdk-0.2.0.tgz",
+    "viem": "^2.58.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0"
+  }
+}

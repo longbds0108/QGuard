@@ -14,3 +14,6 @@ __pycache__/
 packages/sdk/dist/
 research/pq/out/
 research/pq/cache/
+*.tgz
+packages/sdk/examples/standalone/dist/
+packages/sdk/examples/standalone/package-lock.json

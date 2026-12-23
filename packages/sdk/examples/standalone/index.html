@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>QGuard SDK example</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <h1>QGuard SDK example</h1>
+    <p>QMS Testnet only. Unaudited, and not quantum-resistant.</p>
+    <label>Account <input id="address" size="44" value="0xcD22F8969edB57C771522F3Bca5AAFB5F6e6A669" /></label>
+    <p>
+      <button id="read">Read</button>
+      <button id="freeze">Freeze</button>
+      <button id="unfreeze">Unfreeze</button>
+    </p>
+    <pre id="account"></pre>
+    <p id="status" role="status"></p>
+    <script type="module" src="dist/main.js"></script>
+  </body>
+</html>

@@ -13,7 +13,7 @@ Draft for the QMS Builder Program. Items marked **To fill in** need the applican
 **Status.** Contracts, app, tests and testnet evidence are public. See [evidence](../evidence/README.md).
 
 - Demo video: **To fill in**
-- Live app: **To fill in**
+- Live app: https://qguard-zeta.vercel.app
 - Team and track record, with links: **To fill in**
 - User or builder feedback, with permission to quote: **To fill in**
 
@@ -21,7 +21,7 @@ Draft for the QMS Builder Program. Items marked **To fill in** need the applican
 
 | Days | Deliverable | Accepted when |
 |---|---|---|
-| 1–30 | Hosted app, demo video, tests with real wallets, Safari and phones | A person outside the team completes a migration from the README alone |
+| 1–30 | Demo video, tests with real wallets, Safari and phones | A person outside the team completes a migration from the README alone |
 | 31–60 | TypeScript SDK and one trial integration with a wallet or dApp | The integration is public and uses the SDK |
 | 61–90 | Hardening, external contract review, post-quantum validator interface agreed with QMS | Review findings are public and closed or explained |
 

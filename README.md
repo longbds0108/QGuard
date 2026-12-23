@@ -2,6 +2,8 @@
 
 QGuard moves assets from a regular wallet to a smart account whose key can be replaced. It runs on [QMS Testnet](https://docs.qms.finance/for-developers/).
 
+**Live app:** https://qguard-zeta.vercel.app
+
 A wallet address is tied to one ECDSA key for good. If that key leaks, or ECDSA is broken one day, the only way out is to move everything. A QGuard account keeps its address while its key changes, so a post-quantum key could be installed later without another move.
 
 > Unaudited prototype, testnet only. Accounts use ECDSA today and are **not** quantum-resistant.

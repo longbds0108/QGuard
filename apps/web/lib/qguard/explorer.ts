@@ -1,5 +1,5 @@
-import { getAddress, pad, type Address, type Hex } from "viem";
-import { explorerUrl } from "./chain";
+import { getAddress, isAddressEqual, pad, parseAbiItem, type Address, type Hex } from "viem";
+import { explorerUrl, type Reader } from "./chain";
 
 const APPROVAL = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
 /** Blockscout returns at most this many logs per request. */
@@ -18,6 +18,15 @@ export interface Explorer {
   /** A transaction sent by this address, newest page only. */
   outboundTx(address: Address): Promise<Hex | null>;
   nftCount(address: Address): Promise<{ count: number; more: boolean }>;
+  /** Every event a contract emitted, oldest first, optionally by its first two topics. */
+  logsOf(contract: Address, topics?: { topic0?: Hex; topic2?: Hex }): Promise<{ logs: RawLog[]; truncated: boolean }>;
+}
+export interface RawLog {
+  topics: [Hex, ...Hex[]] | [];
+  data: Hex;
+  blockNumber: bigint;
+  logIndex: number;
+  transactionHash: Hex;
 }
 
 async function get(path: string): Promise<unknown> {
@@ -80,4 +89,56 @@ export const qmsscan: Explorer = {
     } | null;
     return { count: body?.items.length ?? 0, more: Boolean(body?.next_page_params) };
   },
+  async logsOf(contract, { topic0, topic2 } = {}) {
+    const query = new URLSearchParams({
+      module: "logs", action: "getLogs", fromBlock: "0", toBlock: "latest", address: contract,
+      ...(topic0 && { topic0 }), ...(topic2 && { topic2, topic0_2_opr: "and" }),
+    });
+    const body = (await get(`/api?${query}`)) as {
+      result: { topics: (Hex | null)[]; data: Hex; blockNumber: Hex; logIndex: Hex; transactionHash: Hex }[] | null;
+    } | null;
+    const logs = (body?.result ?? []).map((log) => ({
+      topics: log.topics.filter((topic) => topic !== null) as RawLog["topics"],
+      data: log.data,
+      blockNumber: BigInt(log.blockNumber),
+      logIndex: Number(log.logIndex),
+      transactionHash: log.transactionHash,
+    }));
+    return { logs, truncated: logs.length >= LOG_LIMIT };
+  },
 };
+
+const APPROVAL_EVENT = parseAbiItem("event Approval(address indexed owner, address indexed spender, uint256 value)");
+
+/** The same questions answered by an RPC alone. Only for local chains, where every block can be read. */
+export const rpcExplorer = (reader: Reader): Explorer => ({
+  tokensOf: async () => [],
+  async approvalsOf(owner) {
+    const logs = await reader.getLogs({ event: APPROVAL_EVENT, args: { owner }, fromBlock: 0n, strict: true });
+    const pairs = new Map(logs.map(({ address, args }) => {
+      const pair = { token: getAddress(address), spender: args.spender };
+      return [`${pair.token}:${pair.spender}`, pair];
+    }));
+    return { pairs: [...pairs.values()], truncated: false };
+  },
+  async outboundTx(address) {
+    const latest = await reader.getBlockNumber({ cacheTime: 0 });
+    for (let number = latest; number > 0n; number--) {
+      const { transactions } = await reader.getBlock({ blockNumber: number, includeTransactions: true });
+      const own = transactions.find(({ from }) => isAddressEqual(from, address));
+      if (own) return own.hash;
+    }
+    return null;
+  },
+  nftCount: async () => ({ count: 0, more: false }),
+  logsOf: async (contract, topics) => ({ logs: await rpcLogs(reader, contract, 0n, topics), truncated: false }),
+});
+
+export async function rpcLogs(
+  reader: Reader, address: Address, fromBlock: bigint, { topic0, topic2 }: { topic0?: Hex; topic2?: Hex } = {},
+): Promise<RawLog[]> {
+  const logs = await reader.getLogs({ address, fromBlock });
+  return logs
+    .filter(({ topics }) => (!topic0 || topics[0] === topic0) && (!topic2 || topics[2] === topic2))
+    .map(({ topics, data, blockNumber, logIndex, transactionHash }) => ({ topics, data, blockNumber, logIndex, transactionHash }));
+}

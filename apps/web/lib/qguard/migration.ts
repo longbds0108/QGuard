@@ -252,6 +252,9 @@ export async function buildPlan({
     throw new PlanError("The source needs more QMS to pay for these transfers.");
   }
   if (!native) warnings.push("QMS stays in the source account.");
+  if (native?.amount === "max") {
+    warnings.push("The source keeps almost no QMS. Replacing the key or recovering the account later needs a wallet that can pay gas, so leave some QMS in one.");
+  }
   warnings.push("Simulation used the current state. A transfer can still fail if something changes first.");
 
   const body = {

@@ -65,6 +65,7 @@ const finalize = () => chain.client.mine({ blocks: 3 });
 const noExplorer: Explorer = {
   tokensOf: async () => [], approvalsOf: async () => ({ pairs: [], truncated: false }),
   outboundTx: async () => null, nftCount: async () => ({ count: 0, more: false }),
+  logsOf: async () => ({ logs: [], truncated: false }),
 };
 
 /** Sends the next step the way the app does. */
@@ -193,7 +194,7 @@ describe("scanner", () => {
 
   it("says what is missing when the explorer is down", async () => {
     const down = async () => { throw new Error("QMSScan answered 503"); };
-    const scan = await scanAccount({ reader, deployment: d, address: newKey().address, explorer: { tokensOf: down, approvalsOf: down, outboundTx: down, nftCount: down } });
+    const scan = await scanAccount({ reader, deployment: d, address: newKey().address, explorer: { tokensOf: down, approvalsOf: down, outboundTx: down, nftCount: down, logsOf: down } });
     expect(scan.keyExposure.status).toBe("unknown");
     expect(scan.coverage.find((c) => c.item === "Token approvals")?.status).toBe("unavailable");
     expect(scan.nfts).toBeNull();

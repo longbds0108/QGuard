@@ -1,0 +1,28 @@
+# Research only. Nothing here is deployed, and nothing in contracts/ depends on it.
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+libs = ["../../contracts/lib"]
+allow_paths = ["../../contracts"]
+solc_version = "0.8.30"
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+# The tests ask OpenSSL, through scripts/sign.mjs, for real keys and signatures.
+ffi = true
+isolate = true
+fs_permissions = [{ access = "read", path = "./test/vectors" }, { access = "write", path = "./snapshots" }]
+remappings = [
+  "@openzeppelin/contracts/=../../contracts/lib/openzeppelin-contracts/contracts/",
+  "forge-std/=../../contracts/lib/forge-std/src/",
+  "pq-verifier-interface/=vendor/pqinterface/",
+  "mldsa/=vendor/mldsa/",
+  "slhdsa/=vendor/slhdsa/",
+  "qguard/=../../contracts/src/",
+  "qguard-test/=../../contracts/test/",
+]
+
+[fuzz]
+runs = 64

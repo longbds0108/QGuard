@@ -12,3 +12,5 @@ test-results/
 playwright-report/
 __pycache__/
 packages/sdk/dist/
+research/pq/out/
+research/pq/cache/

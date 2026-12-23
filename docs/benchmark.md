@@ -20,7 +20,7 @@ A token transfer signed by the account costs 37,352 more gas than the same trans
 
 ## Gas and fees on QMS Testnet
 
-From receipts of the demo run. Proposing, approving and executing a recovery used exactly the gas measured locally. The others differ because balances and nonces started from other values.
+From receipts of the first demo run. Proposing, approving and executing a recovery used exactly the gas measured locally. The others differ because balances and nonces started from other values.
 
 | Transaction | Gas used | Fee in gwei |
 |---|---:|---:|
@@ -44,20 +44,22 @@ From receipts of the demo run. Proposing, approving and executing a recovery use
 | [return account balance](https://testnet.qmsscan.io/tx/0x7a97f6599c3f21b5de4d8c8ab217ce6461139a80484d61cfccc25796a1a8332d) | 64,754 | 6,475.4 |
 | [return source balance](https://testnet.qmsscan.io/tx/0x84aabf6da328f0dd63d4272109baf54d41f605e65c0856b2dbc3a25c368cea79) | 21,000 | 2,100 |
 
-Total: 0.000147 QMS. 1 QMS is 1,000,000,000 gwei.
+Total: 0.000147 QMS. The second run made the same 19 transactions for 0.000144 QMS; gas differed by at most 17,100 per transaction ([receipts](../evidence/run-02/transactions.json)). 1 QMS is 1,000,000,000 gwei.
 
 ## Time to finality on QMS Testnet
 
-| Measure | Median | Range |
-|---|---:|---:|
-| Sent to mined | 12.2 s | 2.8 to 28.9 s |
-| Sent to finalized | 24.0 s | 10.7 to 79.6 s |
-| Mined to finalized | 11.6 s | 0.0 to 62.8 s |
+Median, with the range in brackets.
 
-- Sample: 19 transactions, one run, started 2026-12-23T11:46:52.909Z. 0 failed.
+| Measure | Run 1 | Run 2 | Both |
+|---|---:|---:|---:|
+| Sent to mined | 12.2 s (2.8 to 28.9) | 14.9 s (7.8 to 34.5) | 13.7 s (2.8 to 34.5) |
+| Sent to finalized | 24.0 s (10.7 to 79.6) | 34.0 s (12.6 to 44.7) | 27.5 s (10.7 to 79.6) |
+| Mined to finalized | 11.6 s (0.0 to 62.8) | 12.4 s (0.0 to 36.8) | 12.2 s (0.0 to 62.8) |
+
+- Sample: 38 transactions in two runs on one day, started 2026-12-23T11:46:52Z and 2026-12-23T13:10:35Z. 0 failed.
 - Times are when the script saw each state by polling `https://rpc.testnet.qms.finance`, so they include polling and network delay.
-- Commit `a9ec96ff2a22c2aaeb844823c4d6d1c331fc6f1f`, client Geth/v10.0.0/drpc, Apple M1 with 8 GB, Node 24.
-- Raw data: [finality-observations.csv](../evidence/finality-observations.csv).
+- Run 1 used commit `a9ec96f`, run 2 used `10021b1`. Client Geth/v10.0.0/drpc, Apple M1 with 8 GB, Node 24.
+- Raw data: [run 1](../evidence/finality-observations.csv), [run 2](../evidence/run-02/finality-observations.csv).
 
 A mined transaction is not final yet. The app waits for the finalized block before it marks a transfer as verified.
 

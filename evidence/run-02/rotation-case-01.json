@@ -1,0 +1,64 @@
+{
+  "environment": {
+    "network": "QMS Testnet",
+    "rpc": "https://rpc.testnet.qms.finance",
+    "chainId": 19480,
+    "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
+    "instanceId": "0x6e2c60bfe0b104156751d68f64fd444a092bfbeb2481d816c20306c09d475b5b",
+    "commit": "10021b1f046f1afb290349e0cf6c90d5d0b6e487",
+    "client": "Geth/v10.0.0/drpc",
+    "startedAt": "2026-12-23T13:10:35.909Z"
+  },
+  "note": "ECDSA to ECDSA. This shows a key can be replaced, not that the account is quantum-resistant. Refusals come from eth_call and were not broadcast.",
+  "account": "0x840678a462aa958D9c2c8101B2F54D50379E3750",
+  "before": {
+    "state": {
+      "address": "0x840678a462aa958D9c2c8101B2F54D50379E3750",
+      "blockNumber": "201301",
+      "validator": "0x428dDF2A39D229fe4d630328F00C08327003F3Bf",
+      "nonce": "0",
+      "keyEpoch": "1",
+      "guardians": [
+        "0x85C2b6DEb661e1F70d0d2179D298Ea174146dDeA",
+        "0xccf80f4d897716e988d18550891Ff17cE645BB7e",
+        "0x9368C6A3BE1Ad57Cc2e42EFE60a19703d97eF95c"
+      ],
+      "threshold": "2",
+      "guardianSetVersion": "1",
+      "recoveryDelay": "600",
+      "signer": "0x9ce33a5b3F25E78D77E8BC5B4F6D7b4faC7e4dAa",
+      "freeze": "none"
+    },
+    "nativeBalance": "30000000000000000"
+  },
+  "after": {
+    "state": {
+      "address": "0x840678a462aa958D9c2c8101B2F54D50379E3750",
+      "blockNumber": "201305",
+      "validator": "0x428dDF2A39D229fe4d630328F00C08327003F3Bf",
+      "nonce": "1",
+      "keyEpoch": "2",
+      "guardians": [
+        "0x85C2b6DEb661e1F70d0d2179D298Ea174146dDeA",
+        "0xccf80f4d897716e988d18550891Ff17cE645BB7e",
+        "0x9368C6A3BE1Ad57Cc2e42EFE60a19703d97eF95c"
+      ],
+      "threshold": "2",
+      "guardianSetVersion": "1",
+      "recoveryDelay": "600",
+      "signer": "0x8B95b75954aEC92a17AF1eb17D69bC8c66F9086F",
+      "freeze": "none"
+    },
+    "nativeBalance": "30000000000000000"
+  },
+  "rotationTx": "0xa0c86242532fd5228e8a0245efe3f393a46b3c938ce7c2f17c6c69a01010d42a",
+  "newKeyTx": "0x4d9b45f32da81d2b9b85dc59bb5ffd19824e2b423cbf21cb22015f34614d3d0f",
+  "signatureFromBeforeRotation": "InvalidNonce",
+  "freshSignaturesByOldKey": {
+    "executeSigned": "InvalidSignature",
+    "executeBatchSigned": "InvalidSignature",
+    "rotateValidator": "InvalidSignature",
+    "updateGuardians": "InvalidSignature",
+    "setFrozen": "InvalidSignature"
+  }
+}

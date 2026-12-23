@@ -1,0 +1,57 @@
+{
+  "environment": {
+    "network": "QMS Testnet",
+    "rpc": "https://rpc.testnet.qms.finance",
+    "chainId": 19480,
+    "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
+    "instanceId": "0x6e2c60bfe0b104156751d68f64fd444a092bfbeb2481d816c20306c09d475b5b",
+    "commit": "10021b1f046f1afb290349e0cf6c90d5d0b6e487",
+    "client": "Geth/v10.0.0/drpc",
+    "startedAt": "2026-12-23T13:10:35.909Z"
+  },
+  "note": "Refusals come from eth_call and were not broadcast.",
+  "account": "0x840678a462aa958D9c2c8101B2F54D50379E3750",
+  "proposalId": "0xaeb51b2ea8003a4d3abb3a76fe18ec8916a30159b45bbe689d4caa648aba509d",
+  "recoveryDelaySeconds": "600",
+  "executeAfter": "1798032514",
+  "transactions": {
+    "freeze": "0x91a390251bc9f50aee25c5e2e8c3e300bf31ed2bc0af2f21088a7d7bc8e6e53e",
+    "propose": "0x74d63ad8ee8adc6386bc1dde1d7bad6fcc8db165ed20f9f15efa36b9cf5b8ce6",
+    "approve": "0x748973138d79b5a798631409fd2f25b7771dd31ca4237cbcec03a48c6d560ec0",
+    "execute": "0xdc3331f0cfede3a4866231fa89417fad6fa7dbcb712b9258bc7161d5e34b2098",
+    "unfreeze": "0xf74aac5fb45dd45c9c135c9bdfc95dff9f57218c952e68da1af4ed37c65f918e"
+  },
+  "executedAtChainTime": "1798032530",
+  "refusals": {
+    "transferWhileFrozen": "AccountFrozen",
+    "proposalByOutsider": "NotGuardian",
+    "executeBelowThreshold": "NotScheduled",
+    "secondApprovalBySameGuardian": "AlreadyVoted",
+    "executeDuringDelay": "DelayNotElapsed",
+    "executeTwice": "ProposalInactive",
+    "replacedKey": {
+      "executeSigned": "AccountFrozen",
+      "executeBatchSigned": "AccountFrozen",
+      "rotateValidator": "InvalidSignature",
+      "updateGuardians": "InvalidSignature",
+      "setFrozen": "InvalidSignature"
+    }
+  },
+  "final": {
+    "address": "0x840678a462aa958D9c2c8101B2F54D50379E3750",
+    "blockNumber": "201377",
+    "validator": "0x428dDF2A39D229fe4d630328F00C08327003F3Bf",
+    "nonce": "3",
+    "keyEpoch": "3",
+    "guardians": [
+      "0x85C2b6DEb661e1F70d0d2179D298Ea174146dDeA",
+      "0xccf80f4d897716e988d18550891Ff17cE645BB7e",
+      "0x9368C6A3BE1Ad57Cc2e42EFE60a19703d97eF95c"
+    ],
+    "threshold": "2",
+    "guardianSetVersion": "1",
+    "recoveryDelay": "600",
+    "signer": "0x715cA0a625a82f6828B7776533503b58c3483482",
+    "freeze": "owner"
+  }
+}

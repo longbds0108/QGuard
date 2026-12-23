@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Breaks one security rule at a time in a scratch copy and expects the suite to fail.
+
+Usage: python3 scripts/mutation-check.py [name filter]   (needs forge; no network, no secrets)
+"""
+import os, pathlib, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent / "contracts"
+S, P, R, A, V, F = (
+    "src/modules/AccountStorage.sol", "src/modules/PolicyModule.sol", "src/modules/RecoveryModule.sol",
+    "src/QGuardAccount.sol", "src/validators/ECDSAValidator.sol", "src/AccountFactory.sol",
+)
+MUTATIONS = [
+    ("signature not checked", S, "if (!_isCurrentKey(_hashTypedDataV4(structHash), signature)) revert InvalidSignature();", ""),
+    ("nonce not checked", S, "if (auth.nonce != nonce) revert InvalidNonce(nonce);", ""),
+    ("nonce not consumed", S, "++nonce;", ""),
+    ("epoch not checked", S, "if (auth.keyEpoch != keyEpoch) revert InvalidKeyEpoch(keyEpoch);", ""),
+    ("deadline not checked", S, "if (block.timestamp > auth.deadline) revert SignatureExpired();", ""),
+    ("epoch does not move", S, "newEpoch = ++keyEpoch;", "newEpoch = keyEpoch == 0 ? ++keyEpoch : keyEpoch;"),
+    ("any validator allowed", S, "if (!usable) revert ValidatorNotAllowed(validator_);", ""),
+    ("approval survives an epoch", S, "&& approval.epoch == keyEpoch", ""),
+    ("approval has no delay", S, "&& block.timestamp >= approval.usableAt", ""),
+    ("implementation can be claimed", S, "        _initialized = true;\n    }", "    }"),
+    ("reinitialize allowed", A, "if (_initialized) revert AlreadyInitialized();", ""),
+    ("execute ignores freeze", A, "    {\n        _requireNotFrozen();\n        _authorize(\n            Auth(", "    {\n        _authorize(\n            Auth("),
+    ("batch ignores freeze", A, "        _requireNotFrozen();\n        uint256 count", "        uint256 count"),
+    ("rotate ignores guardian freeze", A, "        _requireNotGuardianFrozen();\n        _authorize(\n            auth,\n            keccak256(\n                abi.encode(\n                    ROTATE", "        _authorize(\n            auth,\n            keccak256(\n                abi.encode(\n                    ROTATE"),
+    ("ERC-1271 ignores freeze", A, "if (frozen() || !_initialized", "if (!_initialized"),
+    ("self-call allowed", A, "if (target == address(this)) revert SelfCallNotAllowed();", ""),
+    ("no possession proof", A, "if (!IValidator(newValidator).isValidSignature(newConfig, proof, possession)) revert InvalidPossessionProof();", ""),
+    ("owner lifts guardian freeze", A, "if (freezeState == FreezeState.Guardians) revert OwnerCannotLiftGuardianFreeze();", ""),
+    ("call failure ignored", A, "if (!success) {", "if (false) {"),
+    ("instance not signed", A, "                    call_.deadline,\n                    instanceId", "                    call_.deadline,\n                    bytes32(0)"),
+    ("guardian counted twice", P, "if (_voted[ballot][msg.sender]) revert AlreadyVoted();", ""),
+    ("anyone is a guardian", P, "if (!isGuardian(msg.sender)) revert NotGuardian();", ""),
+    ("one guardian can freeze", P, "if (votes >= guardianThreshold) {", "if (votes >= 1) {"),
+    ("freeze votes carry over", P, "        ++freezeRound;\n", ""),
+    ("duplicate guardian accepted", P, "if (_isGuardian[version][guardian]) revert DuplicateGuardian(guardian);", ""),
+    ("recovery skips delay", R, "if (block.timestamp < proposal.executeAfter) revert DelayNotElapsed(proposal.executeAfter);", ""),
+    ("recovery skips threshold", R, "if (proposal.executeAfter == 0) revert NotScheduled();", ""),
+    ("stale proposal accepted", R, "if (proposal.keyEpoch != keyEpoch || proposal.guardianSetVersion != guardianSetVersion) revert ProposalStale();", ""),
+    ("closed proposal accepted", R, "if (proposal.closed) revert ProposalInactive();", ""),
+    ("expired proposal accepted", R, "if (block.timestamp > proposal.expiry) revert ProposalExpired();", ""),
+    ("any signer accepted", V, "&& recovered == abi.decode(config, (address))", ""),
+    ("address ignores config", F, "abi.encode(\"QGuardAccount\", instanceId, configHash, userSalt)", "abi.encode(\"QGuardAccount\", instanceId, userSalt)"),
+]
+
+
+def run(mutation):
+    name, path, old, new = mutation
+    source = (ROOT / path).read_text()
+    if source.count(old) < 1:
+        return name, "NOT APPLIED"
+    with tempfile.TemporaryDirectory() as folder:
+        work = pathlib.Path(folder)
+        for item in ("src", "test"):
+            shutil.copytree(ROOT / item, work / item)
+        shutil.copy(ROOT / "foundry.toml", work)
+        os.symlink(ROOT / "lib", work / "lib")
+        (work / path).write_text(source.replace(old, new, 1))
+        result = subprocess.run(["forge", "test"], cwd=work, capture_output=True, text=True)
+        output = result.stdout + result.stderr
+        if "Compiler run failed" in output or "Error (" in output:
+            return name, "DID NOT COMPILE"
+        return name, "caught" if result.returncode else "SURVIVED"
+
+
+with ThreadPoolExecutor(3) as pool:
+    wanted = sys.argv[1] if len(sys.argv) > 1 else ""
+    results = list(pool.map(run, [m for m in MUTATIONS if wanted in m[0]]))
+for name, verdict in results:
+    print(f"{verdict:16} {name}")
+bad = [r for r in results if r[1] != "caught"]
+print(f"\n{len(results) - len(bad)}/{len(results)} caught")
+sys.exit(bool(bad))

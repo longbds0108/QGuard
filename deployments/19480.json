@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "status": "not-deployed",
+  "chainId": 19480,
+  "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
+  "instanceId": null,
+  "contracts": null,
+  "testTokens": []
+}

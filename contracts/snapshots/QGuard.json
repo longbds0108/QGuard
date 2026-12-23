@@ -1,0 +1,11 @@
+{
+  "baseline: ERC-20 transfer from a wallet": "34299",
+  "create account": "399294",
+  "executeSigned: ERC-20 transfer": "71651",
+  "executeSigned: native transfer": "81830",
+  "freeze by owner": "77353",
+  "recovery: approve and schedule": "76824",
+  "recovery: execute": "68587",
+  "recovery: propose": "246383",
+  "rotate key": "73446"
+}

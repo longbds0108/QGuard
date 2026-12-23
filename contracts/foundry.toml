@@ -1,0 +1,31 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+solc_version = "0.8.30"
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 10000
+bytecode_hash = "ipfs"
+fs_permissions = [{ access = "read-write", path = "../deployments" }, { access = "read", path = "./out" }]
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+[fuzz]
+runs = 512
+
+[invariant]
+runs = 64
+depth = 64
+fail_on_revert = false
+
+[profile.ci.fuzz]
+runs = 2000
+
+[rpc_endpoints]
+qms_testnet = "https://rpc.testnet.qms.finance"
+local = "http://127.0.0.1:8545"

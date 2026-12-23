@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.30;
+
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
+import {IValidator} from "../interfaces/IValidator.sol";
+import {IQGuardAccount, Auth, FreezeState} from "../interfaces/IQGuardAccount.sol";
+
+/// @title AccountStorage
+/// @notice State and authorization shared by the account and its modules.
+/// @dev Modules are inherited, not separate contracts, so no external module is
+///      ever trusted to call the account.
+abstract contract AccountStorage is IQGuardAccount, EIP712, ReentrancyGuardTransient {
+    error AlreadyInitialized();
+    error OnlyFactory();
+    error AccountFrozen();
+    error SignatureExpired();
+    error InvalidNonce(uint256 expected);
+    error InvalidKeyEpoch(uint256 expected);
+    error InvalidSignature();
+    error ValidatorNotAllowed(address validator);
+    error InvalidValidatorConfig();
+
+    /// @notice Unique per deployment. Every signed message includes it, so a
+    ///         signature from before a testnet reset cannot be replayed on a
+    ///         redeployment that reuses the chain ID and address.
+    bytes32 public immutable instanceId;
+    /// @notice The reviewed ECDSA validator, always allowed.
+    address public immutable ecdsaValidator;
+    address public immutable factory;
+
+    /// @notice How long an extra validator waits after approval before use.
+    uint256 public constant VALIDATOR_APPROVAL_DELAY = 2 days;
+
+    struct ValidatorApproval {
+        bytes32 codeHash;
+        uint64 usableAt;
+        uint64 epoch;
+    }
+
+    bool internal _initialized;
+    FreezeState public freezeState;
+    address public validator;
+    bytes public validatorConfig;
+
+    /// @inheritdoc IQGuardAccount
+    uint256 public nonce;
+    /// @inheritdoc IQGuardAccount
+    uint256 public keyEpoch;
+
+    mapping(address validator => ValidatorApproval) public validatorApprovals;
+
+    constructor(bytes32 instanceId_, address ecdsaValidator_) EIP712("QGuardAccount", "1") {
+        instanceId = instanceId_;
+        ecdsaValidator = ecdsaValidator_;
+        factory = msg.sender;
+        // The implementation itself can never be claimed.
+        _initialized = true;
+    }
+
+    /// @inheritdoc IQGuardAccount
+    function frozen() public view returns (bool) {
+        return freezeState != FreezeState.None;
+    }
+
+    /// @dev Checks and consumes one owner authorization. The nonce moves before
+    ///      any external interaction.
+    function _authorize(Auth memory auth, bytes32 structHash, bytes calldata signature) internal {
+        if (block.timestamp > auth.deadline) revert SignatureExpired();
+        if (auth.nonce != nonce) revert InvalidNonce(nonce);
+        if (auth.keyEpoch != keyEpoch) revert InvalidKeyEpoch(keyEpoch);
+        if (!_isCurrentKey(_hashTypedDataV4(structHash), signature)) revert InvalidSignature();
+        unchecked {
+            ++nonce;
+        }
+    }
+
+    function _isCurrentKey(bytes32 digest, bytes calldata signature) internal view returns (bool) {
+        return IValidator(validator).isValidSignature(validatorConfig, digest, signature);
+    }
+
+    /// @dev Reverts unless `validator_` is the reviewed one, or was approved in
+    ///      this key epoch, has waited out the delay and still has the same code.
+    function _requireUsableValidator(address validator_, bytes memory config) internal view {
+        if (validator_ != ecdsaValidator) {
+            ValidatorApproval memory approval = validatorApprovals[validator_];
+            bool usable = approval.usableAt != 0 && block.timestamp >= approval.usableAt && approval.epoch == keyEpoch
+                && approval.codeHash == validator_.codehash;
+            if (!usable) revert ValidatorNotAllowed(validator_);
+        }
+        if (!IValidator(validator_).isValidConfig(config)) revert InvalidValidatorConfig();
+    }
+
+    /// @dev Installs a key and moves the epoch, which voids every signature,
+    ///      recovery proposal and validator approval made before.
+    function _setKey(address newValidator, bytes memory newConfig) internal returns (uint256 newEpoch) {
+        address oldValidator = validator;
+        validator = newValidator;
+        validatorConfig = newConfig;
+        newEpoch = ++keyEpoch;
+        emit ValidatorRotated(oldValidator, newValidator, newEpoch, _configHash(newValidator, newConfig));
+    }
+
+    function _configHash(address validator_, bytes memory config) internal pure returns (bytes32) {
+        return keccak256(abi.encode(validator_, keccak256(config)));
+    }
+}

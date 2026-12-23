@@ -33,7 +33,7 @@
 
 ## What remains
 
-- **A stolen key can veto recovery.** The current key may always cancel. Guardians can freeze the account to stop spending, but a thief can keep cancelling. Letting guardians override the key would let them take the account instead. [A proposed fix](recovery-security.md) is built and tested as a prototype, not deployed.
+- **A stolen key can veto recovery.** The current key may always cancel. Guardians can freeze the account to stop spending, but a thief can keep cancelling. Letting guardians override the key would let them take the account instead. [The proposed fix](recovery-security.md) adds a separate veto key, so that any two of three parties can replace the third. It is a tested prototype, not deployed.
 - **A stolen key can hinder a freeze until enough guardians have voted.** It can freeze and unfreeze the account, which voids waiting votes, or replace the guardians. Once guardians have frozen the account, it can do neither. Guardians should agree first and vote close together. Tests: `test_limit_keyHolderCanVoidPendingFreezeVotes`, `test_limit_keyHolderCanReplaceGuardiansBeforeTheyFreeze`.
 - **A freeze vote does not expire** until the round ends, so an old vote still counts. Test: `test_limit_freezeVotesDoNotExpire`.
 - **Whoever sends a signed call chooses its gas.** If the target contract hides its own failures, the signature can be used up without the work being done. Plain transfers are not affected. Test: `test_limit_relayerChoosesTheGas`.

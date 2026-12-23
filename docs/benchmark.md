@@ -115,6 +115,23 @@ The endpoint itself worked. A small proxy on the measuring computer broke the co
 | 2026-12-23 16:07 UTC | 21 | 2 | 45 | 46 | 12 s |
 | 2026-12-23 16:42 UTC | 28 | 2 | 17 | 22 | 9 s |
 
+### Every hour of the day
+
+Block headers keep their time, so the pace of the chain can be read for hours in which nobody measured. [scripts/block-history.mts](../scripts/block-history.mts) read 17 blocks in a row about once an hour for 7 days, 16 to 23 December: 2,856 headers, none missing. No transaction was sent.
+
+| | Median | p95 | Longest |
+|---|---:|---:|---:|
+| Time between two blocks, all hours | 7 s | 24 s | 90 s |
+| The same, lowest and highest hour of the day | 6 to 10 s | 22 to 30 s | 28 to 90 s |
+| Time for two blocks, all hours | 17 s | 44 s | |
+| The same, lowest and highest hour of the day | 13 to 22 s | 36 to 55 s | |
+
+- No hour of the day and no day of the week stands out. Differences between runs come from the uneven pace of single blocks.
+- The final head was two blocks behind in every benchmark run, so the time for two blocks approximates the wait for finality. It is not a measurement of finality.
+- Each hour has 96 to 144 gaps ([data](../evidence/block-history.json)).
+
+### Averages
+
 | Average block time | 13:09 UTC | 16:07 UTC | 16:42 UTC |
 |---|---:|---:|---:|
 | Last 100 blocks | 12.3 s | 13.6 s | 9.6 s |

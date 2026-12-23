@@ -1,6 +1,6 @@
 # Review of V0.2
 
-State on 2026-12-23, branch `v0.2`. **This is the project's own review, not an independent audit.** It continues the [review of the MVP](review.md).
+State on 2026-12-24, branch `v0.2`. **This is the project's own review, not an independent audit.** It continues the [review of the MVP](review.md).
 
 The contracts on QMS Testnet were not changed or deployed again. Addresses in [deployments/19480.json](../deployments/19480.json) stay the same.
 
@@ -8,13 +8,13 @@ The contracts on QMS Testnet were not changed or deployed again. Addresses in [d
 
 | Area | Result | State |
 |---|---|---|
-| Guardian recovery | [Proposed design](recovery-security.md) that a stolen key cannot block, built as a prototype | Waits for a decision |
-| SDK | [`qguard-sdk` 0.2.0](sdk-integration.md), used by the app and the scripts, with examples | Ready, not published |
+| Guardian recovery | [Second design](recovery-security.md): six options compared, and a prototype in which a stolen owner key cannot block recovery | Waits for a decision |
+| SDK | [`qguard-sdk` 0.2.0](sdk-integration.md), used by the app and the scripts, with a standalone example. The [packed SDK](../evidence/sdk/package.txt) works in an empty project | Ready, not published |
 | RPC | [Three endpoints](rpc-resilience.md) with checks. Sending stops if they fail or disagree. | Done |
 | Browsers | Tested in the engines of Chrome, Firefox and Safari, with wallet sessions that break off | Done |
-| Real wallets | [Checklist](wallet-compatibility.md#checklist-for-real-wallets) | **Not run.** Needs a person. |
+| Real wallets | [Checklist](wallet-compatibility.md#checklist-for-real-wallets) for MetaMask, Rabby, Safari and phones | **Not run.** Needs a person. |
 | WalletConnect | [Studied](wallet-compatibility.md#walletconnect) | **Blocked.** Needs an account and a license decision. |
-| Post-quantum accounts | [Research](post-quantum-research.md) and a prototype that QMS nodes ran | **Native support blocked** by QMS. Prototype is research only. |
+| Post-quantum accounts | [Research](post-quantum-research.md) a prototype that QMS nodes ran in read-only calls, and where its gas goes | **Native support blocked** by QMS. Prototype is research only, never used in a QMS transaction. |
 | Security tools | Slither, Echidna, Semgrep, Gitleaks, OSV-Scanner. [Results](../evidence/security) | Done |
 | Benchmark | [Third testnet demo, reads through the SDK, broken connections](benchmark.md) | Done for one day |
 | Audit | [Scope](independent-audit-scope.md) | Ready. No audit was done. |
@@ -27,7 +27,7 @@ The rating is the project's own: high can cost a user assets, medium misleads a 
 
 | Severity | Problem | Why it is open |
 |---|---|---|
-| High | A stolen owner key can block recovery for ever. The assets stay frozen instead of being lost. | Part of the deployed contracts. The fix exists as a prototype and needs a new deployment and the owner's approval. |
+| High | A stolen owner key can block recovery for ever. The assets stay frozen instead of being lost. | Part of the deployed contracts. Solved in the prototype, **still open in the deployed contracts**. The fix needs an independent review, a new deployment and the owner's approval. |
 | Medium | A stolen key can void waiting freeze votes and replace guardians before they reach the threshold | Same |
 | Low | Guardians could take an account with a post-quantum key back to ECDSA | No such account exists. Part of the next contract version. |
 | Low | Two of the three RPC endpoints have the same operator | QMS publishes no other one |

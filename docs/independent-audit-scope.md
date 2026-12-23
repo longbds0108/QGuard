@@ -16,7 +16,7 @@ Solidity 0.8.30, EVM version Prague, 10,000 optimizer runs. Lines without commen
 | [validators/ECDSAValidator.sol](../contracts/src/validators/ECDSAValidator.sol) | 21 | Checks the key's signature |
 | Interfaces | 63 | |
 
-These are the files at the deployment commit `a9ec96ff2a22c2aaeb844823c4d6d1c331fc6f1f`. They have not changed since. If the [recovery change](recovery-security.md) is adopted first, audit [contracts/prototypes/recovery-v2](../contracts/prototypes/recovery-v2) instead, 685 lines.
+These are the files at the deployment commit `a9ec96ff2a22c2aaeb844823c4d6d1c331fc6f1f`. They have not changed since. If the [recovery change](recovery-security.md) is adopted first, audit [contracts/prototypes/recovery-v2](../contracts/prototypes/recovery-v2) instead, 739 lines.
 
 Second priority, about 1,200 lines of TypeScript in [packages/sdk/src](../packages/sdk/src): `migration.ts`, `rpc.ts`, `finality.ts`, `deployment.ts` and `operations.ts` decide whether something may be signed, sent again or called final.
 

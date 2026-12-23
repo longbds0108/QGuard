@@ -1,0 +1,47 @@
+# Commit 2eee08f6fa4b15b2f4ad98ab860f57c2177008d4, 2026-12-23T17:15:41Z
+# Darwin arm64, node v24.18.0, forge Version: 1.8.4. Local chain. Command: python3 scripts/mutation-sdk.py
+
+The tests pass on an unchanged copy.
+
+caught           conflicting endpoints reported as agreeing  <-  test/rpc.test.ts > endpoints disagree > another hash for a final block: the backup is refused, and sending stops
+caught           backup used unchecked  <-  test/rpc.test.ts > endpoints disagree > another hash for a final block: the backup is refused, and sending stops
+caught           backup on another genesis accepted  <-  test/rpc.test.ts > endpoints disagree > wrong genesis: a backup is refused, and on the main endpoint it is shown instead of hidden
+caught           waiting transactions counted by a backup  <-  test/rpc.test.ts > transactions > a waiting transaction is looked up on the main endpoint only
+caught           read connection passes on a send  <-  test/rpc.test.ts > transactions > the read connection passes on nothing that sends or signs
+caught           finality goes back  <-  test/rpc.test.ts > endpoints disagree > a stale finalized head is not used, and finality never goes back
+caught           another final block accepted  <-  test/rpc.test.ts > endpoints disagree > the only endpoint changes a block it called final: refused
+caught           endpoint far behind accepted  <-  test/rpc.test.ts > endpoints disagree > a stale finalized head is not used, and finality never goes back
+caught           Retry-After ignored  <-  test/rpc.test.ts > an endpoint fails > HTTP 429: the endpoint is left alone for as long as it asked
+caught           main endpoint never counts as down  <-  test/rpc.test.ts > endpoints disagree > finality that stands still at the main endpoint only is noticed
+caught           late answer brings an endpoint back  <-  test/rpc.test.ts > endpoints disagree > a slow answer from before the finding does not bring a stale endpoint back
+caught           retries without a pause  <-  test/regression.test.ts > RPC behaviour > QMS-03: retries a rate-limited read with growing pauses, then says so
+caught           another genesis accepted  <-  test/rpc.test.ts > endpoints disagree > wrong genesis: a backup is refused, and on the main endpoint it is shown instead of hidden
+caught           changed contract code accepted  <-  test/chain.test.ts > network check > accepts the deployment and notices replaced code
+caught           conflict does not stop sending  <-  test/rpc.test.ts > endpoints disagree > another hash for a final block: the backup is refused, and sending stops
+caught           sending allowed on a backup only  <-  test/rpc.test.ts > transactions > the main endpoint fails halfway: reading goes on, sending waits, and the plan finishes afterwards
+caught           wallet on another genesis accepted  <-  test/sdk.test.ts > errors have a code > for a wallet that uses another network than the reader
+caught           latest block taken for final  <-  test/rpc.test.ts > endpoints disagree > another hash for a final block: the backup is refused, and sending stops
+caught           replaced block not noticed  <-  test/logic.test.ts > finality > FIN-04 / QMS-10: a different canonical hash means reconcile
+caught           reverted reported as success  <-  test/chain.test.ts > migration > MIG-04: a failing second step leaves a partial plan that resumes without repeating
+caught           source and destination may be the same  <-  test/chain.test.ts > migration > MIG-03: refuses amounts the source cannot cover, and unsafe destinations
+caught           gas reserve not kept  <-  test/sdk.test.ts > errors have a code > for input, accounts and keys
+caught           token that takes a fee accepted  <-  test/chain.test.ts > migration > MIG-06: refuses a token that keeps a fee
+caught           token that returns false accepted  <-  test/chain.test.ts > migration > MIG-06: refuses a token that reports a failure, even if the amount arrives
+caught           next step offered while one is open  <-  test/regression.test.ts > a wallet that picks its own nonce > does not call a transfer replaced when another transaction used the suggested nonce
+caught           first attempt not looked for  <-  test/regression.test.ts > a wallet that picks its own nonce > refuses to send again when the first attempt landed after all
+caught           plan of an earlier deployment accepted  <-  test/chain.test.ts > migration > QMS-05 / QMS-14: asks for a new amount when fees rise, and drops plans from another deployment
+caught           expired plan accepted  <-  test/chain.test.ts > migration > QMS-05 / QMS-14: asks for a new amount when fees rise, and drops plans from another deployment
+caught           destination not checked before sending  <-  test/chain.test.ts > migration > MIG-03: checks the destination again right before sending, because a saved plan can be damaged
+caught           sending again offered at once  <-  test/logic.test.ts > plan state > offers a lost transfer again only after a wait, and never while the wallet has something waiting
+caught           waiting transaction ignored  <-  test/logic.test.ts > plan state > offers a lost transfer again only after a wait, and never while the wallet has something waiting
+caught           replaced transfer not noticed  <-  test/rpc.test.ts > transactions > replaced in the wallet: reported as replaced, not as done
+caught           other transaction accepted as the transfer  <-  test/verification.test.ts > a transfer is verified only if > the transaction is the planned one, not one that moved more
+caught           Transfer event not compared  <-  test/verification.test.ts > a transfer is verified only if > the token announced it
+caught           less arrived than planned accepted  <-  test/verification.test.ts > a transfer is verified only if > the whole amount arrived, whatever the token announced
+caught           reverted transfer accepted  <-  test/verification.test.ts > a transfer is verified only if > it succeeded, even if somebody else sent the same amount in that block
+caught           missing signature not noticed  <-  test/sdk.test.ts > errors have a code > for input, accounts and keys
+caught           signature of another key accepted  <-  test/sdk.test.ts > an application that only has the SDK > freezes, replaces the key, and recovers with guardians
+caught           fee not covered by the balance  <-  test/sdk.test.ts > errors have a code > for input, accounts and keys
+
+39/39 caught
+[exit 0]

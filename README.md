@@ -77,6 +77,7 @@ scripts/verify-contracts.sh
 - [Post-quantum research](docs/post-quantum-research.md)
 - [Scope for an independent audit](docs/independent-audit-scope.md)
 - [Benchmark](docs/benchmark.md)
+- [Review of V0.2](docs/review-v0.2.md)
 - [Evidence](evidence/README.md)
 - [Security policy](SECURITY.md)
 

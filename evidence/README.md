@@ -13,9 +13,11 @@ What was run, where, and how to check it. Transactions and test results here com
 | [transactions.json](transactions.json) | Every demo transaction with gas and fee | QMS Testnet |
 | [finality-observations.csv](finality-observations.csv) | Seconds from sending to mined and to finalized | QMS Testnet |
 | [run-02/](run-02/) | The same demo a second time, after the fixes in [the review](../docs/review.md) | QMS Testnet |
+| [run-03/](run-03/) | V0.2: the same demo a third time, with the scripts on the SDK | QMS Testnet |
 | [network-benchmark.json](network-benchmark.json) | Read latency, finality lag and block times | QMS Testnet |
 | [preflight.txt](preflight.txt) | Network checks made before building | QMS Testnet |
 | [test-results.txt](test-results.txt) | Contract, unit and browser test output | Local chain |
+| [test-results-v0.2.txt](test-results-v0.2.txt) | V0.2: the same for contracts, app, SDK, three browser engines and contract mutations | Local chain |
 | [gas-snapshot.txt](gas-snapshot.txt) | Gas per operation | Local EVM |
 | [benchmark/](benchmark/) | V0.2: reads, the SDK, parallel reads and broken connections, one file per run | QMS Testnet |
 | [sdk/](sdk/) | V0.2: tests of the built package | Local chain |

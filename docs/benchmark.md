@@ -44,59 +44,97 @@ From receipts of the first demo run. Proposing, approving and executing a recove
 | [return account balance](https://testnet.qmsscan.io/tx/0x7a97f6599c3f21b5de4d8c8ab217ce6461139a80484d61cfccc25796a1a8332d) | 64,754 | 6,475.4 |
 | [return source balance](https://testnet.qmsscan.io/tx/0x84aabf6da328f0dd63d4272109baf54d41f605e65c0856b2dbc3a25c368cea79) | 21,000 | 2,100 |
 
-Total: 0.000147 QMS. The second run made the same 19 transactions for 0.000144 QMS; gas differed by at most 17,100 per transaction ([receipts](../evidence/run-02/transactions.json)). 1 QMS is 1,000,000,000 gwei.
+Total: 0.000147 QMS. Two more runs made the same 19 transactions for 0.000144 QMS each; gas differed by at most 17,100 per transaction (receipts of [run 2](../evidence/run-02/transactions.json) and [run 3](../evidence/run-03/transactions.json)). 1 QMS is 1,000,000,000 gwei.
 
 ## Time to finality on QMS Testnet
 
 Median, with the range in brackets.
 
-| Measure | Run 1 | Run 2 | Both |
-|---|---:|---:|---:|
-| Sent to mined | 12.2 s (2.8 to 28.9) | 14.9 s (7.8 to 34.5) | 13.7 s (2.8 to 34.5) |
-| Sent to finalized | 24.0 s (10.7 to 79.6) | 34.0 s (12.6 to 44.7) | 27.5 s (10.7 to 79.6) |
-| Mined to finalized | 11.6 s (0.0 to 62.8) | 12.4 s (0.0 to 36.8) | 12.2 s (0.0 to 62.8) |
+| Measure | Run 1 | Run 2 | Run 3 | All |
+|---|---:|---:|---:|---:|
+| Sent to mined | 12.2 s (2.8 to 28.9) | 14.9 s (7.8 to 34.5) | 12.4 s (2.8 to 37.1) | 12.7 s (2.8 to 37.1) |
+| Sent to finalized | 24.0 s (10.7 to 79.6) | 34.0 s (12.6 to 44.7) | 36.6 s (18.9 to 83.8) | 30.9 s (10.7 to 83.8) |
+| Mined to finalized | 11.6 s (0.0 to 62.8) | 12.4 s (0.0 to 36.8) | 19.2 s (4.9 to 64.7) | 14.8 s (0.0 to 64.7) |
 
-- Sample: 38 transactions in two runs on one day, started 2026-12-23T11:46:52Z and 2026-12-23T13:10:35Z. 0 failed.
-- Times are when the script saw each state by polling `https://rpc.testnet.qms.finance`, so they include polling and network delay.
-- Run 1 used commit `a9ec96f`, run 2 used `10021b1`. Client Geth/v10.0.0/drpc, Apple M1 with 8 GB, Node 24.
-- Raw data: [run 1](../evidence/finality-observations.csv), [run 2](../evidence/run-02/finality-observations.csv).
+- Sample: 57 transactions in three runs, started 2026-12-23 at 11:46, 13:10 and 16:19 UTC. None failed. Sent to finalized took 77.3 s or less for 95% of them.
+- The MVP reported 27.5 s, from runs 1 and 2. Run 3 is slower, and the contracts are the same. Block times also vary this much from hour to hour, see below.
+- Times are when the script saw each state by polling `https://rpc.testnet.qms.finance`, so they include polling and network delay. Local tests ran on the same computer during run 3.
+- Commits: run 1 `a9ec96f`, run 2 `10021b1`, run 3 `400a805`. Client Geth/v10.0.0/drpc, Apple M1 with 8 GB, Node 24.
+- Raw data: [run 1](../evidence/finality-observations.csv), [run 2](../evidence/run-02/finality-observations.csv), [run 3](../evidence/run-03/finality-observations.csv).
 
 A mined transaction is not final yet. The app waits for the finalized block before it marks a transfer as verified.
 
 ## Reads on QMS Testnet
 
-Measured with the app's own code on 2026-12-23, from one computer and one connection, against the public RPC. No retries. With this few runs, p95 is close to the slowest one.
+Measured with the app's own code from one computer and one connection: three runs on 2026-12-23, the last two with V0.2. No retries. With this few runs, p95 is close to the slowest one. "Timed out" is counted since V0.2; the first run had no failures at all.
 
-| Operation | Runs | Failed | Median | p95 |
-|---|---:|---:|---:|---:|
-| eth_blockNumber | 20 | 0 | 103 ms | 190 ms |
-| Network check before a write | 8 | 0 | 233 ms | 463 ms |
-| Read one smart account | 8 | 0 | 504 ms | 526 ms |
-| Observe one transaction | 8 | 0 | 323 ms | 461 ms |
-| Resume and verify one transfer | 6 | 0 | 1,087 ms | 1,422 ms |
-| Find a transfer whose hash was lost | 3 | 0 | 2,813 ms | 3,304 ms |
-| Scan the source wallet | 5 | 0 | 1,007 ms | 1,549 ms |
-| Read the account's history | 5 | 0 | 440 ms | 448 ms |
+| Operation | Runs | Failed | Timed out | Median of each run | Highest p95 |
+|---|---:|---:|---:|---:|---:|
+| eth_blockNumber | 60 | 0 | 0 | 93 to 103 ms | 190 ms |
+| Network check before a write | 24 | 0 | 0 | 213 to 233 ms | 463 ms |
+| Read one smart account | 24 | 0 | 0 | 451 to 507 ms | 839 ms |
+| Observe one transaction | 24 | 0 | 0 | 286 to 396 ms | 530 ms |
+| Resume and verify one transfer | 18 | 0 | 0 | 593 to 1,087 ms | 1,422 ms |
+| Find a transfer whose hash was lost | 9 | 0 | 0 | 1,822 to 2,813 ms | 3,304 ms |
+| Scan the source wallet | 15 | 0 | 0 | 926 to 1,007 ms | 1,549 ms |
+| Read the account's history | 15 | 0 | 0 | 358 to 440 ms | 452 ms |
+| SDK: first network check of a new client | 10 | 0 | 0 | 502 to 530 ms | 911 ms |
+| SDK: network check, client in use | 16 | 0 | 0 | 205 to 213 ms | 593 ms |
+| SDK: read one smart account | 16 | 0 | 0 | 450 to 503 ms | 598 ms |
+| SDK: verify the whole migration | 8 | 0 | 0 | 1,960 to 2,375 ms | 2,798 ms |
+
+### Many reads at once
+
+| At once | Runs | Failed reads | All done after |
+|---:|---:|---:|---:|
+| 10 | 2 | 0 of 20 | 215 to 249 ms |
+| 25 | 2 | 0 of 50 | 239 to 263 ms |
+| 50 | 2 | 0 of 100 | 242 to 262 ms |
+
+These are light reads. More was not tried, to stay polite to a public endpoint.
+
+### The main endpoint fails
+
+The endpoint itself worked. A small proxy on the measuring computer broke the connection to it, while the two backups were the real ones.
+
+| What happens to it | Runs | First answer from a backup | Reads that failed | Finality went back | Sending on again after it returns |
+|---|---:|---:|---:|---:|---:|
+| connection cut | 2 | 223 to 673 ms | 0 of 37 | no | 0.6 to 1.2 s |
+| answers 429 | 2 | 220 to 684 ms | 0 of 37 | no | 1.1 to 20.5 s |
+| never answers | 2 | 8,331 to 8,424 ms | 0 of 13 | no | 6.4 to 6.5 s |
+
+- The first read during a hang waits for the 8-second limit. Later ones go straight to a backup.
+- An endpoint that keeps failing is asked less and less, so sending can stay off for some seconds after it returns.
+- Sending was off during every outage, because a backup may be used for reading only.
 
 ## Blocks and the finalized head
 
-| Measure | Result |
-|---|---|
-| Average block time over the last 100,000 blocks | 10.0 s |
-| Average block time over the last 100 blocks | 12.3 s |
-| Gap between two blocks, last 60 blocks | median 8 s, from 1 to 69 s |
-| Finalized head behind the latest block | 2 blocks in all 42 samples over 90 s |
-| The same in seconds | median 13 s, from 5 to 49 s |
-| QMSScan behind the chain | 1 block, read once |
+| Benchmark run | Samples | Final head behind, blocks | Median, seconds | p95 | Median gap between blocks |
+|---|---:|---:|---:|---:|---:|
+| 2026-12-23 13:09 UTC | 42 | 2 | 13 | 38 | 8 s |
+| 2026-12-23 16:07 UTC | 21 | 2 | 45 | 46 | 12 s |
+| 2026-12-23 16:42 UTC | 28 | 2 | 17 | 22 | 9 s |
 
-Blocks do not come at an even pace, so the app waits for the finalized head instead of counting seconds or blocks.
+| Average block time | 13:09 UTC | 16:07 UTC | 16:42 UTC |
+|---|---:|---:|---:|
+| Last 100 blocks | 12.3 s | 13.6 s | 9.6 s |
+| Last 100,000 blocks | 10.0 s | 10.0 s | 10.0 s |
 
-Raw data: [network-benchmark.json](../evidence/network-benchmark.json). Repeat it with `npx tsx scripts/benchmark.mts 90`. It only reads and needs no key.
+Blocks do not come at an even pace, so the app waits for the finalized head instead of counting seconds or blocks. In the last 60 blocks of these runs, the longest gap was 72 seconds.
+
+## Repeat it
+
+```bash
+npx tsx scripts/benchmark.mts           # about two minutes, only reads, needs no key
+npx tsx scripts/benchmark-summary.mts   # prints the tables above from all runs
+```
+
+Raw data: [first run](../evidence/network-benchmark.json), [V0.2 runs](../evidence/benchmark). All runs so far are from one day, between 11:46 and 16:45 UTC. Nights, mornings and other days are missing. A run at another time adds itself to the tables that the second command prints.
 
 ## Recovery delay
 
-The testnet run used the shortest delay the contract allows, 10 minutes, and waited it out. The app suggests 24 hours.
+All three testnet runs used the shortest delay the contract allows, 10 minutes, and waited it out. The app suggests 24 hours.
 
 ## Not measured
 
-A real RPC outage or testnet restart, results from another RPC or location, and fees under load. Outages and restarts are simulated on a local chain in the tests.
+A real RPC outage or testnet restart, results from another location, and fees under load. Restarts are simulated on a local chain in the tests.

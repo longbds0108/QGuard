@@ -1,0 +1,93 @@
+# Commit 2eee08f6fa4b15b2f4ad98ab860f57c2177008d4, started 2026-12-23T16:59:09Z, finished 2026-12-23T17:15:41Z
+# Darwin arm64, node v24.18.0, forge Version: 1.8.4
+# Local chain. Part of scripts/check-all.sh
+
+$ (.) python3 scripts/mutation-check.py
+
+caught           signature not checked
+caught           nonce not checked
+caught           nonce not consumed
+caught           epoch not checked
+caught           deadline not checked
+caught           epoch does not move
+caught           any validator allowed
+caught           approval survives an epoch
+caught           approval has no delay
+caught           implementation can be claimed
+caught           reinitialize allowed
+caught           execute ignores freeze
+caught           batch ignores freeze
+caught           rotate ignores guardian freeze
+caught           ERC-1271 ignores freeze
+caught           self-call allowed
+caught           no possession proof
+caught           owner lifts guardian freeze
+caught           call failure ignored
+caught           instance not signed
+caught           guardian counted twice
+caught           anyone is a guardian
+caught           one guardian can freeze
+caught           freeze votes carry over
+caught           duplicate guardian accepted
+caught           recovery skips delay
+caught           recovery skips threshold
+caught           stale proposal accepted
+caught           closed proposal accepted
+caught           expired proposal accepted
+caught           former guardian still counts
+caught           one guardian can cancel
+caught           batch hides a failed call
+caught           batch amounts not signed
+caught           anyone can initialize a clone
+caught           any signer accepted
+caught           address ignores config
+caught           approved validator may change its code
+caught           other code approved than signed
+caught           rotation to the same key
+caught           data sent to an empty address
+caught           empty batch accepted
+caught           possession proof fits any epoch
+caught           cancelled proposal not signed
+caught           freeze direction not signed
+caught           ERC-1271 signature survives a key change
+caught           validator approved during a guardian freeze
+caught           guardians changed during a guardian freeze
+caught           one guardian is enough
+caught           threshold nobody can reach
+caught           account guards itself
+caught           too few guardians
+caught           recovery delay without limits
+caught           proposal ends before its delay
+caught           proposal without an end
+caught           recovery to an unapproved validator
+caught           recovery to code that changed since
+caught           signer longer than an address
+caught           nested call allowed
+caught           factory without a validator
+caught           v2: policy change has no delay
+caught           v2: policy change survives a key change
+caught           v2: policy change applies twice
+caught           v2: guardian freeze keeps the policy change
+caught           v2: owner toggle voids freeze votes
+caught           v2: unfreeze votes outlive an owner freeze
+caught           v2: freeze votes carry over
+caught           v2: votes never expire
+caught           v2: expired votes still count
+caught           v2: guardian may hold the veto key
+caught           v2: account may hold the veto key
+caught           v2: duplicate guardian accepted
+caught           v2: veto key change ignored
+caught           v2: anyone may veto
+caught           v2: empty veto key may veto
+caught           v2: threshold does not freeze
+caught           v2: recovery leaves the guardian freeze
+caught           v2: recovery opens the account at once
+caught           v2: owner key keeps the veto
+caught           v2: policy scheduled while frozen
+caught           v2: veto key not signed
+caught           v2: rotation ignores the recovery freeze
+caught           v2: recovery skips delay
+caught           v2: signature not checked
+
+84/84 caught
+[exit 0]

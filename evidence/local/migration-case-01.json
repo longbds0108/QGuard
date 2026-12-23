@@ -1,0 +1,234 @@
+{
+  "environment": {
+    "network": "local anvil with chain ID 19480. Not QMS Testnet.",
+    "rpc": "local",
+    "chainId": 19480,
+    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
+    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
+    "commit": "24cd9b87cff35f806665397485748a1e8dfcb4b6",
+    "client": "anvil/v1.8.4",
+    "startedAt": "2026-12-23T11:15:02.923Z"
+  },
+  "report": {
+    "schemaVersion": "1.1",
+    "chainId": 19480,
+    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
+    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
+    "evidenceLevel": "RPC_OBSERVED",
+    "dataSource": "http://127.0.0.1:8581",
+    "observedAt": "2026-12-23T11:15:23.155Z",
+    "planId": "0x82220dc3daecd707a3f700465cd08803204c4cd76a53e784a905be0c9d8b6c2e",
+    "source": "0x7fC4eB4225DA81c9250345494691f02421969b00",
+    "destination": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+    "status": "VERIFIED",
+    "finalizedBlock": {
+      "number": "27",
+      "hash": "0x79c08251ca5a1f549b3dc40c87c57f6865dec69f31a57e74f80af7a7da93b430"
+    },
+    "assets": [
+      {
+        "asset": "QTA",
+        "token": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+        "decimals": 18,
+        "amountRaw": "100000000000000000000",
+        "amount": "100",
+        "verdict": "verified",
+        "reason": "Transfer, amount and balance change match.",
+        "balances": {
+          "sourceBefore": "100000000000000000000",
+          "sourceAfter": "0",
+          "destinationBefore": "0",
+          "destinationAfter": "100000000000000000000"
+        }
+      },
+      {
+        "asset": "QTB",
+        "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+        "decimals": 6,
+        "amountRaw": "25500000",
+        "amount": "25.5",
+        "verdict": "verified",
+        "reason": "Transfer, amount and balance change match.",
+        "balances": {
+          "sourceBefore": "100000000",
+          "sourceAfter": "74500000",
+          "destinationBefore": "0",
+          "destinationAfter": "25500000"
+        }
+      },
+      {
+        "asset": "QMS",
+        "token": null,
+        "decimals": 18,
+        "amountRaw": "30000000000000000",
+        "amount": "0.03",
+        "verdict": "verified",
+        "reason": "Transfer, amount and balance change match.",
+        "balances": {
+          "sourceBefore": "79220006432071573",
+          "sourceAfter": "49194021789068761",
+          "destinationBefore": "0",
+          "destinationAfter": "30000000000000000"
+        }
+      }
+    ],
+    "transactions": [
+      {
+        "asset": "QTA",
+        "hash": "0xcc6b05428d1b6a6956278526383a9e22231b63654212532428010028c6fc2f5f",
+        "blockNumber": "21",
+        "blockHash": "0x52141dae6f1b2059bb8dd594fc6c3512a6b17312e58ffd07b5b4b99b7e2b5283",
+        "receiptStatus": "success",
+        "canonicalityStatus": "canonical",
+        "finality": "FINALIZED_SUCCESS",
+        "feePaidWei": "50140334203596"
+      },
+      {
+        "asset": "QTB",
+        "hash": "0x937041ae2b5818039a0ad388045f5ce22931017a1de605e76ddbaa3d5e539a2a",
+        "blockNumber": "24",
+        "blockHash": "0x1dfc92e4a880b4ddb633e04f00757b5adea8baa9e41f1f4d583f490fd617f203",
+        "receiptStatus": "success",
+        "canonicalityStatus": "canonical",
+        "finality": "FINALIZED_SUCCESS",
+        "feePaidWei": "54000641195556"
+      },
+      {
+        "asset": "QMS",
+        "hash": "0xc8d685ae2866f0e79a79fdb4ac8a8630621d844baa03016d44cdc7c32fde7314",
+        "blockNumber": "27",
+        "blockHash": "0x79c08251ca5a1f549b3dc40c87c57f6865dec69f31a57e74f80af7a7da93b430",
+        "receiptStatus": "success",
+        "canonicalityStatus": "canonical",
+        "finality": "FINALIZED_SUCCESS",
+        "feePaidWei": "25984643002812"
+      }
+    ],
+    "remainingKnownApprovals": [
+      {
+        "token": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+        "symbol": "QTA",
+        "spender": "0x109Ea04279D374204B448666d63E6e0952A44eFa",
+        "via": "erc20",
+        "amount": "5"
+      }
+    ],
+    "authentication": {
+      "type": "ECDSA",
+      "quantumResistant": false,
+      "keyEpoch": "1",
+      "frozen": false
+    },
+    "coverage": {
+      "complete": false,
+      "items": [
+        {
+          "item": "ERC-20 balances",
+          "source": "QMSScan index, read again from the RPC",
+          "status": "complete",
+          "detail": "2 token contracts checked. A token QMSScan has not indexed is missed unless you add it."
+        },
+        {
+          "item": "Token approvals",
+          "source": "Approval events on QMSScan, allowances read from the RPC",
+          "status": "complete",
+          "detail": "1 token and spender pair checked from block 0 to 29. Signed permits that were never submitted cannot be seen."
+        },
+        {
+          "item": "Account type",
+          "source": "Bytecode from the RPC",
+          "status": "complete",
+          "detail": "Read at block 29."
+        },
+        {
+          "item": "Public key exposure",
+          "source": "Transactions on QMS Testnet",
+          "status": "partial",
+          "detail": "Covers this chain only. Signed messages, other networks and off-chain signatures are not covered."
+        },
+        {
+          "item": "NFTs",
+          "source": "QMSScan index",
+          "status": "partial",
+          "detail": "Listed so you know about them. QGuard cannot migrate NFTs yet."
+        },
+        {
+          "item": "Staking, liquidity, debt and contract roles",
+          "source": "None",
+          "status": "unavailable",
+          "detail": "Not detected. Check any protocol you have used yourself."
+        }
+      ],
+      "limitations": [
+        "Read from an RPC endpoint. This can be checked again by anyone, but it is not an independent cryptographic proof.",
+        "The source account's key keeps working. Anything left there, or sent there later, is still controlled by it.",
+        "Approvals granted by the source account are not cancelled by moving tokens.",
+        "Accounts use ECDSA. They are not quantum-resistant."
+      ]
+    },
+    "missing": [],
+    "generatedAt": "2026-12-23T11:15:23.240Z"
+  },
+  "plan": {
+    "schemaVersion": "1.1",
+    "id": "0x82220dc3daecd707a3f700465cd08803204c4cd76a53e784a905be0c9d8b6c2e",
+    "createdAt": "2026-12-23T11:15:14.277Z",
+    "chainId": 19480,
+    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
+    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
+    "source": "0x7fC4eB4225DA81c9250345494691f02421969b00",
+    "destination": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+    "snapshot": {
+      "number": "20",
+      "hash": "0xe9fd00266bc03b97edb7342afae7c0d84dd60862a26cb538dd92936a131b1e7c"
+    },
+    "expiresAt": 1798110914,
+    "steps": [
+      {
+        "id": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+        "asset": {
+          "kind": "erc20",
+          "token": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "symbol": "QTA",
+          "decimals": 18
+        },
+        "amount": "100000000000000000000",
+        "status": "verified",
+        "detail": "Transfer, amount and balance change match.",
+        "txHash": "0xcc6b05428d1b6a6956278526383a9e22231b63654212532428010028c6fc2f5f",
+        "nonce": 4,
+        "blockNumber": "21"
+      },
+      {
+        "id": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+        "asset": {
+          "kind": "erc20",
+          "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+          "symbol": "QTB",
+          "decimals": 6
+        },
+        "amount": "25500000",
+        "status": "verified",
+        "detail": "Transfer, amount and balance change match.",
+        "txHash": "0x937041ae2b5818039a0ad388045f5ce22931017a1de605e76ddbaa3d5e539a2a",
+        "nonce": 5,
+        "blockNumber": "24"
+      },
+      {
+        "id": "native",
+        "asset": {
+          "kind": "native",
+          "token": null,
+          "symbol": "QMS",
+          "decimals": 18
+        },
+        "amount": "30000000000000000",
+        "status": "verified",
+        "detail": "Transfer, amount and balance change match.",
+        "txHash": "0xc8d685ae2866f0e79a79fdb4ac8a8630621d844baa03016d44cdc7c32fde7314",
+        "nonce": 6,
+        "blockNumber": "27"
+      }
+    ]
+  }
+}

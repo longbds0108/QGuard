@@ -15,6 +15,8 @@ if [ "$target" = local ]; then
   rpc="${QGUARD_LOCAL_RPC:-http://127.0.0.1:8545}"
   # Published anvil test key. Worthless anywhere else.
   signer=(--private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast)
+  # Local runs share chain ID 19480, so keep them away from the testnet record.
+  FOUNDRY_BROADCAST=$(mktemp -d)
   manifest="${QGUARD_LOCAL_MANIFEST:-../deployments/local.json}"
 else
   rpc="${QMS_RPC_URL:-https://rpc.testnet.qms.finance}"
@@ -29,7 +31,7 @@ fi
 genesis=$(cast block 0 --field hash --rpc-url "$rpc")
 # Unique per deployment and tied to this genesis. It does not need to be secret.
 INSTANCE_ID=$(cast keccak "$(cast abi-encode 'f(string,bytes32,uint256)' qguard "$genesis" "$(date +%s)")")
-export INSTANCE_ID
+export INSTANCE_ID FOUNDRY_BROADCAST="${FOUNDRY_BROADCAST:-broadcast}"
 echo "genesis $genesis"; echo "instance $INSTANCE_ID"
 
 forge script script/Deploy.s.sol --rpc-url "$rpc" --slow "${signer[@]}"

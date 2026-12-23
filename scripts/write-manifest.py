@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Turns the last Deploy broadcast into a manifest, checking each contract on chain."""
-import json, pathlib, subprocess, sys
+import json, os, pathlib, subprocess, sys
 from datetime import datetime, timezone
 
 rpc, genesis, instance, target = sys.argv[1:]
 root = pathlib.Path(__file__).resolve().parent.parent
-run = json.loads((root / "contracts/broadcast/Deploy.s.sol/19480/run-latest.json").read_text())
+run = json.loads((root / "contracts" / os.environ.get("FOUNDRY_BROADCAST", "broadcast") / "Deploy.s.sol/19480/run-latest.json").read_text())
 
 
 def local(*args):

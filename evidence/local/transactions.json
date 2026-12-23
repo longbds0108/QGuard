@@ -1,0 +1,126 @@
+{
+  "environment": {
+    "network": "local anvil with chain ID 19480. Not QMS Testnet.",
+    "rpc": "local",
+    "chainId": 19480,
+    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
+    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
+    "commit": "24cd9b87cff35f806665397485748a1e8dfcb4b6",
+    "client": "anvil/v1.8.4",
+    "startedAt": "2026-12-23T11:15:02.923Z"
+  },
+  "transactions": [
+    {
+      "label": "mint QTA",
+      "hash": "0x71dfa9c0eba6cfcf5abfc3761752663d8bc3105b14fe36290baebf55c0f0e87e",
+      "block": "9",
+      "gasUsed": "68347",
+      "feeWei": "93338909052334",
+      "status": "success"
+    },
+    {
+      "label": "mint QTB",
+      "hash": "0x67b0bac762600c0922e97df581f33e2c9e85207d32ab2864d5fb64bf8bc73e7f",
+      "block": "12",
+      "gasUsed": "68299",
+      "feeWei": "85040758840191",
+      "status": "success"
+    },
+    {
+      "label": "approve QTA spender",
+      "hash": "0x2ef71202d1998b68fda95a6256fe14e5abe1de9dbb1969af1df2e23ccc2e68e8",
+      "block": "15",
+      "gasUsed": "46257",
+      "feeWei": "53858000567616",
+      "status": "success"
+    },
+    {
+      "label": "create account",
+      "hash": "0x8eb11a8713efce2d31a6b53a98284fe7674767d091d9e15052b9388d2124b65a",
+      "block": "18",
+      "gasUsed": "399606",
+      "feeWei": "443614924069134",
+      "status": "success"
+    },
+    {
+      "label": "migrate QTA",
+      "hash": "0xcc6b05428d1b6a6956278526383a9e22231b63654212532428010028c6fc2f5f",
+      "block": "21",
+      "gasUsed": "46683",
+      "feeWei": "50140334203596",
+      "status": "success"
+    },
+    {
+      "label": "migrate QTB",
+      "hash": "0x937041ae2b5818039a0ad388045f5ce22931017a1de605e76ddbaa3d5e539a2a",
+      "block": "24",
+      "gasUsed": "51447",
+      "feeWei": "54000641195556",
+      "status": "success"
+    },
+    {
+      "label": "migrate QMS",
+      "hash": "0xc8d685ae2866f0e79a79fdb4ac8a8630621d844baa03016d44cdc7c32fde7314",
+      "block": "27",
+      "gasUsed": "25148",
+      "feeWei": "25984643002812",
+      "status": "success"
+    },
+    {
+      "label": "rotate key",
+      "hash": "0xaf4d90a77370d3cf75dda0e5c2a27e1b3db7b4da8230b6db4b31fc8d0b056baa",
+      "block": "30",
+      "gasUsed": "90534",
+      "feeWei": "92552257713210",
+      "status": "success"
+    },
+    {
+      "label": "execute with new key",
+      "hash": "0x678f6f219ee9c83392e59dd5f7e2d93d21b40560a7bc214fa4815e65320fa958",
+      "block": "33",
+      "gasUsed": "62242",
+      "feeWei": "63172351215924",
+      "status": "success"
+    },
+    {
+      "label": "freeze",
+      "hash": "0x02d87a81600172fd96581eb86022c5d389df402c188ec28b447d8d9064bdba78",
+      "block": "36",
+      "gasUsed": "77365",
+      "feeWei": "78140156683375",
+      "status": "success"
+    },
+    {
+      "label": "propose recovery",
+      "hash": "0xc6ecbbfb52f2576a1a9039162161dccbb2d469b24c18632907db725292967540",
+      "block": "39",
+      "gasUsed": "246371",
+      "feeWei": "248025926484023",
+      "status": "success"
+    },
+    {
+      "label": "approve recovery",
+      "hash": "0xc9da817b7a37dffbae69cbd156fc11598d6e646ef3d4e53e351f413f5975587d",
+      "block": "42",
+      "gasUsed": "76812",
+      "feeWei": "77158465749216",
+      "status": "success"
+    },
+    {
+      "label": "execute recovery",
+      "hash": "0x0e614b76cfde01dc927be61a7098d728c01418b1cc83f2ed4b9d8fbdfa53fa53",
+      "block": "46",
+      "gasUsed": "68575",
+      "feeWei": "68756445884100",
+      "status": "success"
+    },
+    {
+      "label": "unfreeze with recovered key",
+      "hash": "0x492ab829358edd96e03db96b0d851efce9265ad8b9a15fefb6bb36c914a407e2",
+      "block": "49",
+      "gasUsed": "60262",
+      "feeWei": "60368888939094",
+      "status": "success"
+    }
+  ]
+}

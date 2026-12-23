@@ -26,9 +26,11 @@ export function SiteFooter() {
             <ul className="mt-2">
               <li><a href="#product" className="footer-link">Product</a></li>
               <li><DocsLink className="footer-link">Documentation</DocsLink></li>
-              {site.githubUrl && (
-                <li><a href={site.githubUrl} target="_blank" rel="noreferrer" className="footer-link">GitHub</a></li>
-              )}
+              <li>
+                <a href={site.githubUrl} target="_blank" rel="noreferrer" className="footer-link">
+                  GitHub<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
             </ul>
           </nav>
           <nav aria-label="QMS community">

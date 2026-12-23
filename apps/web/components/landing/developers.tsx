@@ -9,7 +9,7 @@ const modules: { title: string; text: string; status: StatusKind }[] = [
   {
     title: "TypeScript SDK",
     text: "Add scanning and migration to a wallet or dApp.",
-    status: "planned",
+    status: "building",
   },
   {
     title: "Migration API",

@@ -192,6 +192,18 @@ test("the landing page leads into the app and the docs", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Documentation" })).toBeVisible();
 });
 
+test("the source code is one click away on the landing page, in its footer and in the docs", async ({ page }) => {
+  const repository = "https://github.com/longbds0108/QGuard";
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", repository);
+  await expect(page.getByRole("banner").getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", repository);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", repository);
+  await page.goto("/docs");
+  await expect(page.getByRole("article").getByRole("link", { name: /QGuard repository on GitHub/ })).toHaveAttribute("href", repository);
+});
+
 test("a wallet on another genesis cannot send", async ({ page }) => {
   const source = newKey();
   await testClient().setBalance({ address: source.address, value: parseEther("1") });

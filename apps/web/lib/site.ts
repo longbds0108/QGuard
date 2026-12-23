@@ -1,16 +1,11 @@
-/**
- * Every outbound destination used on the landing page.
- * A `null` value means the destination does not exist yet: the UI hides the
- * link instead of linking to a dead page.
- */
+/** Every outbound destination used on the landing page. */
 export const site = {
   name: "QGuard",
   title: "QGuard | Quantum Migration Infrastructure",
   description:
     "Prepare your blockchain accounts for the post-quantum transition with secure migration, modular authentication, and verifiable on-chain protection.",
 
-  /** Set to the public QGuard repository once it exists. */
-  githubUrl: null as string | null,
+  githubUrl: "https://github.com/longbds0108/QGuard",
 
   qms: {
     rpcUrl: "https://rpc.testnet.qms.finance",

@@ -72,11 +72,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          {site.githubUrl && (
-            <a href={site.githubUrl} target="_blank" rel="noreferrer" className="nav-link hidden lg:block">
-              GitHub
-            </a>
-          )}
+          <a href={site.githubUrl} target="_blank" rel="noreferrer" className="nav-link hidden lg:block">
+            GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>
           <LaunchApp className="btn-sm" />
           <button
             ref={toggle}
@@ -104,13 +102,11 @@ export function SiteHeader() {
           <li>
             <DocsLink className="block py-4 text-lg">Docs</DocsLink>
           </li>
-          {site.githubUrl && (
-            <li>
-              <a href={site.githubUrl} target="_blank" rel="noreferrer" className="block py-4 text-lg">
-                GitHub
-              </a>
-            </li>
-          )}
+          <li>
+            <a href={site.githubUrl} target="_blank" rel="noreferrer" className="block py-4 text-lg">
+              GitHub<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
         </ul>
       </nav>
     </header>

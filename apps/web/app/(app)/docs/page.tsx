@@ -70,7 +70,7 @@ const toc: Toc = {
   migration: [["states", "Transfer states"], ["report", "The report"]],
   authentication: [["signing", "Sign a call"], ["rotation", "Replace the key"]],
   security: [["freeze", "Freeze"], ["recovery", "Recovery"]],
-  integration: [["api", "HTTP API"], ["plan-api", "Request a plan"], ["errors", "Errors"]],
+  integration: [["api", "HTTP API"], ["plan-api", "Request a plan"], ["errors", "Errors"], ["source", "Source code and SDK"]],
 };
 
 const Section = ({ id, children }: { id: (typeof docsSections)[number][0]; children: React.ReactNode }) => (
@@ -222,7 +222,11 @@ export default function Docs() {
           <CodeBlock title="Plan request" code={planRequest} />
           <h3 id="errors">Errors</h3>
           <Table label="Errors" head={["Status", "Meaning"]} rows={errors} />
-          <p>A TypeScript SDK is planned.</p>
+          <h3 id="source">Source code and SDK</h3>
+          <p>
+            Contracts, app, tests and evidence are in the <Out href={site.githubUrl}>QGuard repository on GitHub</Out>. It also holds a
+            TypeScript SDK with examples, which is not published on npm yet.
+          </p>
         </Section>
 
         <Section id="limits">

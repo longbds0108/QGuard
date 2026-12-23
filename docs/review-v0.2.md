@@ -68,20 +68,20 @@ Branch `v0.2` is on GitHub and is not merged. The live site was opened before an
 | Check | Result |
 |---|---|
 | Live site, 10 pages in two sizes and 7 API checks | 27 of 27 [before](../evidence/deployment/production-before-push.json) and [after](../evidence/deployment/production-after-push.json); same deployment |
-| Build of `3d90d31` run on our computer against QMS Testnet | [27 of 27](../evidence/deployment/v0.2-local-build.json) |
+| Build of `58d14be` run on our computer against QMS Testnet | [27 of 27](../evidence/deployment/v0.2-local-build.json) |
 | Vercel preview | Built without an error. It asks for a Vercel login, so **its pages were not opened** |
 | Contract addresses and code | Unchanged since the deployment commit `a9ec96f`; the app compares the code hashes on every network check |
 
 ## Tests before and after
 
-Before is the MVP at `1ad62e6`, after is `3d90d31` ([output](../evidence/test-results-v0.2.txt)). Every command ended without an error. The contract mutations ran on `551891e`; no contract changed after it. The same tests passed on GitHub on Linux ([run](https://github.com/longbds0108/QGuard/actions/runs/51408023543)).
+Before is the MVP at `1ad62e6`, after is `58d14be` ([output](../evidence/test-results-v0.2.txt)). Every command ended without an error. The contract mutations ran on `551891e`; no contract changed after it. The same tests passed on GitHub on Linux ([run](https://github.com/longbds0108/QGuard/actions/runs/51418886457)).
 
 | Check | Before | After |
 |---|---:|---:|
 | Contract tests | 63 of 63 | 111 of 111, 42 of them for the recovery prototype |
 | App and scanner tests | 59 of 59 | 66 of 66 |
 | SDK tests, on the built package | none | 37 of 37 |
-| Browser tests | 17 of 17, one engine | 94 of 94, three engines. 2 more are skipped: Firefox cannot act as a phone. |
+| Browser tests | 17 of 17, one engine | 100 of 100, three engines. 2 more are skipped: Firefox cannot act as a phone. |
 | Contract mutations caught | 37 of 37 | [101 of 101](../evidence/security/mutation-contracts.txt), 41 of them for the recovery prototype |
 | SDK mutations caught | none | [39 of 39](../evidence/security/mutation-sdk.txt) |
 | Demo on a local chain | passed | passed |

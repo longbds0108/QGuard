@@ -1,144 +1,152 @@
-# Commit 3d90d3175cdbf150f6bf8a67549c1d9469a193b5, 2026-12-23T18:42:47Z, Darwin arm64, node v24.18.0. Local chain, stand-in wallet.
-[WebServer] (node:21193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+# Commit 58d14be584fa66dfc554978f25a7ecc59c595d24, 2026-12-23T19:30:27Z, Darwin arm64, node v24.18.0. Local chain, stand-in wallet.
+[WebServer] (node:29510) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21231) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29549) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21378) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29681) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29731) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29735) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29742) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21435) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29743) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29745) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29746) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21473) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29747) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:21523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:29782) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:29832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-Running 96 tests using 2 workers
+Running 102 tests using 2 workers
 
-(node:21524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:29835) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:21525) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:29834) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   1 [chromium] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (5.5s)
-  ✓   3 [chromium] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (2.2s)
-  ✓   4 [chromium] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (731ms)
-  ✓   5 [chromium] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (5.3s)
-  ✓   6 [chromium] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (8.7s)
-  ✓   7 [chromium] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (4.4s)
-  ✓   8 [chromium] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.1s)
-  ✓   9 [chromium] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (4.1s)
-  ✓  10 [chromium] › e2e/app.spec.ts:320:3 › an address typed on /app/scanner before the app has started is not lost (243ms)
-  ✓  11 [chromium] › e2e/app.spec.ts:320:3 › an address typed on /app/account before the app has started is not lost (234ms)
-  ✓  12 [chromium] › e2e/app.spec.ts:337:1 › a dead RPC blocks sending and never shows a zero balance (3.9s)
-  ✓   2 [chromium] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (55.3s)
-  ✓  14 [chromium] › e2e/app.spec.ts:369:1 › navigation: collapsible sidebar, drawer, search and connect dialog (2.8s)
-  ✓  15 [chromium] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1920 (18.0s)
-  ✓  16 [chromium] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1440 (15.8s)
-  ✓  17 [chromium] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1024 (15.2s)
-  ✓  13 [chromium] › e2e/app.spec.ts:350:1 › with only a backup endpoint, balances stay readable and sending waits (1.2m)
-  ✓  18 [chromium] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 768 (15.0s)
-  ✓  19 [chromium] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 390 (14.9s)
-  ✓  20 [chromium] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 375 (14.0s)
-  ✓  22 [chromium] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (822ms)
-  ✓  21 [chromium] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 320 (14.0s)
-  ✓  23 [chromium] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (4.1s)
-  ✓  25 [chromium] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (675ms)
-  ✓  24 [chromium] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (5.3s)
-  ✓  26 [chromium] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (8.4s)
-  ✓  27 [chromium] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (9.6s)
-  ✓  28 [chromium] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (7.7s)
-  ✓  30 [chromium] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (342ms)
-  ✓  31 [chromium] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one (450ms)
-  ✓  29 [chromium] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (6.8s)
-  ✓  32 [chromium] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser (10.0s)
-(node:21700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓    1 [chromium] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (5.3s)
+  ✓    3 [chromium] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (2.0s)
+  ✓    4 [chromium] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (978ms)
+  ✓    5 [chromium] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (5.0s)
+  ✓    6 [chromium] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (9.0s)
+  ✓    7 [chromium] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (4.1s)
+  ✓    8 [chromium] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.1s)
+  ✓    9 [chromium] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (4.1s)
+  ✓   10 [chromium] › e2e/app.spec.ts:330:3 › an address typed on /app/scanner before the app has started is not lost (246ms)
+  ✓   11 [chromium] › e2e/app.spec.ts:330:3 › an address typed on /app/account before the app has started is not lost (233ms)
+  ✓   12 [chromium] › e2e/app.spec.ts:342:3 › "Connect wallet" cannot be pressed in vain before the app has started (1.1s)
+  ✓   13 [chromium] › e2e/app.spec.ts:342:3 › "Open menu" cannot be pressed in vain before the app has started (1.0s)
+  ✓   14 [chromium] › e2e/app.spec.ts:357:1 › a dead RPC blocks sending and never shows a zero balance (4.5s)
+  ✓    2 [chromium] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (56.1s)
+  ✓   16 [chromium] › e2e/app.spec.ts:389:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.0s)
+  ✓   17 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1920 (17.8s)
+  ✓   18 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1440 (16.5s)
+  ✓   19 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1024 (15.2s)
+  ✓   15 [chromium] › e2e/app.spec.ts:370:1 › with only a backup endpoint, balances stay readable and sending waits (1.2m)
+  ✓   20 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 768 (14.7s)
+  ✓   21 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 390 (15.0s)
+  ✓   22 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 375 (14.5s)
+  ✓   24 [chromium] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (507ms)
+  ✓   23 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 320 (14.4s)
+  ✓   25 [chromium] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (4.2s)
+  ✓   27 [chromium] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (663ms)
+  ✓   26 [chromium] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (5.4s)
+  ✓   28 [chromium] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (8.4s)
+  ✓   29 [chromium] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (9.8s)
+  ✓   30 [chromium] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (8.7s)
+  ✓   32 [chromium] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (329ms)
+  ✓   33 [chromium] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one (343ms)
+  ✓   31 [chromium] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (6.6s)
+  ✓   34 [chromium] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser (10.0s)
+(node:30066) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:21699) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:30067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  34 [firefox] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (3.2s)
-  ✓  35 [firefox] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (842ms)
-  ✓  36 [firefox] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (1.2s)
-  ✓  37 [firefox] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (5.6s)
-  ✓  38 [firefox] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (9.9s)
-  ✓  39 [firefox] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (4.9s)
-  ✓  40 [firefox] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.3s)
-  ✓  41 [firefox] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (4.0s)
-  ✓  42 [firefox] › e2e/app.spec.ts:320:3 › an address typed on /app/scanner before the app has started is not lost (417ms)
-  ✓  43 [firefox] › e2e/app.spec.ts:320:3 › an address typed on /app/account before the app has started is not lost (785ms)
-  ✓  44 [firefox] › e2e/app.spec.ts:337:1 › a dead RPC blocks sending and never shows a zero balance (4.8s)
-  ✓  33 [firefox] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (57.1s)
-  ✓  46 [firefox] › e2e/app.spec.ts:369:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.8s)
-  ✓  47 [firefox] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1920 (18.5s)
-  ✓  48 [firefox] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1440 (19.2s)
-  ✓  45 [firefox] › e2e/app.spec.ts:350:1 › with only a backup endpoint, balances stay readable and sending waits (1.2m)
-  ✓  49 [firefox] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1024 (35.8s)
-  ✓  50 [firefox] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 768 (40.0s)
-  ✓  51 [firefox] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 390 (40.2s)
-  ✓  52 [firefox] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 375 (41.2s)
-  ✓  54 [firefox] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (2.5s)
-  ✓  55 [firefox] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (6.2s)
-  ✓  53 [firefox] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 320 (32.5s)
-  ✓  57 [firefox] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (4.6s)
-  ✓  56 [firefox] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (10.8s)
-  ✓  58 [firefox] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (12.1s)
-  ✓  59 [firefox] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (16.8s)
-  ✓  60 [firefox] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (12.2s)
-  ✓  62 [firefox] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (1.8s)
-  -  63 [firefox] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one
-  -  64 [firefox] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser
-  ✓  61 [firefox] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (9.7s)
-(node:21923) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓   36 [firefox] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (3.6s)
+  ✓   37 [firefox] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (742ms)
+  ✓   38 [firefox] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (1.2s)
+  ✓   39 [firefox] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (5.9s)
+  ✓   40 [firefox] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (9.8s)
+  ✓   41 [firefox] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (5.0s)
+  ✓   42 [firefox] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.6s)
+  ✓   43 [firefox] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (4.1s)
+  ✓   44 [firefox] › e2e/app.spec.ts:330:3 › an address typed on /app/scanner before the app has started is not lost (488ms)
+  ✓   45 [firefox] › e2e/app.spec.ts:330:3 › an address typed on /app/account before the app has started is not lost (759ms)
+  ✓   46 [firefox] › e2e/app.spec.ts:342:3 › "Connect wallet" cannot be pressed in vain before the app has started (1.2s)
+  ✓   47 [firefox] › e2e/app.spec.ts:342:3 › "Open menu" cannot be pressed in vain before the app has started (1.2s)
+  ✓   48 [firefox] › e2e/app.spec.ts:357:1 › a dead RPC blocks sending and never shows a zero balance (5.4s)
+  ✓   35 [firefox] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (58.0s)
+  ✓   50 [firefox] › e2e/app.spec.ts:389:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.2s)
+  ✓   51 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1920 (16.6s)
+  ✓   52 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1440 (17.2s)
+  ✓   53 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1024 (15.7s)
+  ✓   49 [firefox] › e2e/app.spec.ts:370:1 › with only a backup endpoint, balances stay readable and sending waits (1.2m)
+  ✓   54 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 768 (18.0s)
+  ✓   55 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 390 (18.1s)
+  ✓   56 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 375 (17.7s)
+  ✓   58 [firefox] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (1.1s)
+  ✓   57 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 320 (17.2s)
+  ✓   59 [firefox] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (5.0s)
+  ✓   61 [firefox] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (1.8s)
+  ✓   60 [firefox] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (6.9s)
+  ✓   62 [firefox] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (9.7s)
+  ✓   63 [firefox] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (11.7s)
+  ✓   64 [firefox] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (10.2s)
+  ✓   66 [firefox] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (800ms)
+  -   67 [firefox] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one
+  -   68 [firefox] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser
+  ✓   65 [firefox] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (8.0s)
+(node:30294) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:21924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:30295) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  66 [webkit] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (4.4s)
-  ✓  67 [webkit] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (2.7s)
-  ✓  68 [webkit] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (2.8s)
-  ✓  69 [webkit] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (8.8s)
-  ✓  70 [webkit] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (11.3s)
-  ✓  71 [webkit] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (4.6s)
-  ✓  72 [webkit] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.4s)
-  ✓  73 [webkit] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (3.9s)
-  ✓  74 [webkit] › e2e/app.spec.ts:320:3 › an address typed on /app/scanner before the app has started is not lost (496ms)
-  ✓  75 [webkit] › e2e/app.spec.ts:320:3 › an address typed on /app/account before the app has started is not lost (561ms)
-  ✓  76 [webkit] › e2e/app.spec.ts:337:1 › a dead RPC blocks sending and never shows a zero balance (5.5s)
-  ✓  65 [webkit] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (1.0m)
-  ✓  78 [webkit] › e2e/app.spec.ts:369:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.5s)
-  ✓  79 [webkit] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1920 (16.3s)
-  ✓  80 [webkit] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1440 (15.4s)
-  ✓  81 [webkit] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 1024 (15.0s)
-  ✓  77 [webkit] › e2e/app.spec.ts:350:1 › with only a backup endpoint, balances stay readable and sending waits (1.2m)
-  ✓  82 [webkit] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 768 (14.5s)
-  ✓  83 [webkit] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 390 (15.2s)
-  ✓  84 [webkit] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 375 (15.0s)
-  ✓  86 [webkit] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (964ms)
-  ✓  87 [webkit] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (4.9s)
-  ✓  85 [webkit] › e2e/app.spec.ts:413:3 › every page fits and is accessible: 320 (14.6s)
-  ✓  89 [webkit] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (1.9s)
-  ✓  88 [webkit] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (7.7s)
-  ✓  90 [webkit] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (11.2s)
-  ✓  91 [webkit] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (12.9s)
-  ✓  92 [webkit] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (10.8s)
-  ✓  93 [webkit] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (8.8s)
-  ✓  94 [webkit] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (735ms)
-  ✓  95 [webkit] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one (473ms)
-  ✓  96 [webkit] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser (10.7s)
+  ✓   69 [webkit] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (4.0s)
+  ✓   71 [webkit] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (751ms)
+  ✓   72 [webkit] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (1.2s)
+  ✓   73 [webkit] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (5.8s)
+  ✓   74 [webkit] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (9.1s)
+  ✓   75 [webkit] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (4.6s)
+  ✓   76 [webkit] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.3s)
+  ✓   77 [webkit] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (4.4s)
+  ✓   78 [webkit] › e2e/app.spec.ts:330:3 › an address typed on /app/scanner before the app has started is not lost (527ms)
+  ✓   79 [webkit] › e2e/app.spec.ts:330:3 › an address typed on /app/account before the app has started is not lost (465ms)
+  ✓   80 [webkit] › e2e/app.spec.ts:342:3 › "Connect wallet" cannot be pressed in vain before the app has started (1.2s)
+  ✓   81 [webkit] › e2e/app.spec.ts:342:3 › "Open menu" cannot be pressed in vain before the app has started (1.2s)
+  ✓   82 [webkit] › e2e/app.spec.ts:357:1 › a dead RPC blocks sending and never shows a zero balance (5.5s)
+  ✓   70 [webkit] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (57.3s)
+  ✓   84 [webkit] › e2e/app.spec.ts:389:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.6s)
+  ✓   85 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1920 (16.0s)
+  ✓   86 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1440 (15.3s)
+  ✓   87 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1024 (14.9s)
+  ✓   83 [webkit] › e2e/app.spec.ts:370:1 › with only a backup endpoint, balances stay readable and sending waits (1.2m)
+  ✓   88 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 768 (15.1s)
+  ✓   89 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 390 (15.3s)
+  ✓   90 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 375 (15.0s)
+  ✓   92 [webkit] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (844ms)
+  ✓   93 [webkit] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (4.6s)
+  ✓   91 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 320 (14.5s)
+  ✓   95 [webkit] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (1.6s)
+  ✓   94 [webkit] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (7.1s)
+  ✓   96 [webkit] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (10.7s)
+  ✓   97 [webkit] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (12.2s)
+  ✓   98 [webkit] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (10.6s)
+  ✓  100 [webkit] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (673ms)
+  ✓  101 [webkit] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one (529ms)
+  ✓   99 [webkit] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (8.7s)
+  ✓  102 [webkit] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser (10.8s)
 
   2 skipped
-  94 passed (10.4m)
+  100 passed (9.2m)
 [exit 0]

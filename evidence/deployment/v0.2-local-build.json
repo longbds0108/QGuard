@@ -1,25 +1,31 @@
 {
  "site": "http://127.0.0.1:3471",
- "checkedAt": "2026-12-23T18:53:45.408Z",
- "scriptCommit": "3d90d31",
+ "checkedAt": "2026-12-23T19:40:06.090Z",
+ "scriptCommit": "58d14be",
  "tool": "Playwright, Chromium 161.0.8219.4",
  "passed": 27,
  "failed": 0,
  "results": [
   {
-   "check": "desktop /app/account",
+   "check": "desktop /",
+   "ok": true,
+   "detail": "",
+   "warnings": [
+    "[.WebGL-0x13400841600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x13400841600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x13400841600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x13400841600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "The resource http://127.0.0.1:3471/_next/static/chunks/2fq3xr2w8il3i.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+   ]
+  },
+  {
+   "check": "desktop /docs",
    "ok": true,
    "detail": "",
    "warnings": []
   },
   {
    "check": "desktop /app/recovery",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "desktop /docs",
    "ok": true,
    "detail": "",
    "warnings": []
@@ -37,30 +43,6 @@
    "warnings": []
   },
   {
-   "check": "desktop /app/activity",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "desktop /app",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "desktop /",
-   "ok": true,
-   "detail": "",
-   "warnings": [
-    "[.WebGL-0x12c00852800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[.WebGL-0x12c00852800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[.WebGL-0x12c00852800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[.WebGL-0x12c00852800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-    "The resource http://127.0.0.1:3471/_next/static/chunks/3s5sdhbs7nacx.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
-   ]
-  },
-  {
    "check": "desktop /app/assets",
    "ok": true,
    "detail": "",
@@ -73,57 +55,19 @@
    "warnings": []
   },
   {
-   "check": "phone /app",
+   "check": "desktop /app",
    "ok": true,
    "detail": "",
    "warnings": []
   },
   {
-   "check": "phone /app/activity",
+   "check": "desktop /app/account",
    "ok": true,
    "detail": "",
    "warnings": []
   },
   {
-   "check": "phone /app/account",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "phone /app/assets",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "phone /app/scanner",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "phone /",
-   "ok": true,
-   "detail": "",
-   "warnings": [
-    "The resource http://127.0.0.1:3471/_next/static/chunks/3s5sdhbs7nacx.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
-   ]
-  },
-  {
-   "check": "phone /app/migration",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "phone /app/security",
-   "ok": true,
-   "detail": "",
-   "warnings": []
-  },
-  {
-   "check": "phone /app/recovery",
+   "check": "desktop /app/activity",
    "ok": true,
    "detail": "",
    "warnings": []
@@ -135,15 +79,71 @@
    "warnings": []
   },
   {
+   "check": "phone /app/account",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/activity",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/recovery",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/assets",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /",
+   "ok": true,
+   "detail": "",
+   "warnings": [
+    "The resource http://127.0.0.1:3471/_next/static/chunks/2fq3xr2w8il3i.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+   ]
+  },
+  {
+   "check": "phone /app/migration",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/scanner",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/security",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
    "check": "api: network",
    "ok": true,
-   "detail": "200 {\"chainId\":19480,\"genesisHash\":\"0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc\",\"instanceId\":\"0x6e2c60bfe0b104156751d68f64fd444a092bfbeb2481d816c20306c09d475b5b\",\"check\":{\"status\":\"ok\"},\"latest\":{\"number\":\"203274\",\"hash\":\"0xea04599a957292ff",
+   "detail": "200 {\"chainId\":19480,\"genesisHash\":\"0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc\",\"instanceId\":\"0x6e2c60bfe0b104156751d68f64fd444a092bfbeb2481d816c20306c09d475b5b\",\"check\":{\"status\":\"ok\"},\"latest\":{\"number\":\"203545\",\"hash\":\"0xa7ce872d118def5a",
    "warnings": []
   },
   {
    "check": "api: the testnet account of run 3",
    "ok": true,
-   "detail": "200 {\"address\":\"0x377DA0392938CDd480908f21293a477CE9EACB20\",\"blockNumber\":\"203275\",\"validator\":\"0x428dDF2A39D229fe4d630328F00C08327003F3Bf\",\"nonce\":\"5\",\"keyEpoch\":\"3\",\"guardians\":[\"0xcB14E9A58dbFE9FD3f8a5",
+   "detail": "200 {\"address\":\"0x377DA0392938CDd480908f21293a477CE9EACB20\",\"blockNumber\":\"203545\",\"validator\":\"0x428dDF2A39D229fe4d630328F00C08327003F3Bf\",\"nonce\":\"5\",\"keyEpoch\":\"3\",\"guardians\":[\"0xcB14E9A58dbFE9FD3f8a5",
    "warnings": []
   },
   {

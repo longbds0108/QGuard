@@ -34,5 +34,7 @@ contract GasV2Test is BaseV2 {
         vm.prank(veto);
         account.vetoRecovery(id);
         vm.snapshotGasLastCall("RecoveryV2", "recovery: veto by the veto key");
+        reset(veto, ownerKey, guardians, 2);
+        vm.snapshotGasLastCall("RecoveryV2", "owner and veto key: reset guardians");
     }
 }

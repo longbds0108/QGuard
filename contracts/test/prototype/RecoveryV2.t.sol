@@ -161,27 +161,32 @@ abstract contract BaseV2 is Test {
         return sign(key, keccak256(bytes.concat(head, abi.encode(a.nonce, a.keyEpoch, a.deadline, INSTANCE))));
     }
 
-    function dropPolicy(uint256 key) internal {
+    /// @dev Signed by the owner key, sent by whoever holds the veto key.
+    function reset(address sender, uint256 key, address[] memory set, uint256 threshold) internal {
         Auth memory a = auth();
-        account.dropPolicyChange(
-            a, sign(key, keccak256(abi.encode(typeOf("DropPolicyChange("), a.nonce, a.keyEpoch, a.deadline, INSTANCE)))
+        bytes32[] memory words = new bytes32[](set.length);
+        for (uint256 i; i < set.length; ++i) {
+            words[i] = bytes32(uint256(uint160(set[i])));
+        }
+        bytes memory head = abi.encode(
+            typeOf("ResetGuardians(address[] guardians,uint256 threshold,"),
+            keccak256(abi.encodePacked(words)),
+            threshold
         );
+        bytes memory signature = signOwner(key, head, a);
+        vm.prank(sender);
+        account.resetGuardians(set, threshold, a, signature);
     }
 
-    function ownerVeto(uint256 key, bytes32 id) internal {
-        Auth memory a = auth();
-        account.cancelRecovery(
-            id,
-            a,
-            sign(
-                key,
-                keccak256(
-                    abi.encode(
-                        typeOf("CancelRecovery(bytes32 proposalId,"), id, a.nonce, a.keyEpoch, a.deadline, INSTANCE
-                    )
-                )
-            )
-        );
+    function objectTo() internal {
+        vm.prank(account.vetoKey());
+        account.objectToPolicyChange();
+    }
+
+    function approvePolicy(uint256 i) internal {
+        uint256 id = account.policyChangeId();
+        vm.prank(guardians[i]);
+        account.approvePolicyChange(id);
     }
 
     function vote(uint256 i, bool freeze) internal {
@@ -215,74 +220,125 @@ abstract contract BaseV2 is Test {
 contract RecoveryV2Test is BaseV2 {
     // ------------------------------------------------- 1. the owner key is stolen
 
-    /// The thief may use everything the owner key can do, in any order, between
-    /// two guardian votes. The account still ends up frozen.
-    function testFuzz_ownerKeyCannotStopAGuardianFreeze(uint8[12] memory actions) public {
+    /// @dev Everything the owner key can do, and what a thief can do without it.
+    function thiefActs(uint256 key, uint256 action, uint256 salt) public returns (uint256) {
+        action %= 7;
         address[] memory set = thieves();
-        uint256 key = ownerKey;
-        vote(0, true);
-        for (uint256 i; i < actions.length; ++i) {
-            uint256 action = actions[i] % 5;
-            if (action == 0) setFrozen(key, !account.frozen());
-            if (action == 1) schedulePolicy(key, set, 2, makeAddr("thief-veto"));
-            if (action == 2) dropPolicy(key);
-            if (action == 3) {
-                (address signer, uint256 newKey) = makeAddrAndKey(vm.toString(i));
-                rotate(key, signer, newKey);
-                key = newKey;
-            }
-            if (action == 4) vm.warp(block.timestamp + 6 hours);
+        if (action == 0) {
+            try this.toggleExternally(key) {} catch {}
         }
-        vote(1, true);
-        assertEq(uint8(state()), uint8(FreezeState.Guardians));
-        assertEq(account.policyChange().usableAt, 0, "the freeze drops the thief's change");
+        if (action == 1) {
+            try this.scheduleExternally(key, set, makeAddr("thief-veto")) {} catch {}
+        }
+        if (action == 2) {
+            try account.applyPolicyChange() {} catch {}
+        }
+        if (action == 3) {
+            (address signer, uint256 newKey) = makeAddrAndKey(string.concat("thief", vm.toString(salt)));
+            try this.rotateExternally(key, signer, newKey) {
+                return newKey;
+            } catch {}
+        }
+        if (action == 4) {
+            try this.resetExternally(recipient, key, set) {} catch {}
+        }
+        if (action == 5) {
+            try this.approveValidatorExternally(key) {} catch {}
+        }
+        if (action == 6) {
+            try this.scheduleExternally(key, guardians, veto) {} catch {}
+        }
+        return key;
     }
 
-    /// With a separate veto key the account comes back, whatever the thief signs.
-    function test_stolenKeyCannotStopRecovery() public {
-        vote(0, true);
-        vote(1, true);
-        bytes32 id = propose(0, next);
-        approve(1, id);
+    /// The High finding, as a promise with a deadline: the thief acts as often as
+    /// they like between any two honest steps, always first. Each guardian sends
+    /// two transactions, and the account is back after the delay.
+    function testFuzz_stolenOwnerKeyCannotBlockRecovery(uint8[40] memory actions, uint8 perStep) public {
+        uint256 started = block.timestamp;
+        uint256 key = ownerKey;
+        uint256 used;
+        uint256 burst = perStep % 9;
+        bytes32 id;
+        for (uint256 step; step < 5; ++step) {
+            for (uint256 i; i < burst; ++i) {
+                key = thiefActs(key, actions[used % 40], used);
+                ++used;
+            }
+            if (step == 0) id = propose(0, next);
+            if (step == 1) {
+                // The first proposal may be void by now. The vote to freeze is not.
+                try this.approveExternally(1, id) {}
+                catch {
+                    id = propose(1, next);
+                }
+                assertEq(uint8(state()), uint8(FreezeState.Guardians), "two guardians are enough to freeze");
+            }
+            if (step == 2 && !account.hasApprovedRecovery(id, guardians[0])) approve(0, id);
+            if (step == 3) vm.warp(block.timestamp + DELAY);
+            if (step == 4) account.executeRecovery(id);
+        }
+        assertEq(account.validatorConfig(), abi.encode(next), "the new key is in place");
+        assertEq(block.timestamp, started + DELAY, "and nothing made it wait longer");
+        assertEq(address(account).balance, 100 ether);
+        setFrozen(nextKey, false);
+        send(nextKey, recipient, 1 ether);
+    }
 
-        bytes memory junk = new bytes(65);
-        Auth memory a = auth();
-        vm.expectRevert(QGuardAccountV2.OwnerHasNoVeto.selector);
-        account.cancelRecovery(id, a, junk);
-        vm.expectRevert(AccountStorageV2.AccountFrozen.selector);
-        account.rotateValidator(address(ecdsa), abi.encode(owner), a, junk, junk);
-        vm.expectRevert(AccountStorageV2.AccountFrozen.selector);
-        account.schedulePolicyChange(guardians, 2, veto, a, junk);
-        vm.expectRevert(AccountStorageV2.AccountFrozen.selector);
-        account.approveValidator(address(ecdsa), 0, a, junk);
-        vm.prank(owner);
-        vm.expectRevert(RecoveryModuleV2.NotVetoKey.selector);
-        account.vetoRecovery(id);
-
+    /// The same against a thief who rotates before every single guardian step.
+    function test_rotatingForeverDoesNotStopGuardians() public {
+        propose(0, next);
+        rotate(ownerKey, recipient, uint256(keccak256("recipient")));
+        bytes32 id = propose(1, next);
+        assertEq(uint8(state()), uint8(FreezeState.Guardians), "frozen, although no proposal has two approvals");
+        approve(0, id);
         vm.warp(block.timestamp + DELAY);
         account.executeRecovery(id);
         assertEq(account.validatorConfig(), abi.encode(next));
-        assertEq(uint8(state()), uint8(FreezeState.Owner));
-        setFrozen(nextKey, false);
-        send(nextKey, recipient, 1 ether);
-        assertEq(recipient.balance, 1 ether);
     }
 
-    /// Without a veto key it is the old policy: safe from guardians, but a thief
-    /// can block forever. Assets stay locked, not lost.
-    function test_limit_withoutAVetoKeyTheThiefCanStillBlock() public {
-        account = create(address(0));
-        vote(0, true);
-        vote(1, true);
-        for (uint256 i; i < 5; ++i) {
-            bytes32 id = propose(0, next);
-            approve(1, id);
-            ownerVeto(ownerKey, id);
-            vm.expectRevert(RecoveryModuleV2.ProposalInactive.selector);
-            account.executeRecovery(id);
-        }
-        assertEq(uint8(state()), uint8(FreezeState.Guardians));
-        assertEq(address(account).balance, 100 ether);
+    /// There is no owner veto left, in any state.
+    function test_ownerKeyHasNoVeto() public {
+        bytes32 id = propose(0, next);
+        vm.prank(owner);
+        vm.expectRevert(PolicyModuleV2.NotVetoKey.selector);
+        account.vetoRecovery(id);
+        approve(1, id);
+        vm.prank(owner);
+        vm.expectRevert(PolicyModuleV2.NotVetoKey.selector);
+        account.vetoRecovery(id);
+        // The message of the deployed version is unknown here.
+        (bool known,) = address(account)
+            .call(abi.encodeWithSignature("cancelRecovery(bytes32,(uint256,uint256,uint256),bytes)", id, auth(), ""));
+        assertFalse(known);
+    }
+
+    function toggleExternally(uint256 key) external {
+        setFrozen(key, !account.frozen());
+    }
+
+    function scheduleExternally(uint256 key, address[] calldata set, address vetoKey) external {
+        schedulePolicy(key, set, 2, vetoKey);
+    }
+
+    function rotateExternally(uint256 key, address signer, uint256 newKey) external {
+        rotate(key, signer, newKey);
+    }
+
+    function resetExternally(address sender, uint256 key, address[] calldata set) external {
+        reset(sender, key, set, 2);
+    }
+
+    function approveExternally(uint256 i, bytes32 id) external {
+        approve(i, id);
+    }
+
+    function approveValidatorExternally(uint256 key) external {
+        Auth memory a = auth();
+        bytes memory head = abi.encode(
+            typeOf("ApproveValidator(address validator,bytes32 codeHash,"), address(this), address(this).codehash
+        );
+        account.approveValidator(address(this), address(this).codehash, a, signOwner(key, head, a));
     }
 
     /// Nothing can help before the guardians act: a thief who is faster takes it all.
@@ -323,13 +379,170 @@ contract RecoveryV2Test is BaseV2 {
             AccountConfig(address(ecdsa), abi.encode(owner), guardians, 2, DELAY, guardians[1]), "other"
         );
         vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
-        this.scheduleExternally(guardians[2]);
+        this.scheduleExternally(ownerKey, guardians, guardians[2]);
         vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
-        this.scheduleExternally(address(account));
+        this.scheduleExternally(ownerKey, guardians, address(account));
+        // Nor can a reset put the veto key among the guardians.
+        address[] memory set = thieves();
+        set[1] = veto;
+        vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
+        this.resetExternally(veto, ownerKey, set);
     }
 
-    function scheduleExternally(address vetoKey) external {
-        schedulePolicy(ownerKey, guardians, 2, vetoKey);
+    // -------------------------------------------------- the veto key is independent
+
+    function test_everyAccountHasAVetoKey() public {
+        vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
+        factory.createAccount(AccountConfig(address(ecdsa), abi.encode(owner), guardians, 2, DELAY, address(0)), "x");
+        vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
+        this.scheduleExternally(ownerKey, guardians, address(0));
+    }
+
+    /// No path may make one key both owner and veto key.
+    function test_theOwnerKeyIsNeverTheVetoKey() public {
+        vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
+        factory.createAccount(AccountConfig(address(ecdsa), abi.encode(owner), guardians, 2, DELAY, owner), "x");
+        vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
+        this.scheduleExternally(ownerKey, guardians, owner);
+        (, uint256 vetoSecret) = makeAddrAndKey("veto");
+        vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
+        this.rotateExternally(ownerKey, veto, vetoSecret);
+        vm.prank(guardians[0]);
+        vm.expectRevert(PolicyModuleV2.InvalidVetoKey.selector);
+        account.proposeRecovery(address(ecdsa), abi.encode(veto), uint64(block.timestamp + 7 days));
+    }
+
+    // -------------------------------------------- the veto key is stolen or lost
+
+    /// A thief with the veto key objects to everything at once, and the owner and
+    /// two guardians still replace it.
+    function testFuzz_stolenVetoKeyCannotKeepItself(uint8[8] memory actions) public {
+        address fresh = makeAddr("fresh-veto");
+        for (uint256 i; i < 8; ++i) {
+            if (i == 1) schedulePolicy(ownerKey, guardians, 2, fresh);
+            if (i == 4) approvePolicy(0);
+            if (i == 6) approvePolicy(2);
+            if (i >= 6) break;
+            vm.startPrank(veto);
+            if (actions[i] % 3 == 0) {
+                try account.objectToPolicyChange() {} catch {}
+            }
+            if (actions[i] % 3 == 1) {
+                try account.vetoRecovery(bytes32(uint256(actions[i]))) {} catch {}
+            }
+            if (actions[i] % 3 == 2) {
+                try account.resetGuardians(guardians, 2, auth(), new bytes(65)) {} catch {}
+            }
+            vm.stopPrank();
+        }
+        assertEq(account.vetoKey(), fresh);
+        vm.prank(veto);
+        vm.expectRevert(PolicyModuleV2.NotVetoKey.selector);
+        account.vetoRecovery(0);
+    }
+
+    function test_objectionStopsTheClockButNotTheGuardians() public {
+        schedulePolicy(ownerKey, guardians, 2, recipient);
+        vm.prank(owner);
+        vm.expectRevert(PolicyModuleV2.NotVetoKey.selector);
+        account.objectToPolicyChange();
+        objectTo();
+        vm.warp(block.timestamp + 30 days);
+        vm.expectRevert(PolicyModuleV2.PolicyChangeObjection.selector);
+        account.applyPolicyChange();
+        approvePolicy(0);
+        assertEq(account.policyChangeApprovals(), 1);
+        assertEq(account.vetoKey(), veto, "one guardian is not enough");
+        approvePolicy(1);
+        assertEq(account.vetoKey(), recipient);
+        vm.prank(recipient);
+        vm.expectRevert(PolicyModuleV2.NoPolicyChange.selector);
+        account.objectToPolicyChange();
+    }
+
+    function test_lostVetoKeyIsReplacedByTheOwnerAlone() public {
+        schedulePolicy(ownerKey, guardians, 2, recipient);
+        vm.warp(block.timestamp + 2 days);
+        account.applyPolicyChange();
+        assertEq(account.vetoKey(), recipient);
+    }
+
+    /// A thief with the owner key swaps the change after a guardian looked at it.
+    function test_guardianVotesBelongToOneChange() public {
+        schedulePolicy(ownerKey, guardians, 2, recipient);
+        uint256 seen = account.policyChangeId();
+        approvePolicy(0);
+        schedulePolicy(ownerKey, thieves(), 2, makeAddr("thief-veto"));
+        vm.prank(guardians[1]);
+        vm.expectRevert(PolicyModuleV2.NoPolicyChange.selector);
+        account.approvePolicyChange(seen);
+        approvePolicy(1);
+        assertTrue(account.isGuardian(guardians[0]), "the first vote does not count for the new change");
+        vm.prank(guardians[1]);
+        vm.expectRevert(PolicyModuleV2.AlreadyVoted.selector);
+        account.approvePolicyChange(seen + 1);
+    }
+
+    function test_strangersApproveNoPolicyChange() public {
+        schedulePolicy(ownerKey, guardians, 2, recipient);
+        vm.expectRevert(PolicyModuleV2.NotGuardian.selector);
+        account.approvePolicyChange(1);
+    }
+
+    function test_lostOwnerAndVetoKeysAreRecovered() public {
+        bytes32 id = propose(0, next);
+        approve(2, id);
+        vm.warp(block.timestamp + DELAY);
+        account.executeRecovery(id);
+        setFrozen(nextKey, false);
+        schedulePolicy(nextKey, guardians, 2, recipient);
+        approvePolicy(0);
+        approvePolicy(1);
+        assertEq(account.vetoKey(), recipient);
+    }
+
+    /// Two days without anybody looking are enough for a thief. That is why the
+    /// app has to show a waiting change, and why the veto key can object alone.
+    function test_limit_thiefReplacesTheGuardiansIfNobodyLooks() public {
+        schedulePolicy(ownerKey, thieves(), 2, recipient);
+        vm.warp(block.timestamp + 2 days);
+        account.applyPolicyChange();
+        assertFalse(account.isGuardian(guardians[0]));
+        assertEq(account.vetoKey(), recipient);
+    }
+
+    /// Two of the three parties are gone here. No rule can help with that.
+    function test_limit_stolenOwnerAndVetoKeysTogetherWin() public {
+        bytes32 id = propose(0, next);
+        approve(1, id);
+        reset(veto, ownerKey, thieves(), 2);
+        assertFalse(account.isGuardian(guardians[0]));
+        setFrozen(ownerKey, false);
+        send(ownerKey, recipient, 100 ether);
+        assertEq(recipient.balance, 100 ether);
+    }
+
+    /// The owner key is lost and the veto key stolen: the assets stay locked.
+    function test_limit_stolenVetoKeyBlocksRecoveryOfALostOwnerKey() public {
+        for (uint256 i; i < 5; ++i) {
+            bytes32 id = propose(0, next);
+            approve(1, id);
+            vm.prank(veto);
+            account.vetoRecovery(id);
+            vm.warp(block.timestamp + DELAY);
+            vm.expectRevert(RecoveryModuleV2.ProposalInactive.selector);
+            account.executeRecovery(id);
+        }
+        assertEq(account.validatorConfig(), abi.encode(owner));
+    }
+
+    /// The same with hostile guardians and a veto key that is lost or asleep.
+    function test_limit_guardiansTakeTheAccountIfNobodyVetoes() public {
+        bytes32 id = propose(0, recipient);
+        approve(1, id);
+        vm.warp(block.timestamp + DELAY);
+        account.executeRecovery(id);
+        assertEq(account.validatorConfig(), abi.encode(recipient));
     }
 
     // ------------------------------------- 3 and 4. guardians collude, owner objects
@@ -347,23 +560,75 @@ contract RecoveryV2Test is BaseV2 {
         assertEq(account.validatorConfig(), abi.encode(owner));
     }
 
-    function test_ownerKeepsTheVetoIfNoOtherKeyIsSet() public {
-        account = create(address(0));
-        bytes32 id = propose(0, recipient);
-        approve(1, id);
-        ownerVeto(ownerKey, id);
-        vm.expectRevert(RecoveryModuleV2.ProposalInactive.selector);
+    /// Hostile guardians act before every honest step. The owner key and the veto
+    /// key still get rid of them, at once and during the freeze.
+    function testFuzz_hostileGuardiansCanNeitherTakeNorHoldTheAccount(uint8[24] memory actions) public {
+        address[] memory old = guardians;
+        address[] memory set = new address[](3);
+        set[0] = makeAddr("new-a");
+        set[1] = makeAddr("new-b");
+        set[2] = makeAddr("new-c");
+        vote(0, true);
+        vote(1, true);
+        bytes32 id = propose(2, recipient);
+        for (uint256 step; step < 4; ++step) {
+            for (uint256 i; i < 6; ++i) {
+                uint256 action = actions[step * 6 + i];
+                vm.startPrank(old[action % 3]);
+                if (action % 4 == 0) {
+                    try account.voteFreeze(true) {} catch {}
+                }
+                if (action % 4 == 1) {
+                    try account.approveRecovery(id) {} catch {}
+                }
+                if (action % 4 == 2) {
+                    try account.executeRecovery(id) {} catch {}
+                }
+                if (action % 4 == 3) {
+                    try account.voteCancelRecovery(id) {} catch {}
+                }
+                vm.stopPrank();
+            }
+            if (step == 0) vm.warp(block.timestamp + DELAY / 2);
+            if (step == 1) reset(veto, ownerKey, set, 2);
+            if (step == 2) setFrozen(ownerKey, false);
+            if (step == 3) send(ownerKey, recipient, 1 ether);
+        }
+        assertEq(account.validatorConfig(), abi.encode(owner));
+        vm.warp(block.timestamp + DELAY);
+        vm.expectRevert(); // Stale, or cancelled by the guardians themselves.
         account.executeRecovery(id);
-        // Nobody can veto through the empty veto key.
-        id = propose(0, recipient);
-        vm.prank(address(0));
-        vm.expectRevert(RecoveryModuleV2.NotVetoKey.selector);
-        account.vetoRecovery(id);
+        assertFalse(account.isGuardian(old[0]));
+        assertTrue(account.isGuardian(set[0]));
     }
 
-    /// Colluding guardians can hold the account frozen, today and here. They
-    /// never get the assets.
-    function test_limit_colludingGuardiansCanHoldTheAccount() public {
+    function test_aResetNeedsBothKeys() public {
+        vm.expectRevert(PolicyModuleV2.NotVetoKey.selector);
+        this.resetExternally(owner, ownerKey, thieves());
+        vm.expectRevert(AccountStorageV2.InvalidSignature.selector);
+        this.resetExternally(veto, nextKey, thieves());
+        // A signature for a scheduled change is not one for a reset.
+        Auth memory a = auth();
+        bytes memory head =
+            abi.encode(typeOf("ChangePolicy(address[] guardians,uint256 threshold,address vetoKey,"), 0, 2, veto);
+        bytes memory other = signOwner(ownerKey, head, a);
+        vm.prank(veto);
+        vm.expectRevert(AccountStorageV2.InvalidSignature.selector);
+        account.resetGuardians(guardians, 2, a, other);
+    }
+
+    function test_aResetKeepsTheVetoKeyAndDropsWaitingChanges() public {
+        schedulePolicy(ownerKey, thieves(), 2, recipient);
+        guardians.push(makeAddr("guardian-d"));
+        reset(veto, ownerKey, guardians, 3);
+        assertEq(account.vetoKey(), veto);
+        assertEq(account.guardianThreshold(), 3);
+        assertEq(account.policyChange().usableAt, 0);
+        assertEq(uint8(state()), uint8(FreezeState.None), "an open account stays open");
+    }
+
+    /// Guardians alone keep an account frozen until the other two keys act.
+    function test_guardianFreezeDropsAWaitingChange() public {
         schedulePolicy(ownerKey, thieves(), 2, veto);
         vm.warp(block.timestamp + 1 days);
         vote(0, true);
@@ -378,7 +643,7 @@ contract RecoveryV2Test is BaseV2 {
 
     function test_policyChangeWaitsAndIsVisible() public {
         address[] memory set = thieves();
-        schedulePolicy(ownerKey, set, 2, address(0));
+        schedulePolicy(ownerKey, set, 2, recipient);
         uint256 usableAt = block.timestamp + 2 days;
         assertEq(account.policyChange().usableAt, usableAt);
         assertTrue(account.isGuardian(guardians[0]), "still the old set");
@@ -389,13 +654,13 @@ contract RecoveryV2Test is BaseV2 {
         account.applyPolicyChange();
         assertTrue(account.isGuardian(set[0]));
         assertFalse(account.isGuardian(guardians[0]));
-        assertEq(account.vetoKey(), address(0));
+        assertEq(account.vetoKey(), recipient);
         vm.expectRevert(PolicyModuleV2.NoPolicyChange.selector);
         account.applyPolicyChange();
     }
 
     function test_recoveryDropsAWaitingPolicyChange() public {
-        schedulePolicy(ownerKey, thieves(), 2, address(0));
+        schedulePolicy(ownerKey, thieves(), 2, recipient);
         bytes32 id = propose(0, next);
         assertGt(account.policyChange().usableAt, 0, "one guardian cannot drop it");
         approve(1, id);
@@ -408,19 +673,26 @@ contract RecoveryV2Test is BaseV2 {
     }
 
     function test_policyChangeDiesWithTheKeyThatMadeIt() public {
-        schedulePolicy(ownerKey, thieves(), 2, address(0));
+        schedulePolicy(ownerKey, thieves(), 2, recipient);
         rotate(ownerKey, next, nextKey);
         vm.warp(block.timestamp + 2 days);
         vm.expectRevert(PolicyModuleV2.NoPolicyChange.selector);
         account.applyPolicyChange();
     }
 
-    function test_ownerCanWithdrawAPolicyChange() public {
-        schedulePolicy(ownerKey, thieves(), 2, address(0));
-        dropPolicy(ownerKey);
-        vm.warp(block.timestamp + 2 days);
-        vm.expectRevert(PolicyModuleV2.NoPolicyChange.selector);
+    function test_anotherChangeReplacesTheWaitingOne() public {
+        schedulePolicy(ownerKey, thieves(), 2, recipient);
+        objectTo();
+        vm.warp(block.timestamp + 1 days);
+        guardians.push(makeAddr("guardian-d"));
+        schedulePolicy(ownerKey, guardians, 3, veto);
+        vm.warp(block.timestamp + 1 days);
+        vm.expectRevert(abi.encodeWithSelector(PolicyModuleV2.PolicyChangeNotReady.selector, block.timestamp + 1 days));
         account.applyPolicyChange();
+        vm.warp(block.timestamp + 1 days);
+        account.applyPolicyChange();
+        assertTrue(account.isGuardian(guardians[0]));
+        assertEq(account.guardianThreshold(), 3);
     }
 
     // ----------------------------------- 6 and 7. rotation and freeze in a recovery
@@ -465,6 +737,27 @@ contract RecoveryV2Test is BaseV2 {
     }
 
     // ------------------------------------------------------------------- 8. races
+
+    function test_supportingARecoveryIsAVoteToFreeze() public {
+        propose(0, next);
+        assertTrue(account.hasVotedFreeze(true, guardians[0]));
+        assertEq(account.freezeVotes(true), 1);
+        // Once per guardian, however many proposals they open.
+        propose(0, recipient);
+        assertEq(account.freezeVotes(true), 1);
+        assertFalse(account.frozen());
+        vote(1, true);
+        assertEq(uint8(state()), uint8(FreezeState.Guardians));
+    }
+
+    /// An old vote to freeze has expired, but the approval still counts.
+    function test_aLateApprovalStillFreezes() public {
+        vm.prank(guardians[0]);
+        bytes32 id = account.proposeRecovery(address(ecdsa), abi.encode(next), uint64(block.timestamp + 30 days));
+        vm.warp(block.timestamp + 8 days);
+        approve(1, id);
+        assertEq(uint8(state()), uint8(FreezeState.Guardians));
+    }
 
     function test_ownerFreezeKeepsGuardianVotes() public {
         vote(0, true);
@@ -522,16 +815,10 @@ contract RecoveryV2Test is BaseV2 {
     function test_policyChangesNeedTheOwnerKey() public {
         vm.expectRevert(AccountStorageV2.InvalidSignature.selector);
         this.scheduleWith(nextKey);
-        vm.expectRevert(AccountStorageV2.InvalidSignature.selector);
-        this.dropWith(nextKey);
     }
 
     function scheduleWith(uint256 key) external {
         schedulePolicy(key, guardians, 2, veto);
-    }
-
-    function dropWith(uint256 key) external {
-        dropPolicy(key);
     }
 
     function test_policyRules() public {
@@ -544,8 +831,9 @@ contract RecoveryV2Test is BaseV2 {
         this.scheduleSet(set, 2);
         vm.expectRevert(PolicyModuleV2.InvalidThreshold.selector);
         this.scheduleSet(thieves(), 1);
+        // All three would mean that one lost guardian blocks every recovery.
         vm.expectRevert(PolicyModuleV2.InvalidThreshold.selector);
-        this.scheduleSet(thieves(), 4);
+        this.scheduleSet(thieves(), 3);
     }
 
     function scheduleSet(address[] memory set, uint256 threshold) external {

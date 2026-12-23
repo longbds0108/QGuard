@@ -9,7 +9,9 @@ import {PolicyModuleV2} from "./PolicyModuleV2.sol";
 /// @dev PROTOTYPE, not deployed. Differences from src/modules/RecoveryModule.sol:
 ///      - Reaching the threshold also freezes the account, so the current key
 ///        cannot spend, rotate or change policy during the delay.
-///      - A separate veto key, if set, replaces the owner key's veto.
+///      - Only a separate veto key may veto. The owner key has no say in a recovery,
+///        because the account cannot tell its owner from a thief.
+///      - Supporting a proposal also counts as a vote to freeze.
 ///      Proposals are bound to the key epoch and guardian set they were made
 ///      under. Several can be open at once, so one hostile guardian cannot block
 ///      the others by re-proposing. Executing one moves the epoch and voids the rest.
@@ -21,7 +23,6 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
     error ProposalStale();
     error ProposalExpired();
     error NotScheduled();
-    error NotVetoKey();
     error DelayNotElapsed(uint256 executeAfter);
 
     /// @dev Short enough to demonstrate on a testnet. A deployment meant to hold
@@ -68,6 +69,7 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         returns (bytes32 proposalId)
     {
         _requireUsableValidator(newValidator, newConfig);
+        _requireNotVetoKey(newValidator, newConfig, vetoKey);
         if (expiry <= block.timestamp + recoveryDelay || expiry > block.timestamp + MAX_PROPOSAL_LIFETIME) {
             revert InvalidExpiry();
         }
@@ -123,16 +125,15 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         if (_vote(keccak256(abi.encode("CANCEL", proposalId))) >= guardianThreshold) _cancel(proposalId);
     }
 
-    /// @notice Veto by the separate key. It sends this itself, so the owner key
-    ///         can neither make nor delay a veto. Works during any freeze.
-    function vetoRecovery(bytes32 proposalId) external nonReentrant {
-        if (vetoKey == address(0) || msg.sender != vetoKey) revert NotVetoKey();
+    /// @notice Veto by the separate key. Works during any freeze.
+    function vetoRecovery(bytes32 proposalId) external onlyVetoKey nonReentrant {
         _cancel(proposalId);
     }
 
     function _approve(bytes32 proposalId) private {
         uint256 approvals = _vote(proposalId);
         emit RecoveryApproved(proposalId, msg.sender);
+        _supportFreeze();
         RecoveryProposal storage proposal = _proposals[proposalId];
         if (approvals >= guardianThreshold && proposal.executeAfter == 0) {
             uint256 executeAfter = block.timestamp + recoveryDelay;
@@ -144,7 +145,7 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         }
     }
 
-    function _cancel(bytes32 proposalId) internal {
+    function _cancel(bytes32 proposalId) private {
         _requireLive(proposalId).closed = true;
         emit RecoveryCancelled(proposalId);
     }

@@ -24,7 +24,6 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
     error InvalidPossessionProof();
     error SameKey();
     error OwnerCannotLiftGuardianFreeze();
-    error OwnerHasNoVeto();
 
     bytes32 public constant SIGNED_CALL_TYPEHASH = keccak256(
         "SignedCall(address target,uint256 value,bytes data,uint256 nonce,uint256 keyEpoch,uint256 deadline,bytes32 instanceId)"
@@ -44,13 +43,11 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
     bytes32 public constant CHANGE_POLICY_TYPEHASH = keccak256(
         "ChangePolicy(address[] guardians,uint256 threshold,address vetoKey,uint256 nonce,uint256 keyEpoch,uint256 deadline,bytes32 instanceId)"
     );
-    bytes32 public constant DROP_POLICY_CHANGE_TYPEHASH =
-        keccak256("DropPolicyChange(uint256 nonce,uint256 keyEpoch,uint256 deadline,bytes32 instanceId)");
+    bytes32 public constant RESET_GUARDIANS_TYPEHASH = keccak256(
+        "ResetGuardians(address[] guardians,uint256 threshold,uint256 nonce,uint256 keyEpoch,uint256 deadline,bytes32 instanceId)"
+    );
     bytes32 public constant SET_FROZEN_TYPEHASH =
         keccak256("SetFrozen(bool frozen,uint256 nonce,uint256 keyEpoch,uint256 deadline,bytes32 instanceId)");
-    bytes32 public constant CANCEL_RECOVERY_TYPEHASH = keccak256(
-        "CancelRecovery(bytes32 proposalId,uint256 nonce,uint256 keyEpoch,uint256 deadline,bytes32 instanceId)"
-    );
     bytes32 public constant ACCOUNT_MESSAGE_TYPEHASH =
         keccak256("AccountMessage(bytes32 hash,uint256 keyEpoch,bytes32 instanceId)");
 
@@ -69,8 +66,9 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
         if (config.validator != ecdsaValidator) revert ValidatorNotAllowed(config.validator);
         _requireUsableValidator(config.validator, config.validatorConfig);
         _setRecoveryDelay(config.recoveryDelay);
-        _setPolicy(config.guardians, config.guardianThreshold, config.vetoKey);
+        // The key comes first, so that the policy is checked against it.
         _setKey(config.validator, config.validatorConfig);
+        _setPolicy(config.guardians, config.guardianThreshold, config.vetoKey);
     }
 
     // ---------------------------------------------------------------- execution
@@ -162,6 +160,7 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
             signature
         );
         _requireUsableValidator(newValidator, newConfig);
+        _requireNotVetoKey(newValidator, newConfig, vetoKey);
         if (_configHash(newValidator, newConfig) == _configHash(validator, validatorConfig)) revert SameKey();
         bytes32 proof = _hashTypedDataV4(
             keccak256(abi.encode(KEY_POSSESSION_TYPEHASH, newValidator, keccak256(newConfig), keyEpoch + 1, instanceId))
@@ -200,7 +199,8 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
     }
 
     /// @notice Schedules new guardians and a new veto key. Nothing changes until
-    ///         `applyPolicyChange`, and a guardian freeze drops it.
+    ///         `applyPolicyChange`, and a guardian freeze drops it. Another call
+    ///         replaces a waiting change.
     function schedulePolicyChange(
         address[] calldata newGuardians,
         uint256 threshold,
@@ -228,14 +228,35 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
         _schedulePolicyChange(newGuardians, threshold, newVetoKey);
     }
 
-    /// @notice Owner withdraws a scheduled change.
-    function dropPolicyChange(Auth calldata auth, bytes calldata signature) external nonReentrant {
+    /// @notice Owner key and veto key together replace the guardians at once, also
+    ///         during a guardian freeze. The way out if guardians turn hostile.
+    /// @dev Sent by the veto key, signed by the owner key. Open recoveries end,
+    ///      because they belong to the old set.
+    function resetGuardians(
+        address[] calldata newGuardians,
+        uint256 threshold,
+        Auth calldata auth,
+        bytes calldata signature
+    ) external onlyVetoKey nonReentrant {
         _authorize(
             auth,
-            keccak256(abi.encode(DROP_POLICY_CHANGE_TYPEHASH, auth.nonce, auth.keyEpoch, auth.deadline, instanceId)),
+            keccak256(
+                abi.encode(
+                    RESET_GUARDIANS_TYPEHASH,
+                    keccak256(abi.encodePacked(newGuardians)),
+                    threshold,
+                    auth.nonce,
+                    auth.keyEpoch,
+                    auth.deadline,
+                    instanceId
+                )
+            ),
             signature
         );
         _dropPolicyChange();
+        _setPolicy(newGuardians, threshold, vetoKey);
+        // The owner key may lift it from here.
+        if (freezeState == FreezeState.Guardians) _setGuardianFreeze(FreezeState.Owner, REASON_RESET);
     }
 
     /// @notice Owner freeze and unfreeze. Cannot lift a guardian freeze.
@@ -248,21 +269,6 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
         if (freezeState == FreezeState.Guardians) revert OwnerCannotLiftGuardianFreeze();
         if (frozen_ == frozen()) revert FreezeUnchanged();
         _setFreeze(frozen_ ? FreezeState.Owner : FreezeState.None, REASON_OWNER);
-    }
-
-    /// @notice Owner veto of a recovery, unless a separate veto key is set. Works
-    ///         during any freeze, so guardians alone cannot take over an account
-    ///         whose owner is present.
-    function cancelRecovery(bytes32 proposalId, Auth calldata auth, bytes calldata signature) external nonReentrant {
-        if (vetoKey != address(0)) revert OwnerHasNoVeto();
-        _authorize(
-            auth,
-            keccak256(
-                abi.encode(CANCEL_RECOVERY_TYPEHASH, proposalId, auth.nonce, auth.keyEpoch, auth.deadline, instanceId)
-            ),
-            signature
-        );
-        _cancel(proposalId);
     }
 
     // -------------------------------------------------------------------- views

@@ -2,6 +2,7 @@
 pragma solidity 0.8.30;
 
 import {BaseV2} from "./RecoveryV2.t.sol";
+import {QGuardAccountV2} from "../../prototypes/recovery-v2/QGuardAccountV2.sol";
 import {FreezeState} from "../../prototypes/recovery-v2/IQGuardAccountV2.sol";
 
 /// @dev A thief with the owner key, three guardians and a veto key act in any
@@ -21,6 +22,9 @@ contract RecoveryV2Handler is BaseV2 {
     uint256 public vetoes;
     uint256 public policyChanges;
     uint256 public guardianFreezes;
+    uint256 public resets;
+    uint256 public overruled;
+    bool public objected;
 
     constructor() {
         setUp();
@@ -63,17 +67,18 @@ contract RecoveryV2Handler is BaseV2 {
         rotate(key, signer, newKey);
     }
 
-    function thiefSchedules(bool dropVeto) external {
+    function thiefSchedules(bool otherVeto) external {
         FreezeState before = state();
-        try this.scheduleNow(dropVeto) {
+        try this.scheduleNow(otherVeto) {
             if (before == FreezeState.Guardians) fail_("policy scheduled during a guardian freeze");
             policyScheduledAt = block.timestamp;
+            objected = false;
         } catch {}
     }
 
     /// The set stays the same so that the guardians can keep acting.
-    function scheduleNow(bool dropVeto) external {
-        schedulePolicy(key, guardians, 2, dropVeto ? address(0) : veto);
+    function scheduleNow(bool otherVeto) external {
+        schedulePolicy(key, guardians, 2, otherVeto ? makeAddr("other-veto") : veto);
     }
 
     function anyoneApplies() external {
@@ -81,22 +86,18 @@ contract RecoveryV2Handler is BaseV2 {
         try account.applyPolicyChange() {
             if (before == FreezeState.Guardians) fail_("policy applied during a guardian freeze");
             if (block.timestamp < policyScheduledAt + 2 days) fail_("policy applied too early");
+            if (objected) fail_("policy applied by time against an objection");
             ++policyChanges;
         } catch {}
     }
 
+    /// Whatever the thief sends themselves, a veto is not theirs to give.
     function thiefVetoes(uint256 seed) external {
         if (ids.length == 0) return;
-        bytes32 id = ids[seed % ids.length];
-        address holder = account.vetoKey();
-        try this.ownerVetoNow(id) {
-            if (holder != address(0)) fail_("owner key vetoed although a veto key is set");
-            vetoed[id] = true;
+        vm.prank(vm.addr(key));
+        try account.vetoRecovery(ids[seed % ids.length]) {
+            fail_("the owner key vetoed");
         } catch {}
-    }
-
-    function ownerVetoNow(bytes32 id) external {
-        ownerVeto(key, id);
     }
 
     // ----------------------------------------------------- guardians and veto key
@@ -138,11 +139,42 @@ contract RecoveryV2Handler is BaseV2 {
     function vetoKeyVetoes(uint256 seed) external {
         if (ids.length == 0 || seed % 4 != 0) return;
         bytes32 id = ids[ids.length - 1];
-        vm.prank(veto);
+        vm.prank(account.vetoKey());
         try account.vetoRecovery(id) {
             vetoed[id] = true;
             ++vetoes;
         } catch {}
+    }
+
+    function vetoKeyObjects() external {
+        vm.prank(account.vetoKey());
+        try account.objectToPolicyChange() {
+            objected = true;
+        } catch {}
+    }
+
+    function guardianApprovesPolicy(uint256 who) external {
+        uint256 id = account.policyChangeId();
+        uint256 votes = account.policyChangeApprovals();
+        uint256 version = account.guardianSetVersion();
+        vm.prank(guardians[who % 3]);
+        try account.approvePolicyChange(id) {
+            bool applied = account.guardianSetVersion() != version;
+            if (applied != (votes + 1 >= 2)) fail_("two votes must apply a change, one must not");
+            if (applied) {
+                ++policyChanges;
+                if (objected) ++overruled;
+            }
+        } catch {}
+    }
+
+    function bothKeysReset(uint256 seed) external {
+        if (seed % 4 != 0) return;
+        bool wasFrozen = account.frozen();
+        reset(account.vetoKey(), key, guardians, 2);
+        if (state() == FreezeState.Guardians) fail_("a reset leaves the guardian freeze");
+        if (account.frozen() != wasFrozen) fail_("a reset opens or closes the account by itself");
+        ++resets;
     }
 
     function anyoneExecutes(uint256 seed) external {
@@ -165,6 +197,22 @@ contract RecoveryV2Handler is BaseV2 {
         vm.warp(block.timestamp + bound(seed, 1 hours, 30 hours));
     }
 
+    /// From any state the thief can bring about, two guardians recover the account
+    /// if the veto key lets them: at most five transactions and one delay.
+    function recoverNow() external {
+        (address signer,) = makeAddrAndKey("rescued");
+        for (uint256 i; i < 2; ++i) {
+            if (state() == FreezeState.Guardians || account.hasVotedFreeze(true, guardians[i])) continue;
+            vote(i, true);
+        }
+        if (state() != FreezeState.Guardians) return fail_("two guardians could not freeze");
+        bytes32 id = propose(0, signer);
+        approve(1, id);
+        vm.warp(block.timestamp + DELAY);
+        account.executeRecovery(id);
+        if (keccak256(account.validatorConfig()) != keccak256(abi.encode(signer))) fail_("not recovered");
+    }
+
     function assetsLeft() external view returns (uint256) {
         return address(account).balance;
     }
@@ -181,7 +229,7 @@ contract RecoveryV2InvariantTest is BaseV2 {
         vm.warp(1_800_000_000);
         handler = new RecoveryV2Handler();
         targetContract(address(handler));
-        bytes4[] memory selectors = new bytes4[](12);
+        bytes4[] memory selectors = new bytes4[](14);
         selectors[0] = handler.thiefToggles.selector;
         selectors[1] = handler.thiefRotates.selector;
         selectors[2] = handler.thiefSchedules.selector;
@@ -193,7 +241,9 @@ contract RecoveryV2InvariantTest is BaseV2 {
         selectors[8] = handler.vetoKeyVetoes.selector;
         selectors[9] = handler.anyoneExecutes.selector;
         selectors[10] = handler.time.selector;
-        selectors[11] = handler.guardianApproves.selector;
+        selectors[11] = handler.vetoKeyObjects.selector;
+        selectors[12] = handler.guardianApprovesPolicy.selector;
+        selectors[13] = handler.bothKeysReset.selector;
         targetSelector(FuzzSelector(address(handler), selectors));
     }
 
@@ -209,6 +259,20 @@ contract RecoveryV2InvariantTest is BaseV2 {
         assertEq(handler.assetsLeft(), 100 ether);
     }
 
+    function invariant_threeSeparateParties() public view {
+        QGuardAccountV2 target = QGuardAccountV2(payable(handler.target()));
+        address holder = target.vetoKey();
+        assertNotEq(holder, address(0));
+        assertFalse(target.isGuardian(holder));
+        assertNotEq(abi.encode(holder), target.validatorConfig());
+    }
+
+    /// Runs once at the end of every random sequence.
+    function afterInvariant() public {
+        handler.recoverNow();
+        assertFalse(handler.violated(), handler.why());
+    }
+
     /// Proves that the handler reaches the outcomes the invariants are about.
     function test_handlerReachesEveryOutcome() public {
         handler.thiefSchedules(true);
@@ -222,6 +286,15 @@ contract RecoveryV2InvariantTest is BaseV2 {
         vm.warp(block.timestamp + 1 days);
         handler.anyoneExecutes(0);
         assertEq(handler.recoveries(), 1);
+        handler.bothKeysReset(0);
+        assertEq(handler.resets(), 1);
+        handler.thiefToggles();
+        handler.thiefSchedules(true);
+        handler.vetoKeyObjects();
+        handler.guardianApprovesPolicy(0);
+        handler.guardianApprovesPolicy(1);
+        assertEq(handler.overruled(), 1);
+        handler.recoverNow();
         assertFalse(handler.violated(), handler.why());
     }
 }

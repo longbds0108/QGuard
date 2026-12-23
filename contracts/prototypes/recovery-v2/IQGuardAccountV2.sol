@@ -31,7 +31,7 @@ struct AccountConfig {
     address[] guardians;
     uint256 guardianThreshold;
     uint256 recoveryDelay;
-    /// @dev Address that may veto a recovery. Zero keeps the veto with the owner key.
+    /// @dev The only address that may veto a recovery. Required, and neither the owner key nor a guardian.
     address vetoKey;
 }
 
@@ -53,8 +53,12 @@ interface IQGuardAccountV2 {
     event ValidatorApproved(address indexed validator, bytes32 codeHash, uint256 usableAt, uint256 epoch);
     event GuardiansUpdated(uint256 indexed guardianSetVersion, address[] guardians, uint256 threshold);
     event VetoKeyChanged(address indexed vetoKey);
-    event PolicyChangeScheduled(address[] guardians, uint256 threshold, address vetoKey, uint256 usableAt);
-    event PolicyChangeDropped();
+    event PolicyChangeScheduled(
+        uint256 indexed id, address[] guardians, uint256 threshold, address vetoKey, uint256 usableAt
+    );
+    event PolicyChangeObjected(uint256 indexed id);
+    event PolicyChangeApproved(uint256 indexed id, address indexed guardian);
+    event PolicyChangeDropped(uint256 indexed id);
     event RecoveryProposed(bytes32 indexed proposalId, bytes32 configHash, uint256 expiry);
     event RecoveryApproved(bytes32 indexed proposalId, address indexed guardian);
     event RecoveryScheduled(bytes32 indexed proposalId, uint256 executeAfter);

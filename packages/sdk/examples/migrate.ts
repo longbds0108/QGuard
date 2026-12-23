@@ -16,7 +16,7 @@ import {
 
 export async function migrate(
   qguard: QGuardClient, wallet: WalletClient<Transport, Chain, Account>, start: MigrationPlan,
-  save: (plan: MigrationPlan) => Promise<void>, pollingInterval = 4_000,
+  save: (plan: MigrationPlan) => Promise<void>, pollingInterval = 4_000, patience = 10 * 60_000,
 ) {
   const actions = createQGuardActions(qguard);
   if (!isAddressEqual(wallet.account.address, start.source)) throw new Error("Connect the wallet the plan was made for.");
@@ -26,6 +26,7 @@ export async function migrate(
     await save(plan);
   };
 
+  let unclearSince = 0;
   for (;;) {
     const progress = await qguard.migration.resumeMigration(plan);
     plan = progress.plan;
@@ -33,10 +34,19 @@ export async function migrate(
 
     if (!progress.next) {
       const waiting = plan.steps.find(({ status }) => ["submitted", "mined"].includes(status));
-      if (!waiting?.txHash) return qguard.migration.verifyMigration(plan);
-      await qguard.finality.waitForFinality(waiting.txHash, { pollingInterval });
+      if (waiting?.txHash) {
+        await qguard.finality.waitForFinality(waiting.txHash, { pollingInterval });
+        continue;
+      }
+      // Sent, but not in a block yet, or the network could not be read. The plan offers the
+      // transfer again (`resendable`) only once it is safe, and then a person decides.
+      const unclear = plan.steps.some(({ status, resendable }) => status === "unknown" && !resendable);
+      unclearSince = unclear ? unclearSince || Date.now() : 0;
+      if (!unclear || Date.now() - unclearSince > patience) return qguard.migration.verifyMigration(plan);
+      await new Promise((done) => setTimeout(done, pollingInterval));
       continue;
     }
+    unclearSince = 0;
     // A step that failed or was declined is not repeated without a person's decision.
     if (progress.next.status !== "pending") return qguard.migration.verifyMigration(plan);
 

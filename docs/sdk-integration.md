@@ -78,9 +78,10 @@ The wallet sends, so the SDK cannot stop an application from sending twice. Thes
 2. After any error, call `resumeMigration` with the saved plan. It looks for the transfer on chain, also under a nonce the wallet chose itself.
 3. Treat only an error for which `provesNothingSent(explain(error))` is true as "not sent". A timeout or a lost connection proves nothing.
 4. Offer a transfer again only when a step is `resendable`, and only after a person checked the wallet's own history.
-5. Call `requireWalletNetwork(wallet, deployment)` before asking for a signature. A wallet uses its own endpoint, which could be on another network with the same chain ID.
+5. Treat a step that is `unknown` and not `resendable` as still open. The transfer may wait for its block. Ask again later instead of ending the migration.
+6. Call `requireWalletNetwork(wallet, deployment)` before asking for a signature. A wallet uses its own endpoint, which could be on another network with the same chain ID.
 
-[migrate.ts](../packages/sdk/examples/migrate.ts) follows all but the fourth, which needs a person.
+[migrate.ts](../packages/sdk/examples/migrate.ts) follows them. For the fourth it stops, because that needs a person.
 
 ## Errors
 

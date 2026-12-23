@@ -203,7 +203,11 @@ describe("the migration example", () => {
     });
   };
   let mining: ReturnType<typeof setInterval>;
-  beforeAll(() => void (mining = setInterval(() => void finalize().catch(() => {}), 250)));
+  const mine = () => {
+    clearInterval(mining);
+    mining = setInterval(() => void finalize().catch(() => {}), 250);
+  };
+  beforeAll(mine);
   afterAll(() => clearInterval(mining));
 
   it("finishes a plan, and picks it up after the answer to a sent transfer was lost", async () => {
@@ -214,8 +218,29 @@ describe("the migration example", () => {
     const lost = walletWith(source, () => { throw new Error("socket hang up"); });
     await expect(migrate(qguard, lost, saved, save, 100)).rejects.toThrow("socket hang up");
     expect(saved.steps[0].status).toBe("signing");
-    const result = await migrate(qguard, walletWith(source), saved, save, 100);
-    expect(result.verified).toBe(true);
+    expect(await migrate(qguard, walletWith(source), saved, save, 100)).toMatchObject({ verified: true });
+    expect((await sent()) - before).toBe(2);
+  });
+
+  it("waits for a sent transfer that is in no block yet, instead of ending without a result", async () => {
+    const { source, plan, sent } = await planned();
+    const before = await sent();
+    let saved: MigrationPlan = plan;
+    const save = async (next: MigrationPlan) => void (saved = JSON.parse(JSON.stringify(next)));
+    clearInterval(mining); // Blocks stop, as between two blocks of a slow network.
+    await chain.client.setAutomine(false);
+    try {
+      await expect(migrate(qguard, walletWith(source, () => { throw new Error("socket hang up"); }), saved, save, 100)).rejects.toThrow("socket hang up");
+      const again = migrate(qguard, walletWith(source), saved, save, 100);
+      await new Promise((done) => setTimeout(done, 1_500));
+      expect(saved.steps[0].status).toBe("unknown");
+      await chain.client.setAutomine(true);
+      mine();
+      expect(await again).toMatchObject({ verified: true });
+    } finally {
+      await chain.client.setAutomine(true);
+      mine();
+    }
     expect((await sent()) - before).toBe(2);
   });
 

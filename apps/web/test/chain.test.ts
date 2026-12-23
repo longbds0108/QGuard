@@ -251,6 +251,14 @@ describe("migration", () => {
     expect(await prepareStep(reader, d, plan, plan.steps[0], Date.now() + 2 * 86_400_000)).toMatchObject({ ok: false, reason: expect.stringContaining("expired") });
   });
 
+  it("MIG-03: checks the destination again right before sending, because a saved plan can be damaged", async () => {
+    const { source, account } = await setup();
+    const { plan } = await buildPlan({ reader, deployment: d, source: source.address, destination: account, assets: [{ asset: native, amount: 1n }] });
+    expect(await prepareStep(reader, d, plan, plan.steps[0])).toMatchObject({ ok: true });
+    const damaged = { ...plan, destination: newKey().address };
+    expect(await prepareStep(reader, d, damaged, damaged.steps[0])).toMatchObject({ ok: false, reason: expect.stringContaining("not the expected QGuard account") });
+  });
+
   it("MIG-05 / UI-03: recovers a lost hash by nonce and spots a replacement", async () => {
     const { source, account } = await setup();
     const { plan } = await buildPlan({ reader, deployment: d, source: source.address, destination: account, assets: [{ asset: native, amount: parseEther("1") }] });

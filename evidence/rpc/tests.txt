@@ -1,0 +1,37 @@
+# Commit 400a80594a6c35bd56f9b271c316241a0e1767a4 (working tree: packages/sdk and apps/web unchanged: yes), 2026-12-23T16:29:35Z
+# Darwin arm64, node v24.18.0, vitest 5.1.2. One local chain behind three endpoints that fail on request; not QMS Testnet.
+# Command: npm run build -w qguard-sdk && npx vitest run test/rpc.test.ts --reporter=verbose  (in packages/sdk)
+
+
+ RUN  v5.1.2 ./packages/sdk
+
+ ✓ test/rpc.test.ts > an endpoint fails > main offline: a backup answers, and the main one is used again once it is back 749ms
+ ✓ test/rpc.test.ts > an endpoint fails > backup offline: nothing changes, and nobody waits for it 814ms
+ ✓ test/rpc.test.ts > an endpoint fails > every endpoint offline: the read fails, and works again after the network returns 402ms
+ ✓ test/rpc.test.ts > an endpoint fails > HTTP 429: the endpoint is left alone for as long as it asked 1145ms
+ ✓ test/rpc.test.ts > an endpoint fails > timeout: paid once, not by every read 445ms
+ ✓ test/rpc.test.ts > an endpoint fails > circuit breaker: an endpoint that keeps failing is asked less and less, by one request at a time 2771ms
+ ✓ test/rpc.test.ts > an endpoint fails > an answer that is an error is not a failed endpoint 5ms
+ ✓ test/rpc.test.ts > an endpoint fails > a node that is one moment behind its own head is asked again, not declared dead 40ms
+ ✓ test/rpc.test.ts > an endpoint fails > the same read asked at the same moment is sent once 4ms
+ ✓ test/rpc.test.ts > endpoints disagree > another hash for a final block: the backup is refused, and sending stops 262ms
+ ✓ test/rpc.test.ts > endpoints disagree > the only endpoint changes a block it called final: refused 176ms
+ ✓ test/rpc.test.ts > endpoints disagree > a stale finalized head is not used, and finality never goes back 36ms
+ ✓ test/rpc.test.ts > endpoints disagree > a slow answer from before the finding does not bring a stale endpoint back 112ms
+ ✓ test/rpc.test.ts > endpoints disagree > finality that stands still at the main endpoint only is noticed 30ms
+ ✓ test/rpc.test.ts > endpoints disagree > an endpoint that stopped following the chain is noticed by its age 17ms
+ ✓ test/rpc.test.ts > endpoints disagree > a backup that lags is refused 181ms
+ ✓ test/rpc.test.ts > endpoints disagree > wrong genesis: a backup is refused, and on the main endpoint it is shown instead of hidden 196ms
+ ✓ test/rpc.test.ts > endpoints disagree > a limited endpoint is asked neither for finality nor for gas 395ms
+ ✓ test/rpc.test.ts > transactions > the read connection passes on nothing that sends or signs 1ms
+ ✓ test/rpc.test.ts > transactions > a waiting transaction is looked up on the main endpoint only 184ms
+ ✓ test/rpc.test.ts > transactions > submitted, but the answer got lost: found on chain and not sent again 192ms
+ ✓ test/rpc.test.ts > transactions > replaced in the wallet: reported as replaced, not as done 252ms
+ ✓ test/rpc.test.ts > transactions > the main endpoint fails halfway: reading goes on, sending waits, and the plan finishes afterwards 1442ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  23:29:38
+   Duration  14.05s (tests 98%, import 2%)
+
+[exit 0]

@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { createWalletClient, encodeFunctionData, erc20Abi, http, parseEther, parseUnits, type Hex } from "viem";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  accountAbi, askedStep, createQGuardActions, createQGuardClient, factoryAbi, QGuardError, qmsTestnet, reopenedStep, sentStep, testnetDeployment, testTokenAbi,
+  accountAbi, askedStep, createQGuardActions, createQGuardClient, factoryAbi, QGuardError, qmsTestnet, reopenedStep, requireWalletNetwork, sentStep, testnetDeployment, testTokenAbi,
   type MigrationPlan, type Operation, type PlanAsset, type PreparedTransaction, type QGuardActions, type QGuardClient,
 } from "qguard-sdk";
 import {
-  chain, close, d, finalize, funded, mined, newKey, noExplorer, open, startFaultyRpc, write, type Key,
+  chain, close, d, finalize, funded, mined, newKey, noExplorer, open, startFaultyRpc, walletOf, write, type Key,
 } from "../../../apps/web/test/kit";
 import { migrate } from "../examples/migrate";
 
@@ -281,5 +281,12 @@ describe("errors have a code", () => {
     expect(await finalized()).toBe("RPC_UNREACHABLE");
     rpc.state.fault = () => null;
     expect(await finalized()).toBe("no error");
+  });
+
+  it("for a wallet that uses another network than the reader", async () => {
+    const wallet = walletOf(newKey());
+    expect(await codeOf(requireWalletNetwork(wallet, d))).toBe("no error");
+    expect(await codeOf(requireWalletNetwork(wallet, { ...d, genesisHash: `0x${"11".repeat(32)}` }))).toBe("GENESIS_MISMATCH");
+    expect(await codeOf(requireWalletNetwork({ request: async () => { throw new Error("offline"); } }, d))).toBe("RPC_UNREACHABLE");
   });
 });

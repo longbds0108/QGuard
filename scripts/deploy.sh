@@ -12,10 +12,10 @@ cd "$(dirname "$0")/../contracts"
 target="${1:?local or testnet}"
 
 if [ "$target" = local ]; then
-  rpc=http://127.0.0.1:8545
+  rpc="${QGUARD_LOCAL_RPC:-http://127.0.0.1:8545}"
   # Published anvil test key. Worthless anywhere else.
   signer=(--private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast)
-  manifest=../deployments/local.json
+  manifest="${QGUARD_LOCAL_MANIFEST:-../deployments/local.json}"
 else
   rpc="${QMS_RPC_URL:-https://rpc.testnet.qms.finance}"
   signer=(--account "${2:?keystore name}")

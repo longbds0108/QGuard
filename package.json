@@ -1,0 +1,14 @@
+{
+  "name": "qguard",
+  "private": true,
+  "workspaces": ["apps/web"],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "lint": "npm run lint -w web",
+    "typecheck": "npm run typecheck -w web",
+    "test": "npm run test -w web",
+    "test:contracts": "cd contracts && forge test",
+    "abi": "node scripts/export-abi.mjs"
+  }
+}

@@ -1,0 +1,73 @@
+import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, decodeErrorResult, type Hex } from "viem";
+import { accountAbi } from "./abi";
+
+const contractMessages: Record<string, string> = {
+  AccountFrozen: "The account is frozen. Unfreeze it first.",
+  SignatureExpired: "The signature expired. Sign again.",
+  InvalidNonce: "The account changed since this was signed. Refresh and sign again.",
+  InvalidKeyEpoch: "The key was replaced since this was signed. Sign with the current key.",
+  InvalidSignature: "This was not signed by the account's current key.",
+  InvalidPossessionProof: "The new key did not sign its proof.",
+  SameKey: "This is already the account's key.",
+  ValidatorNotAllowed: "This validator is not allowed for the account.",
+  OwnerCannotLiftGuardianFreeze: "Guardians froze this account, so only guardians can unfreeze it.",
+  FreezeUnchanged: "The account is already in that state.",
+  SelfCallNotAllowed: "A signed call cannot target the account itself.",
+  TargetHasNoCode: "There is no contract at that address.",
+  NotGuardian: "The connected wallet is not a guardian of this account.",
+  AlreadyVoted: "This guardian has already approved.",
+  ProposalStale: "The key or guardians changed since this proposal was made, so it no longer applies.",
+  ProposalInactive: "This proposal was cancelled or already carried out.",
+  ProposalExpired: "This proposal expired.",
+  NotScheduled: "This proposal needs more guardian approvals.",
+  DelayNotElapsed: "The recovery delay has not passed yet.",
+  InvalidExpiry: "The expiry must be later than the recovery delay and within 60 days.",
+  InvalidThreshold: "Use 3 to 7 guardians and a threshold of at least 2.",
+  DuplicateGuardian: "Each guardian must be a different address.",
+  InvalidGuardian: "One of the guardian addresses cannot be used.",
+};
+
+export interface Problem {
+  kind: "rejected" | "funds" | "contract" | "unsupported" | "rate-limit" | "network" | "other";
+  message: string;
+}
+
+/** Turns a wallet, RPC or contract error into what happened and what to do. */
+export function explain(error: unknown): Problem {
+  const base = error instanceof BaseError ? error : undefined;
+  const code = (base?.walk((e) => typeof (e as { code?: unknown }).code === "number") as { code?: number } | null)?.code
+    ?? (error as { code?: number })?.code;
+  const text = `${base?.shortMessage ?? ""} ${error instanceof Error ? error.message : String(error)}`;
+
+  if (base?.walk((e) => e instanceof UserRejectedRequestError) || code === 4001 || /user (rejected|denied)/i.test(text)) {
+    return { kind: "rejected", message: "You declined the request in your wallet. Nothing was sent." };
+  }
+  const name = contractErrorName(error);
+  if (name) return { kind: "contract", message: contractMessages[name] ?? `The contract refused: ${name}.` };
+  if (/insufficient funds|exceeds the balance|exceeds balance/i.test(text)) {
+    return { kind: "funds", message: "This wallet does not have enough QMS for the amount plus gas." };
+  }
+  if (code === -32003 || /transaction type not supported/i.test(text)) {
+    return { kind: "unsupported", message: "QMS does not accept this transaction type. It was not sent again." };
+  }
+  if (code === 429 || /rate limit|too many requests|\b429\b/i.test(text)) {
+    return { kind: "rate-limit", message: "The public QMS endpoint is limiting requests. Wait a moment and refresh." };
+  }
+  if (/fetch failed|failed to fetch|timed out|timeout|HTTP request failed|network error/i.test(text)) {
+    return { kind: "network", message: "QMS Testnet did not answer. Check the connection and refresh." };
+  }
+  return { kind: "other", message: base?.shortMessage ?? (error instanceof Error ? error.message.split("\n")[0] : "Something went wrong.") };
+}
+
+function contractErrorName(error: unknown): string | null {
+  if (!(error instanceof BaseError)) return null;
+  const reverted = error.walk((e) => e instanceof ContractFunctionRevertedError);
+  if (reverted instanceof ContractFunctionRevertedError && reverted.data) return reverted.data.errorName;
+  const withData = error.walk((e) => typeof (e as { data?: unknown }).data === "string") as { data?: Hex } | null;
+  if (!withData?.data || withData.data.length < 10) return null;
+  try {
+    return decodeErrorResult({ abi: accountAbi, data: withData.data }).errorName;
+  } catch {
+    return null;
+  }
+}

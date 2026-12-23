@@ -4,8 +4,7 @@ import { ArrowRight, Coins, FileKey, Image as ImageIcon, KeyRound, ScanSearch, S
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { isAddressEqual } from "viem";
-import { formatAmount, formatTime } from "@/lib/qguard/format";
-import type { Coverage, Finding, KnownApproval, Scan, TokenAsset } from "@/lib/qguard/scanner";
+import { formatAmount, formatTime, type Coverage, type Finding, type KnownApproval, type Scan, type TokenAsset } from "qguard-sdk";
 import { useScan, useShared, useWallet } from "./state";
 import {
   AccountAddress, AddressField, addressOf, DataTable, Disclosure, EmptyState, ErrorState, ExplorerLink, Facts, Freshness, LoadingSkeleton, Notice, PageHeader,

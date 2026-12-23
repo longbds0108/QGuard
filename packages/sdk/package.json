@@ -1,0 +1,29 @@
+{
+  "name": "qguard-sdk",
+  "version": "0.2.0",
+  "description": "Read, plan and verify QGuard smart accounts and migrations on QMS Testnet. Unaudited, testnet only.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/longbds0108/QGuard.git", "directory": "packages/sdk" },
+  "keywords": ["qms", "viem", "smart-account", "migration", "testnet"],
+  "files": ["dist", "README.md", "LICENSE"],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && vitest run",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": { "viem": "^2.58.0" },
+  "devDependencies": {
+    "@types/node": "^20", "eslint": "^10", "typescript": "^5", "typescript-eslint": "^8.77.0", "viem": "2.58.15", "vitest": "5.1.2"
+  }
+}

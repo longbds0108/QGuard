@@ -1,8 +1,8 @@
 import { decodeAbiParameters, type Address, type Hex } from "viem";
-import { accountAbi } from "./abi";
-import type { Reader } from "./chain";
-import type { LiveDeployment } from "./deployment";
-import { readMany } from "./read";
+import { accountAbi } from "./abi.ts";
+import type { Reader } from "./chain.ts";
+import type { LiveDeployment } from "./deployment.ts";
+import { readMany } from "./read.ts";
 
 export type FreezeState = "none" | "owner" | "guardians";
 const freezeStates: FreezeState[] = ["none", "owner", "guardians"];

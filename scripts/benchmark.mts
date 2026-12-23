@@ -10,14 +10,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { arch, cpus, platform, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 import { createPublicClient, http, type Address, type Hex } from "viem";
-import { readAccount } from "../apps/web/lib/qguard/account";
-import { createReader, qmsTestnet, type Reader } from "../apps/web/lib/qguard/chain";
-import { checkNetwork, isLive, type Deployment } from "../apps/web/lib/qguard/deployment";
-import { readHistory } from "../apps/web/lib/qguard/events";
-import { qmsscan } from "../apps/web/lib/qguard/explorer";
-import { observeTx } from "../apps/web/lib/qguard/finality";
-import { reconcileStep, verifyStep, type MigrationPlan } from "../apps/web/lib/qguard/migration";
-import { scanAccount } from "../apps/web/lib/qguard/scanner";
+import {
+  checkNetwork, createReader, isLive, observeTx, qmsscan, qmsTestnet, readAccount, readHistory, reconcileStep,
+  scanAccount, verifyStep, type Deployment, type MigrationPlan, type Reader,
+} from "../packages/sdk/src/index";
 
 const root = resolve(import.meta.dirname, "..");
 const seconds = Number(process.argv[2] ?? 60);

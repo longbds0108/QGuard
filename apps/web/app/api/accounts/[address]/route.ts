@@ -1,5 +1,5 @@
-import { readAccount } from "@/lib/qguard/account";
-import { deployment, isLive } from "@/lib/qguard/deployment";
+import { isLive, readAccount } from "qguard-sdk";
+import { deployment } from "@/lib/qguard/config";
 import { ApiError, handle, reader, requireAddress, requireNetwork } from "@/lib/qguard/server";
 
 export const GET = (_: Request, { params }: { params: Promise<{ address: string }> }) =>

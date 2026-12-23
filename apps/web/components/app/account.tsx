@@ -4,14 +4,10 @@ import { ExternalLink, KeyRound, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { encodeFunctionData, erc20Abi, isAddressEqual, toHex, type Address, type Hex } from "viem";
-import { accountAbi, factoryAbi } from "@/lib/qguard/abi";
-import { isQGuardAccount, type AccountState } from "@/lib/qguard/account";
-import { explorerLink } from "@/lib/qguard/chain";
-import { explain } from "@/lib/qguard/errors";
-import { formatAmount, formatDuration, parseAmount, shorten } from "@/lib/qguard/format";
-import * as typed from "@/lib/qguard/typed-data";
-import { useAction } from "./action";
-import { authOf, signingContext, validatorName, WithAccount } from "./account-bits";
+import { explain, formatAmount, formatDuration, isQGuardAccount, operations, parseAmount, shorten, type AccountState } from "qguard-sdk";
+import { explorerLink } from "@/lib/qguard/config";
+import { labelled, useAction } from "./action";
+import { signingContext, validatorName, WithAccount } from "./account-bits";
 import { live, reader, rememberAccount, useAccounts, useScan, useWallet, useWriteBlock } from "./state";
 import { AccountAddress, AddressField, addressOf, Field, Notice, PageHeader, Panel, Rows, SelectField, Spinner, StatusBadge } from "./ui";
 import { tokenAmount } from "./scanner";
@@ -130,13 +126,10 @@ function CreateAccount({ onCreated }: { onCreated: () => void }) {
     try {
       const code = await reader.getCode({ address: signer });
       if (code && code !== "0x") throw new Error("The key address holds a contract. Use a regular wallet address that can sign.");
-      const config = {
-        validator: live.contracts.ecdsaValidator.address, validatorConfig: typed.signerConfig(signer),
-        guardians: form.valid, guardianThreshold: BigInt(form.threshold), recoveryDelay: delay,
-      };
-      const salt = toHex(crypto.getRandomValues(new Uint8Array(32)));
-      const factory = { address: live.contracts.factory.address, abi: factoryAbi } as const;
-      const account = await reader.readContract({ ...factory, functionName: "predictAddress", args: [config, salt] });
+      const setup = { signer, guardians: form.valid, threshold: BigInt(form.threshold), recoveryDelay: delay };
+      const random = () => toHex(crypto.getRandomValues(new Uint8Array(32)));
+      const salt = random();
+      const account = await operations.predictAddress(reader, live, setup, salt);
       open({
         title: "Create smart account",
         rows: [
@@ -148,11 +141,7 @@ function CreateAccount({ onCreated }: { onCreated: () => void }) {
         ],
         note: "First the new key signs a check that proves you hold it. The check moves nothing. Do not send anything to the address before the transaction lands.",
         sender: address, account, label: "Create account", confirm: "Create account",
-        signatures: [{
-          by: signer, label: "Key check",
-          data: typed.keyChallenge(live.chainId, live.instanceId, signer, toHex(crypto.getRandomValues(new Uint8Array(32)))),
-        }],
-        request: () => ({ to: factory.address, data: encodeFunctionData({ abi: factoryAbi, functionName: "createAccount", args: [config, salt] }) }),
+        ...labelled(operations.createAccount(live, account, setup, salt, random()), "Key check"),
         onSent: () => {
           rememberAccount(account);
           onCreated();
@@ -304,11 +293,7 @@ function SendFromAccount({ account }: { account: AccountState }) {
           ["Amount", `${formatAmount(amount, asset.decimals, asset.decimals)} ${asset.symbol}`],
         ],
         sender: address, account: account.address, label: `Send ${asset.symbol} from account`, confirm: `Send ${asset.symbol}`,
-        signatures: [{ by: account.signer, label: "Approval", data: typed.signedCall(c, call) }],
-        request: ([signature]) => ({
-          to: account.address,
-          data: encodeFunctionData({ abi: accountAbi, functionName: "executeSigned", args: [{ ...call, ...authOf(c) }, signature] }),
-        }),
+        ...labelled(operations.executeSigned(c, account.signer, call), "Approval"),
         onSent: () => setText(""),
       });
     } catch (error) {

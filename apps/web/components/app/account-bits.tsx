@@ -4,30 +4,12 @@ import { Snowflake, WalletCards } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Address } from "viem";
-import { accountAbi } from "@/lib/qguard/abi";
-import type { AccountState } from "@/lib/qguard/account";
-import { shorten } from "@/lib/qguard/format";
-import type { SigningContext } from "@/lib/qguard/typed-data";
+import { operations, shorten, type AccountState } from "qguard-sdk";
 import { live, reader, rememberAccount, useAccounts, useAccountState } from "./state";
 import { AccountAddress, AccountGlyph, EmptyState, ErrorState, Facts, Freshness, LoadingSkeleton, Notice, StatusBadge } from "./ui";
 
-/** Long enough to sign twice and switch keys, short enough not to linger. */
-const SIGNATURE_LIFETIME = 60n * 60n;
-
 /** Reads nonce, epoch and chain time right before something is signed. */
-export async function signingContext(account: AccountState): Promise<SigningContext> {
-  const read = { address: account.address, abi: accountAbi } as const;
-  const [nonce, keyEpoch, block] = await Promise.all([
-    reader.readContract({ ...read, functionName: "nonce" }),
-    reader.readContract({ ...read, functionName: "keyEpoch" }),
-    reader.getBlock({ blockTag: "latest" }),
-  ]);
-  return {
-    account: account.address, chainId: live!.chainId, instanceId: live!.instanceId,
-    nonce, keyEpoch, deadline: block.timestamp + SIGNATURE_LIFETIME,
-  };
-}
-export const authOf = ({ nonce, keyEpoch, deadline }: SigningContext) => ({ nonce, keyEpoch, deadline });
+export const signingContext = (account: AccountState) => operations.signingContext(reader, live!, account.address);
 
 export function AccountSelector({ accounts, selected }: { accounts: Address[]; selected: Address }) {
   if (accounts.length < 2) return null;

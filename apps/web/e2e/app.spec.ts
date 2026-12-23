@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createWalletClient, encodeAbiParameters, http, parseEther, type Address } from "viem";
-import { factoryAbi } from "../lib/qguard/abi";
+import { factoryAbi } from "qguard-sdk";
 import { chainInfo, installWallet, newKey, testClient } from "./wallet";
 
 const connect = async (page: Page) => {

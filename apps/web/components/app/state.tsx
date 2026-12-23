@@ -4,16 +4,14 @@ import { QueryClient, QueryClientProvider, useQuery, type DefaultError, type Use
 import { createContext, use, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { isAddressEqual, type Address, type Hex } from "viem";
 import { createConfig, http, injected, useConnection, WagmiProvider } from "wagmi";
-import { readAccount } from "@/lib/qguard/account";
-import { createReader, qmsTestnet } from "@/lib/qguard/chain";
-import { checkNetwork, deployment, identityOf, isLive, networkProblem } from "@/lib/qguard/deployment";
-import { accountsCreatedBy, readHistory, readProposals } from "@/lib/qguard/events";
-import { qmsscan, rpcExplorer } from "@/lib/qguard/explorer";
-import { observeTx, readHeads, type TxObservation, type TxState } from "@/lib/qguard/finality";
-import { scanAccount } from "@/lib/qguard/scanner";
+import {
+  accountsCreatedBy, checkNetwork, identityOf, isLive, networkProblem, observeTx, readAccount,
+  readHeads, readHistory, readProposals, rpcExplorer, scanAccount, type TxObservation, type TxState,
+} from "qguard-sdk";
+import { deployment, qmsTestnet, qmsscan, reader } from "@/lib/qguard/config";
 import * as storage from "@/lib/qguard/storage";
 
-export const reader = createReader();
+export { reader };
 /** Local end-to-end runs have no QMSScan, so they read every block instead. */
 export const explorer = process.env.NEXT_PUBLIC_MANIFEST ? rpcExplorer(reader) : qmsscan;
 /** Null until QGuard is deployed; every write needs it. */

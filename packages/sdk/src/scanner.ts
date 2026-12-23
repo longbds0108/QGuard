@@ -2,11 +2,11 @@ import {
   erc20Abi, getAddress, isAddressEqual, parseAbi, recoverTransactionAddress, serializeTransaction,
   type Abi, type Address, type Hex, type TransactionSerializable,
 } from "viem";
-import { cloneCode, isInitialized } from "./account";
-import { PERMIT2, type Reader } from "./chain";
-import { isLive, type Deployment } from "./deployment";
-import { recentStart, rpcApprovals, type Explorer } from "./explorer";
-import { readMany, type ReadCall } from "./read";
+import { cloneCode, isInitialized } from "./account.ts";
+import { PERMIT2, type Reader } from "./chain.ts";
+import { isLive, type Deployment } from "./deployment.ts";
+import { recentStart, rpcApprovals, type Explorer } from "./explorer.ts";
+import { readMany, type ReadCall } from "./read.ts";
 
 const permit2Abi = parseAbi([
   "function allowance(address owner, address token, address spender) view returns (uint160 amount, uint48 expiration, uint48 nonce)",

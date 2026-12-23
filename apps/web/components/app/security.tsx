@@ -3,14 +3,10 @@
 import { Snowflake } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { encodeFunctionData, isAddressEqual } from "viem";
-import { accountAbi } from "@/lib/qguard/abi";
-import type { AccountState } from "@/lib/qguard/account";
-import { explain } from "@/lib/qguard/errors";
-import { formatDuration } from "@/lib/qguard/format";
-import * as typed from "@/lib/qguard/typed-data";
-import { useAction } from "./action";
-import { authOf, FreezeBadge, signingContext, validatorName, WithAccount } from "./account-bits";
+import { isAddressEqual } from "viem";
+import { explain, formatDuration, operations, type AccountState } from "qguard-sdk";
+import { labelled, useAction } from "./action";
+import { FreezeBadge, signingContext, validatorName, WithAccount } from "./account-bits";
 import { eventText, eventType } from "./activity-data";
 import { live, reader, useHistory, useWallet, useWriteBlock } from "./state";
 import {
@@ -69,7 +65,6 @@ function KeyRotationForm({ account }: { account: AccountState }) {
       const code = await reader.getCode({ address: key });
       if (code && code !== "0x") throw new Error("The new key address holds a contract. Use a regular wallet address that can sign.");
       const c = await signingContext(account);
-      const next = { newValidator: live!.contracts.ecdsaValidator.address, newConfig: typed.signerConfig(key) };
       open({
         title: "Replace the account key",
         rows: [
@@ -80,14 +75,7 @@ function KeyRotationForm({ account }: { account: AccountState }) {
         ],
         note: "Everything signed with the current key stops working once this lands, including open recovery proposals. This replaces one ECDSA key with another. It does not make the account quantum-resistant.",
         sender: address, account: account.address, label: "Replace key", confirm: "Replace key",
-        signatures: [
-          { by: account.signer, label: "Approval by the current key", data: typed.rotateValidator(c, next) },
-          { by: key, label: "Proof by the new key", data: typed.keyPossession(c, next) },
-        ],
-        request: ([approval, proof]) => ({
-          to: account.address,
-          data: encodeFunctionData({ abi: accountAbi, functionName: "rotateValidator", args: [next.newValidator, next.newConfig, authOf(c), approval, proof] }),
-        }),
+        ...labelled(operations.rotateValidator(c, live!, account.signer, key), "Approval by the current key", "Proof by the new key"),
         onSent: () => setText(""),
       });
     } catch (error) {
@@ -142,11 +130,7 @@ function Freeze({ account }: { account: AccountState }) {
           ? "Transfers and calls from the account stop. Approvals it already gave to other contracts keep working."
           : "Transfers and calls from the account work again.",
         sender: address, account: account.address, label: verb, confirm: verb,
-        signatures: [{ by: account.signer, label: "Approval", data: typed.setFrozen(c, freeze) }],
-        request: ([signature]) => ({
-          to: account.address,
-          data: encodeFunctionData({ abi: accountAbi, functionName: "setFrozen", args: [freeze, authOf(c), signature] }),
-        }),
+        ...labelled(operations.setFrozen(c, account.signer, freeze), "Approval"),
       });
     } catch (error) {
       setProblem(explain(error).message);

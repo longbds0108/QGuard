@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleHelp, Clock, Wallet, type LucideIcon } from "lucide-react";
-import { planStatus, type MigrationPlan, type PlanStatus, type StepStatus } from "@/lib/qguard/migration";
+import { planStatus, type MigrationPlan, type PlanStatus, type StepStatus } from "qguard-sdk";
 import { StatusBadge, type Tone } from "./ui";
 
 /** One name for every state, wherever a transfer or a plan is shown. */

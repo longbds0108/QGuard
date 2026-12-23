@@ -1,5 +1,5 @@
 import type { Address, Hex } from "viem";
-import type { MigrationPlan } from "./migration";
+import type { MigrationPlan } from "qguard-sdk";
 
 /**
  * What this browser remembers. Public data only: addresses, plans and

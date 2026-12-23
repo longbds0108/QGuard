@@ -1,6 +1,7 @@
 import { keccak256, type Address, type Hex } from "viem";
-import testnet from "../../../../deployments/19480.json";
-import type { Reader } from "./chain";
+import { manifest } from "./manifest.ts";
+import type { Reader } from "./chain.ts";
+import { QGuardError, type QGuardErrorCode } from "./errors.ts";
 
 interface Deployed {
   address: Address;
@@ -27,10 +28,8 @@ export interface LiveDeployment extends Deployment {
   contracts: NonNullable<Deployment["contracts"]>;
 }
 
-/** Local end-to-end runs pass their own manifest at build time. */
-export const deployment: Deployment = process.env.NEXT_PUBLIC_MANIFEST
-  ? (JSON.parse(process.env.NEXT_PUBLIC_MANIFEST) as Deployment)
-  : (testnet as unknown as Deployment);
+/** The contracts on QMS Testnet. */
+export const testnetDeployment: Deployment = manifest;
 
 export const isLive = (d: Deployment): d is LiveDeployment =>
   d.status === "deployed" && d.contracts !== null && d.instanceId !== null;
@@ -83,3 +82,30 @@ export const networkProblem = (status: string) =>
     "code-mismatch": "A QGuard contract does not have the expected code. Sending is off.",
     unreachable: "QMS Testnet is not answering. Data may be out of date, and sending is off.",
   })[status] ?? "The network could not be checked. Sending is off.";
+
+const problemCodes: Record<Exclude<NetworkCheck["status"], "ok">, QGuardErrorCode> = {
+  "not-deployed": "NOT_DEPLOYED", "wrong-chain": "WRONG_CHAIN", "genesis-mismatch": "GENESIS_MISMATCH",
+  "code-mismatch": "CODE_MISMATCH", unreachable: "RPC_UNREACHABLE",
+};
+
+/** Throws unless the chain, its genesis and every QGuard contract match the manifest. */
+export async function requireNetwork(reader: Reader, d: Deployment): Promise<void> {
+  const { status } = await checkNetwork(reader, d);
+  if (status !== "ok") throw new QGuardError(problemCodes[status], networkProblem(status));
+}
+
+/**
+ * A wallet uses its own RPC, so its chain is checked too. Call this right
+ * before asking a wallet to sign or send.
+ */
+export async function requireWalletNetwork(wallet: { request: (args: never) => Promise<unknown> }, d: Deployment): Promise<void> {
+  const genesis = (await wallet
+    .request({ method: "eth_getBlockByNumber", params: ["0x0", false] } as never)
+    .catch(() => null)) as { hash?: Hex } | null;
+  if (!genesis?.hash) {
+    throw new QGuardError("RPC_UNREACHABLE", "Your wallet could not show which network it is connected to. Check its QMS Testnet settings, then try again.");
+  }
+  if (genesis.hash !== d.genesisHash) {
+    throw new QGuardError("GENESIS_MISMATCH", "Your wallet is connected to a different network that uses the same chain ID. Remove it and add QMS Testnet again.");
+  }
+}

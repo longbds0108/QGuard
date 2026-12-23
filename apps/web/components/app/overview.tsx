@@ -4,8 +4,8 @@ import { ArrowRight, Check, Coins, FileKey, ListChecks, ArrowRightLeft, type Luc
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { isAddressEqual } from "viem";
-import { qmsTestnet } from "@/lib/qguard/chain";
-import { planStatus } from "@/lib/qguard/migration";
+import { planStatus } from "qguard-sdk";
+import { qmsTestnet } from "@/lib/qguard/config";
 import { FreezeBadge, validatorName } from "./account-bits";
 import { useActivity } from "./activity-data";
 import { PlanBadge } from "./migration-status";

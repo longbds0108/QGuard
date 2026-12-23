@@ -1,6 +1,5 @@
-import { deployment } from "@/lib/qguard/deployment";
-import { qmsscan } from "@/lib/qguard/explorer";
-import { scanAccount } from "@/lib/qguard/scanner";
+import { scanAccount } from "qguard-sdk";
+import { deployment, qmsscan } from "@/lib/qguard/config";
 import { handle, reader, requireAddress, requireNetwork } from "@/lib/qguard/server";
 
 export const GET = (_: Request, { params }: { params: Promise<{ address: string }> }) =>

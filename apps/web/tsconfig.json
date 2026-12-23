@@ -23,10 +23,14 @@
       }
     ],
     "paths": {
+      "qguard-sdk": [
+        "../../packages/sdk/src/index.ts"
+      ],
       "@/*": [
         "./*"
       ]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",

@@ -4,10 +4,7 @@ import { Coins, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { encodeFunctionData, erc20Abi, isAddressEqual, parseUnits, type Address } from "viem";
-import { testTokenAbi } from "@/lib/qguard/abi";
-import { explain, isEndpointFailure } from "@/lib/qguard/errors";
-import { formatAmount } from "@/lib/qguard/format";
-import { absentMeansZero, type TokenAsset } from "@/lib/qguard/scanner";
+import { absentMeansZero, explain, formatAmount, isEndpointFailure, testTokenAbi, type TokenAsset } from "qguard-sdk";
 import { useAction } from "./action";
 import { AccountSelector } from "./account-bits";
 import { StepBadge } from "./migration-status";
@@ -195,7 +192,7 @@ function TestTokens() {
               title: `Mint ${MINT} ${token.symbol}`,
               rows: [["Token", <AccountAddress key="t" value={token.address} full />], ["To", <AccountAddress key="a" value={address!} full />], ["Amount", `${MINT} ${token.symbol}`]],
               sender: address!, account: null, label: `Mint ${token.symbol}`, confirm: `Mint ${token.symbol}`,
-              request: () => ({ to: token.address, data: encodeFunctionData({ abi: testTokenAbi, functionName: "mint", args: [parseUnits(`${MINT}`, token.decimals)] }) }),
+              request: () => ({ to: token.address, value: 0n, data: encodeFunctionData({ abi: testTokenAbi, functionName: "mint", args: [parseUnits(`${MINT}`, token.decimals)] }) }),
             })}
           >
             Mint {MINT} {token.symbol}

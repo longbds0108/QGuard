@@ -7,9 +7,7 @@
  * Exit code: 0 PASS, 1 FAIL, 2 UNKNOWN.
  */
 import { readFileSync } from "node:fs";
-import { createReader } from "../apps/web/lib/qguard/chain";
-import { observeTx } from "../apps/web/lib/qguard/finality";
-import { verifyStep, type MigrationPlan } from "../apps/web/lib/qguard/migration";
+import { createReader, observeTx, verifyStep, type MigrationPlan } from "../packages/sdk/src/index";
 
 const [file = "evidence/migration-case-01.json", rpc = process.env.QMS_RPC_URL] = process.argv.slice(2);
 const { plan } = JSON.parse(readFileSync(file, "utf8")) as { plan: MigrationPlan };

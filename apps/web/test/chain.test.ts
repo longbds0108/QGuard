@@ -1,14 +1,10 @@
 import { encodeFunctionData, parseEther, parseUnits, type Address, type Hex } from "viem";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { accountAbi, testTokenAbi } from "../lib/qguard/abi";
-import { isQGuardAccount, readAccount } from "../lib/qguard/account";
-import { MULTICALL3 } from "../lib/qguard/chain";
-import { checkNetwork } from "../lib/qguard/deployment";
-import { explain } from "../lib/qguard/errors";
-import { buildPlan, planStatus, prepareStep, reconcileStep, nextStep, type PlanAsset } from "../lib/qguard/migration";
-import { buildReport, reportToMarkdown } from "../lib/qguard/report";
-import { scanAccount } from "../lib/qguard/scanner";
-import * as typed from "../lib/qguard/typed-data";
+import {
+  accountAbi, buildPlan, buildReport, checkNetwork, explain, isQGuardAccount, MULTICALL3, nextStep, planStatus,
+  prepareStep, readAccount, reconcileStep, reportToMarkdown, scanAccount, testTokenAbi, typedData as typed,
+  type PlanAsset,
+} from "qguard-sdk";
 import {
   authOf, chain, close, context, createAccount, d, deploy, finalize, funded, mined, native, newKey, noExplorer, open, reader, refresh, replace,
   sendNext, walletOf, write,

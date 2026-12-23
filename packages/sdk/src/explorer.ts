@@ -1,5 +1,5 @@
 import { getAddress, isAddressEqual, pad, parseAbiItem, type Address, type Hex } from "viem";
-import { explorerUrl, type Reader } from "./chain";
+import { EXPLORER_URL, type Reader } from "./chain.ts";
 
 /** The public RPC answers log queries for at most 100 blocks at a time. */
 export const RECENT_BLOCKS = 90n;
@@ -35,9 +35,10 @@ export interface RawLog {
   transactionHash: Hex;
 }
 
-async function get(path: string): Promise<unknown> {
+type Get = (path: string) => Promise<unknown>;
+const getter = (base: string): Get => async (path) => {
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(`${explorerUrl}${path}`, {
+    const response = await fetch(`${base}${path}`, {
       headers: { accept: "application/json" },
       signal: AbortSignal.timeout(15_000),
     });
@@ -48,10 +49,10 @@ async function get(path: string): Promise<unknown> {
     }
     await new Promise((done) => setTimeout(done, 600 * 2 ** attempt + Math.random() * 300));
   }
-}
+};
 
 /** QMSScan reports a failed query as HTTP 200 with a null result, which must not read as "none". */
-async function getLogs<T>(query: URLSearchParams): Promise<T[]> {
+async function getLogs<T>(get: Get, query: URLSearchParams): Promise<T[]> {
   const body = (await get(`/api?${query}`)) as { result?: T[] | null; message?: string } | null;
   if (!Array.isArray(body?.result)) throw new Error(`QMSScan could not list events: ${body?.message ?? "no answer"}`);
   return body.result;
@@ -61,67 +62,71 @@ interface RawToken {
   token: { address_hash: string; symbol: string | null; name: string | null; decimals: string | null; type: string };
 }
 
-export const qmsscan: Explorer = {
-  async tokensOf(address) {
-    const rows = ((await get(`/api/v2/addresses/${address}/token-balances`)) ?? []) as RawToken[];
-    return rows
-      .filter(({ token }) => token.type === "ERC-20")
-      .map(({ token }) => ({
-        address: getAddress(token.address_hash),
-        symbol: token.symbol,
-        name: token.name,
-        decimals: token.decimals === null ? null : Number(token.decimals),
+/** QMSScan, a Blockscout explorer. */
+export function createQmsscan(url: string = EXPLORER_URL): Explorer {
+  const get = getter(url.replace(/\/$/, ""));
+  return {
+    async tokensOf(address) {
+      const rows = ((await get(`/api/v2/addresses/${address}/token-balances`)) ?? []) as RawToken[];
+      return rows
+        .filter(({ token }) => token.type === "ERC-20")
+        .map(({ token }) => ({
+          address: getAddress(token.address_hash),
+          symbol: token.symbol,
+          name: token.name,
+          decimals: token.decimals === null ? null : Number(token.decimals),
+        }));
+    },
+    async approvalsOf(owner) {
+      const query = new URLSearchParams({
+        module: "logs", action: "getLogs", fromBlock: "0", toBlock: "latest",
+        topic0: APPROVAL, topic1: pad(owner.toLowerCase() as Hex), topic0_1_opr: "and",
+      });
+      const logs = await getLogs<{ address: string; topics: (string | null)[] }>(get, query);
+      const pairs = new Map<string, { token: Address; spender: Address }>();
+      for (const { address, topics } of logs) {
+        // ERC-721 uses the same event with a fourth topic.
+        if (!topics[2] || topics[3]) continue;
+        const pair = { token: getAddress(address), spender: getAddress(`0x${topics[2].slice(26)}`) };
+        pairs.set(`${pair.token}:${pair.spender}`, pair);
+      }
+      return { pairs: [...pairs.values()], truncated: logs.length >= LOG_LIMIT };
+    },
+    async outboundTx(address) {
+      const body = (await get(`/api/v2/addresses/${address}/transactions?filter=from`)) as {
+        items: { hash: Hex; from: { hash: string } }[];
+      } | null;
+      const own = body?.items.find(({ from }) => from.hash.toLowerCase() === address.toLowerCase());
+      return own?.hash ?? null;
+    },
+    async indexedTo() {
+      const body = (await get("/api?module=block&action=eth_block_number")) as { result?: string } | null;
+      if (!body?.result) throw new Error("QMSScan did not say how far it has indexed");
+      return BigInt(body.result);
+    },
+    async nftCount(address) {
+      const body = (await get(`/api/v2/addresses/${address}/nft?type=ERC-721%2CERC-1155`)) as {
+        items: unknown[]; next_page_params: unknown;
+      } | null;
+      return { count: body?.items.length ?? 0, more: Boolean(body?.next_page_params) };
+    },
+    async logsOf(contract, { topic0, topic2 } = {}) {
+      const query = new URLSearchParams({
+        module: "logs", action: "getLogs", fromBlock: "0", toBlock: "latest", address: contract,
+        ...(topic0 && { topic0 }), ...(topic2 && { topic2, topic0_2_opr: "and" }),
+      });
+      const rows = await getLogs<{ topics: (Hex | null)[]; data: Hex; blockNumber: Hex; logIndex: Hex; transactionHash: Hex }>(get, query);
+      const logs = rows.map((log) => ({
+        topics: log.topics.filter((topic) => topic !== null) as RawLog["topics"],
+        data: log.data,
+        blockNumber: BigInt(log.blockNumber),
+        logIndex: Number(log.logIndex),
+        transactionHash: log.transactionHash,
       }));
-  },
-  async approvalsOf(owner) {
-    const query = new URLSearchParams({
-      module: "logs", action: "getLogs", fromBlock: "0", toBlock: "latest",
-      topic0: APPROVAL, topic1: pad(owner.toLowerCase() as Hex), topic0_1_opr: "and",
-    });
-    const logs = await getLogs<{ address: string; topics: (string | null)[] }>(query);
-    const pairs = new Map<string, { token: Address; spender: Address }>();
-    for (const { address, topics } of logs) {
-      // ERC-721 uses the same event with a fourth topic.
-      if (!topics[2] || topics[3]) continue;
-      const pair = { token: getAddress(address), spender: getAddress(`0x${topics[2].slice(26)}`) };
-      pairs.set(`${pair.token}:${pair.spender}`, pair);
-    }
-    return { pairs: [...pairs.values()], truncated: logs.length >= LOG_LIMIT };
-  },
-  async outboundTx(address) {
-    const body = (await get(`/api/v2/addresses/${address}/transactions?filter=from`)) as {
-      items: { hash: Hex; from: { hash: string } }[];
-    } | null;
-    const own = body?.items.find(({ from }) => from.hash.toLowerCase() === address.toLowerCase());
-    return own?.hash ?? null;
-  },
-  async indexedTo() {
-    const body = (await get("/api?module=block&action=eth_block_number")) as { result?: string } | null;
-    if (!body?.result) throw new Error("QMSScan did not say how far it has indexed");
-    return BigInt(body.result);
-  },
-  async nftCount(address) {
-    const body = (await get(`/api/v2/addresses/${address}/nft?type=ERC-721%2CERC-1155`)) as {
-      items: unknown[]; next_page_params: unknown;
-    } | null;
-    return { count: body?.items.length ?? 0, more: Boolean(body?.next_page_params) };
-  },
-  async logsOf(contract, { topic0, topic2 } = {}) {
-    const query = new URLSearchParams({
-      module: "logs", action: "getLogs", fromBlock: "0", toBlock: "latest", address: contract,
-      ...(topic0 && { topic0 }), ...(topic2 && { topic2, topic0_2_opr: "and" }),
-    });
-    const rows = await getLogs<{ topics: (Hex | null)[]; data: Hex; blockNumber: Hex; logIndex: Hex; transactionHash: Hex }>(query);
-    const logs = rows.map((log) => ({
-      topics: log.topics.filter((topic) => topic !== null) as RawLog["topics"],
-      data: log.data,
-      blockNumber: BigInt(log.blockNumber),
-      logIndex: Number(log.logIndex),
-      transactionHash: log.transactionHash,
-    }));
-    return { logs, truncated: logs.length >= LOG_LIMIT };
-  },
-};
+      return { logs, truncated: logs.length >= LOG_LIMIT };
+    },
+  };
+}
 
 const APPROVAL_EVENT = parseAbiItem("event Approval(address indexed owner, address indexed spender, uint256 value)");
 

@@ -11,3 +11,4 @@ contracts/broadcast/
 test-results/
 playwright-report/
 __pycache__/
+packages/sdk/dist/

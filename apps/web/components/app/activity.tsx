@@ -3,10 +3,8 @@
 import { Download, History } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { explorerUrl } from "@/lib/qguard/chain";
-import { deployment } from "@/lib/qguard/deployment";
-import type { AccountHistory } from "@/lib/qguard/events";
-import { formatTime } from "@/lib/qguard/format";
+import { formatTime, type AccountHistory } from "qguard-sdk";
+import { deployment, explorerUrl } from "@/lib/qguard/config";
 import { AccountSelector } from "./account-bits";
 import { eventText, eventType, eventTypes, feeOf, txTypes, useActivity, type ActivityRow } from "./activity-data";
 import { FinalityIndicator } from "./finality";

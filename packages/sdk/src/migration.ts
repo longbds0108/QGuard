@@ -2,11 +2,12 @@ import {
   encodeAbiParameters, encodeFunctionData, erc20Abi, isAddressEqual, keccak256, parseAbiItem, parseEventLogs,
   type Address, type Hex,
 } from "viem";
-import { isQGuardAccount, readAccount } from "./account";
-import type { Reader } from "./chain";
-import type { LiveDeployment } from "./deployment";
-import { observeTx, type TxObservation } from "./finality";
-import { readMany } from "./read";
+import { isQGuardAccount, readAccount } from "./account.ts";
+import type { Reader } from "./chain.ts";
+import type { LiveDeployment } from "./deployment.ts";
+import { QGuardError } from "./errors.ts";
+import { observeTx, type TxObservation } from "./finality.ts";
+import { readMany } from "./read.ts";
 
 export type StepStatus =
   | "pending" // nothing asked of the wallet yet
@@ -152,7 +153,12 @@ export async function estimateStep(reader: Reader, plan: Pick<MigrationPlan, "so
 
 // ---------------------------------------------------------------------- plan
 
-export class PlanError extends Error {}
+/** A plan that cannot be carried out, for example more than the balance. */
+export class PlanError extends QGuardError {
+  constructor(message: string) {
+    super("PLAN_REJECTED", message);
+  }
+}
 
 export function planId(plan: Omit<MigrationPlan, "id" | "schemaVersion" | "createdAt">): Hex {
   return keccak256(
@@ -572,4 +578,37 @@ export async function verifyStep(
   } catch (error) {
     return say("unknown", `Not enough data: ${error instanceof Error ? error.message.split("\n")[0] : error}`);
   }
+}
+
+export interface MigrationProgress {
+  plan: MigrationPlan;
+  /** By step ID. Null while a step has no transaction. */
+  observations: Record<string, TxObservation | null>;
+  verifications: AssetVerification[];
+}
+
+/** A step a person opened again, whose first attempt landed after all. */
+async function adoptLanded(reader: Reader, plan: MigrationPlan, step: MigrationStep): Promise<MigrationStep> {
+  if (step.status !== "pending" || step.nonce === undefined) return step;
+  // If this cannot be read, the step stays open: prepareStep looks again before it offers a transfer.
+  const landed = await findTransfer(reader, plan, step).catch(() => null);
+  return landed ? { ...step, status: "submitted", txHash: landed.hash, nonce: landed.nonce, nonceSeen: true } : step;
+}
+
+/**
+ * Brings a whole plan up to date from the chain. It only reads, so it can run
+ * after a crash, on another machine, or as often as needed.
+ */
+export async function resumePlan(reader: Reader, plan: MigrationPlan, now = Date.now()): Promise<MigrationProgress> {
+  const observations: MigrationProgress["observations"] = {};
+  const verifications: AssetVerification[] = [];
+  const steps: MigrationStep[] = [];
+  for (const step of plan.steps) {
+    const { step: current, observation } = await reconcileStep(reader, plan, await adoptLanded(reader, plan, step), now);
+    const verification = await verifyStep(reader, plan, current, observation);
+    observations[step.id] = observation;
+    verifications.push(verification);
+    steps.push(settleStep(current, verification));
+  }
+  return { plan: { ...plan, steps }, observations, verifications };
 }

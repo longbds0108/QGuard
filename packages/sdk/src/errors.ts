@@ -1,5 +1,5 @@
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, decodeErrorResult, type Hex } from "viem";
-import { accountAbi } from "./abi";
+import { accountAbi } from "./abi.ts";
 
 const contractMessages: Record<string, string> = {
   AccountFrozen: "The account is frozen. Unfreeze it first.",
@@ -27,6 +27,48 @@ const contractMessages: Record<string, string> = {
   InvalidGuardian: "One of the guardian addresses cannot be used.",
 };
 
+export type QGuardErrorCode =
+  | "INVALID_INPUT"
+  | "NOT_DEPLOYED" // no manifest for this network
+  | "WRONG_CHAIN"
+  | "GENESIS_MISMATCH" // the testnet was restarted, or this is another network
+  | "CODE_MISMATCH"
+  | "RPC_UNREACHABLE"
+  | "RATE_LIMITED"
+  | "NOT_A_QGUARD_ACCOUNT"
+  | "UNSUPPORTED_VALIDATOR"
+  | "PLAN_REJECTED"
+  | "WRONG_SIGNER"
+  | "SIGNATURE_MISSING"
+  | "REJECTED_BY_USER"
+  | "INSUFFICIENT_FUNDS"
+  | "UNSUPPORTED_TRANSACTION"
+  | "CONTRACT_REJECTED"
+  | "TIMEOUT" // says nothing about whether a transaction succeeded
+  | "UNKNOWN";
+
+/** Every error the SDK throws. Decide on `code`; `message` is for people and may change. */
+export class QGuardError extends Error {
+  override readonly name = "QGuardError";
+  /** Name of the contract's own error, for CONTRACT_REJECTED. */
+  readonly contractError: string | null;
+  constructor(readonly code: QGuardErrorCode, message: string, options: { cause?: unknown; contractError?: string | null } = {}) {
+    super(message, { cause: options.cause });
+    this.contractError = options.contractError ?? null;
+  }
+}
+
+const codeOf: Record<Problem["kind"], QGuardErrorCode> = {
+  rejected: "REJECTED_BY_USER", funds: "INSUFFICIENT_FUNDS", contract: "CONTRACT_REJECTED", unsupported: "UNSUPPORTED_TRANSACTION",
+  "rate-limit": "RATE_LIMITED", network: "RPC_UNREACHABLE", other: "UNKNOWN",
+};
+/** Gives a wallet, RPC or contract error a code. Keeps the original as `cause`. */
+export function toQGuardError(error: unknown): QGuardError {
+  if (error instanceof QGuardError) return error;
+  const { kind, message } = explain(error);
+  return new QGuardError(codeOf[kind], message, { cause: error, contractError: contractErrorName(error) });
+}
+
 export interface Problem {
   kind: "rejected" | "funds" | "contract" | "unsupported" | "rate-limit" | "network" | "other";
   message: string;
@@ -40,6 +82,10 @@ export const isEndpointFailure = (error: unknown) => ["network", "rate-limit"].i
 
 /** Turns a wallet, RPC or contract error into what happened and what to do. */
 export function explain(error: unknown): Problem {
+  if (error instanceof QGuardError) {
+    const kind = (Object.keys(codeOf) as Problem["kind"][]).find((k) => codeOf[k] === error.code) ?? "other";
+    return { kind, message: error.message };
+  }
   const base = error instanceof BaseError ? error : undefined;
   const code = (base?.walk((e) => typeof (e as { code?: unknown }).code === "number") as { code?: number } | null)?.code
     ?? (error as { code?: number })?.code;

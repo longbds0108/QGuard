@@ -1,8 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
-import { createReader } from "./chain";
-import { checkNetwork, deployment, networkProblem, type NetworkCheck } from "./deployment";
-import { checkAddress, addressMessages } from "./format";
+import { addressMessages, checkAddress, checkNetwork, networkProblem, type NetworkCheck } from "qguard-sdk";
+import { deployment, reader } from "./config";
 import type { Address } from "viem";
 
 export class ApiError extends Error {
@@ -10,6 +9,8 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
+export { reader };
 
 const WINDOW_MS = 60_000;
 const MAX_CLIENTS = 10_000;
@@ -32,8 +33,6 @@ async function limit(cost: number, perMinute = 60) {
     throw new ApiError(429, "Too many requests. Try again in a minute.", Math.ceil((current.resets - now) / 1000));
   }
 }
-
-export const reader = createReader();
 
 const CHECK_MS = 30_000;
 let checked: { at: number; result: Promise<NetworkCheck> } | null = null;

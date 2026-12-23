@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CodeBlock, OnThisPage, type Toc } from "@/components/app/docs-bits";
 import { docsSections } from "@/components/app/nav";
-import { deployment, isLive } from "@/lib/qguard/deployment";
-import { LIMITATIONS } from "@/lib/qguard/report";
+import { isLive, LIMITATIONS } from "qguard-sdk";
+import { deployment } from "@/lib/qguard/config";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Documentation | QGuard" };

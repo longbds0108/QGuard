@@ -2,16 +2,14 @@
 
 import { Check, LifeBuoy, Minus, Pencil, User } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { decodeAbiParameters, encodeFunctionData, isAddressEqual, type Address } from "viem";
-import { accountAbi } from "@/lib/qguard/abi";
-import type { AccountState } from "@/lib/qguard/account";
-import { explain } from "@/lib/qguard/errors";
-import type { Proposal, ProposalStatus } from "@/lib/qguard/events";
-import { formatDuration, formatTime, shorten } from "@/lib/qguard/format";
-import * as typed from "@/lib/qguard/typed-data";
+import { decodeAbiParameters, isAddressEqual, type Address } from "viem";
+import {
+  accountAbi, explain, formatDuration, formatTime, operations, shorten, type AccountState, type Operation,
+  type Proposal, type ProposalStatus,
+} from "qguard-sdk";
 import { GuardianConfig, useGuardianForm } from "./account";
-import { useAction, type Action } from "./action";
-import { authOf, FreezeBadge, signingContext, WithAccount } from "./account-bits";
+import { labelled, useAction, type Action } from "./action";
+import { FreezeBadge, signingContext, WithAccount } from "./account-bits";
 import { holds, identity, live, POLL_MS, reader, useHeads, useHistory, useProposals, useRead, useWallet, useWriteBlock } from "./state";
 import {
   AccountAddress, AddressField, addressOf, CopyButton, EmptyState, ErrorState, ExplorerLink, Freshness, LoadingSkeleton, Notice, PageHeader, Panel, Rows,
@@ -54,12 +52,12 @@ function useRole(account: AccountState) {
 function useGuardianCall(account: AccountState) {
   const open = useAction();
   const { address } = useWallet();
-  return (call: Pick<Action, "title" | "note" | "confirm" | "onSent"> & { rows?: [string, ReactNode][]; functionName: "voteFreeze" | "approveRecovery" | "executeRecovery" | "voteCancelRecovery" | "proposeRecovery"; args: readonly unknown[] }) =>
+  return (call: Pick<Action, "title" | "note" | "confirm" | "onSent"> & { rows?: [string, ReactNode][]; operation: Operation }) =>
     open({
       title: call.title, note: call.note, confirm: call.confirm, label: call.title, onSent: call.onSent,
       rows: [["Account", <AccountAddress key="a" value={account.address} full />], ...(call.rows ?? [])],
       sender: address!, account: account.address,
-      request: () => ({ to: account.address, data: encodeFunctionData({ abi: accountAbi, functionName: call.functionName, args: call.args } as never) }),
+      request: call.operation.toTransaction,
     });
 }
 
@@ -92,7 +90,7 @@ function GuardianFreeze({ account }: { account: AccountState }) {
             <button
               type="button" className="btn btn-secondary" disabled={Boolean(guardianBlock) || !tally || tally[1]}
               onClick={() => call({
-                title: verb, confirm: verb, functionName: "voteFreeze", args: [freeze],
+                title: verb, confirm: verb, operation: operations.voteFreeze(account.address, freeze),
                 note: freeze
                   ? "At the threshold the account freezes. The owner key cannot lift a guardian freeze."
                   : "At the threshold the account can send again.",
@@ -173,11 +171,7 @@ function ProposalCard({ account, proposal }: { account: AccountState; proposal: 
         title: "Cancel recovery", confirm: "Cancel recovery", label: "Cancel recovery",
         rows: [["Account", <AccountAddress key="a" value={account.address} full />], ...details],
         sender: address, account: account.address,
-        signatures: [{ by: account.signer, label: "Approval", data: typed.cancelRecovery(c, proposal.id) }],
-        request: ([signature]) => ({
-          to: account.address,
-          data: encodeFunctionData({ abi: accountAbi, functionName: "cancelRecovery", args: [proposal.id, authOf(c), signature] }),
-        }),
+        ...labelled(operations.cancelRecovery(c, account.signer, proposal.id), "Approval"),
       });
     } catch (error) {
       setProblem(explain(error).message);
@@ -207,19 +201,19 @@ function ProposalCard({ account, proposal }: { account: AccountState; proposal: 
         <div className="flex flex-wrap items-center gap-3">
           {status === "ready" && (
             <button type="button" className="btn btn-primary" disabled={Boolean(blocked)} onClick={() => call({
-              title: "Finalize recovery", confirm: "Replace the key", functionName: "executeRecovery", args: [proposal.id], rows: details,
+              title: "Finalize recovery", confirm: "Replace the key", operation: operations.executeRecovery(account.address, proposal.id), rows: details,
               note: "The new key takes over and the old one stops working. Anyone can send this transaction.",
             })}>Finalize recovery</button>
           )}
           {status === "collecting" && guardian && !approved && (
             <button type="button" className="btn btn-primary" disabled={Boolean(blocked)} onClick={() => call({
-              title: "Approve recovery", confirm: "Approve recovery", functionName: "approveRecovery", args: [proposal.id], rows: details,
+              title: "Approve recovery", confirm: "Approve recovery", operation: operations.approveRecovery(account.address, proposal.id), rows: details,
               note: "Confirm the new key with the owner in person or by phone before you approve.",
             })}>Approve recovery</button>
           )}
           {guardian && (
             <button type="button" className="btn btn-secondary" disabled={Boolean(blocked)} onClick={() => call({
-              title: "Vote to cancel recovery", confirm: "Vote to cancel", functionName: "voteCancelRecovery", args: [proposal.id], rows: details,
+              title: "Vote to cancel recovery", confirm: "Vote to cancel", operation: operations.voteCancelRecovery(account.address, proposal.id), rows: details,
               note: "At the threshold this recovery stops and has to be proposed again.",
             })}>Vote to cancel</button>
           )}
@@ -284,8 +278,7 @@ function ProposeRecovery({ account }: { account: AccountState }) {
             const { timestamp } = await reader.getBlock({ blockTag: "latest" });
             const expiry = timestamp + account.recoveryDelay + PROPOSAL_MARGIN;
             call({
-              title: "Propose recovery", confirm: "Propose recovery", functionName: "proposeRecovery",
-              args: [live.contracts.ecdsaValidator.address, typed.signerConfig(key), expiry],
+              title: "Propose recovery", confirm: "Propose recovery", operation: operations.proposeRecovery(live, account.address, key, expiry),
               rows: [["New key", <AccountAddress key="k" value={key} full />], ["Expires", formatTime(expiry)]],
               note: "This also counts as your approval. The new key does not sign here, so check the address with its owner first. A wrong address would lock the account.",
               onSent: () => setText(""),
@@ -329,11 +322,7 @@ function Policy({ account }: { account: AccountState }) {
         ],
         note: "Open recovery proposals stop applying, because they belong to the old guardians.",
         sender: address, account: account.address,
-        signatures: [{ by: account.signer, label: "Approval", data: typed.updateGuardians(c, set) }],
-        request: ([signature]) => ({
-          to: account.address,
-          data: encodeFunctionData({ abi: accountAbi, functionName: "updateGuardians", args: [set.guardians, set.threshold, authOf(c), signature] }),
-        }),
+        ...labelled(operations.updateGuardians(c, account.signer, set), "Approval"),
       });
     } catch (error) {
       setProblem(explain(error).message);

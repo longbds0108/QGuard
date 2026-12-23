@@ -7,11 +7,8 @@ import {
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Address } from "viem";
 import { Cartridge, OpenRing } from "@/components/landing/q-glyph";
-import type { FreezeState } from "@/lib/qguard/account";
-import { explorerLink } from "@/lib/qguard/chain";
-import { explain } from "@/lib/qguard/errors";
-import type { TxObservation } from "@/lib/qguard/finality";
-import { addressMessages, checkAddress, formatTime, shorten } from "@/lib/qguard/format";
+import { addressMessages, checkAddress, explain, formatTime, shorten, type FreezeState, type TxObservation } from "qguard-sdk";
+import { explorerLink } from "@/lib/qguard/config";
 
 // --------------------------------------------------------------------- layout
 

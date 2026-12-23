@@ -4,16 +4,13 @@ import { ArrowRightLeft, Check, Download, Minus, Plus, Wallet, WalletCards } fro
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { isAddressEqual, type Address } from "viem";
-import { explorerUrl, qmsTestnet } from "@/lib/qguard/chain";
-import { explain, provesNothingSent } from "@/lib/qguard/errors";
-import type { TxObservation } from "@/lib/qguard/finality";
-import { formatAmount, formatTime, parseAmount, shorten } from "@/lib/qguard/format";
 import {
-  askedStep, buildPlan, nextStep, planStatus, prepareStep, reconcileStep, reopenedStep, sentStep, settleStep, verifyStep,
-  type AssetVerification, type MigrationPlan, type MigrationStep, type PlanAsset, type PlanDraft, type StepStatus,
-} from "@/lib/qguard/migration";
-import { buildReport, reportToMarkdown } from "@/lib/qguard/report";
-import type { Scan } from "@/lib/qguard/scanner";
+  askedStep, buildPlan, buildReport, explain, formatAmount, formatTime, nextStep, parseAmount, planStatus,
+  prepareStep, provesNothingSent, reconcileStep, reopenedStep, reportToMarkdown, sentStep, settleStep, shorten,
+  verifyStep, type AssetVerification, type MigrationPlan, type MigrationStep, type PlanAsset, type PlanDraft,
+  type Scan, type StepStatus, type TxObservation,
+} from "qguard-sdk";
+import { explorerUrl, qmsTestnet } from "@/lib/qguard/config";
 import { load, withPlan } from "@/lib/qguard/storage";
 import { useAction } from "./action";
 import { AccountSelector } from "./account-bits";

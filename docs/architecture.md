@@ -31,9 +31,9 @@ QGuard never holds assets. A migration is a set of ordinary transfers from the w
 
 **New validators.** The key can approve another validator contract, which becomes usable after two days. That is the path for a post-quantum validator once QMS publishes a scheme. None exists today.
 
-## App
+## App and SDK
 
-`apps/web/lib/qguard` holds the logic and has no user interface in it:
+[`packages/sdk`](../packages/sdk) holds the logic and has no user interface in it. The app, the scripts and outside developers use the same source. See [SDK integration](sdk-integration.md).
 
 | Module | Role |
 |---|---|
@@ -42,6 +42,10 @@ QGuard never holds assets. A migration is a set of ordinary transfers from the w
 | `migration` | Builds a plan at one block, prepares each step, resumes and verifies |
 | `finality` | Tells mined, finalized, reverted, reorganized and unknown apart |
 | `report` | JSON and Markdown report |
+| `operations` | Builds unsigned messages and transactions, and checks who signed |
+| `client` | The public methods of the SDK over the modules above |
+
+`apps/web/lib/qguard` keeps what only the site needs: its configuration, browser storage and the server's request limits.
 
 A read that fails is shown as unknown, never as zero. A transfer whose hash was lost is searched for on chain, also under a nonce the wallet chose, before anything is sent a second time.
 
@@ -57,4 +61,4 @@ Plans, account addresses and transaction hashes stay in the browser. The HTTP AP
 | One recovery proposal | Several can be open | One hostile guardian cannot block the others |
 | `Demo.s.sol` | `scripts/demo.mts` | Uses the same code as the app |
 | `GET /api/migrations/:id` and `/report` | In the browser | Nothing about users is stored on a server |
-| SDK, indexer | Not built | P1 in the specification |
+| Indexer | Not built | P1 in the specification |

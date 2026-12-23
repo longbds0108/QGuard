@@ -1,7 +1,7 @@
 import {
   decodeFunctionResult, encodeFunctionData, multicall3Abi, type Abi, type Address, type Hex,
 } from "viem";
-import { MULTICALL3, type Reader } from "./chain";
+import { MULTICALL3, type Reader } from "./chain.ts";
 
 export interface ReadCall {
   address: Address;

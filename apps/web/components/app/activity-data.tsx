@@ -1,9 +1,7 @@
 "use client";
 
 import { useQueries } from "@tanstack/react-query";
-import type { AccountEvent } from "@/lib/qguard/events";
-import type { TxObservation } from "@/lib/qguard/finality";
-import { formatAmount, formatTime, shorten } from "@/lib/qguard/format";
+import { formatAmount, formatTime, shorten, type AccountEvent, type TxObservation } from "qguard-sdk";
 import type { SentTx } from "@/lib/qguard/storage";
 import { observationQuery, useSaved } from "./state";
 

@@ -1,14 +1,10 @@
 import { TransactionNotFoundError, TransactionReceiptNotFoundError, type Address, type Hex } from "viem";
 import { describe, expect, it } from "vitest";
-import type { Reader } from "../lib/qguard/chain";
-import { checkNetwork, type Deployment } from "../lib/qguard/deployment";
-import { explain } from "../lib/qguard/errors";
-import { observeTx } from "../lib/qguard/finality";
 import {
-  askedStep, gasReserve, nextStep, planId, planStatus, reconcileStep, reopenedStep, sentStep, settleStep, spendable, verifyStep,
-  type MigrationPlan, type StepStatus,
-} from "../lib/qguard/migration";
-import { absentMeansZero, classifyCode, findingsFor, type Scan } from "../lib/qguard/scanner";
+  absentMeansZero, askedStep, checkNetwork, classifyCode, explain, findingsFor, gasReserve, nextStep, observeTx,
+  planId, planStatus, reconcileStep, reopenedStep, sentStep, settleStep, spendable, verifyStep, type Deployment,
+  type MigrationPlan, type Reader, type Scan, type StepStatus,
+} from "qguard-sdk";
 
 const A = "0x00000000000000000000000000000000000000aa" as Address;
 const B = "0x00000000000000000000000000000000000000bb" as Address;

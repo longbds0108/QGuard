@@ -1,0 +1,53 @@
+# qguard-sdk
+
+Read, plan and verify QGuard smart accounts and migrations on QMS Testnet. Works in browsers and Node 20 or later, on top of [viem](https://viem.sh).
+
+> Unaudited, testnet only. Accounts use ECDSA today and are **not** quantum-resistant.
+
+Not on npm yet. To try it, build a package from the repository:
+
+```bash
+npm pack -w qguard-sdk        # in the repository
+npm install ./qguard-sdk-0.2.0.tgz viem
+```
+
+## Read
+
+```ts
+import { createQGuardClient } from "qguard-sdk";
+
+const qguard = createQGuardClient();
+await qguard.network.checkCompatibility();     // { status: "ok" }
+const scan = await qguard.scanner.scanAccount("0x…");
+const account = await qguard.account.getAccount("0x…");
+```
+
+## Change something
+
+The SDK never holds a key, signs, or sends. A change has three steps, and your wallet does the middle and the last one:
+
+```ts
+import { createQGuardActions } from "qguard-sdk";
+
+const actions = createQGuardActions(qguard);
+const operation = await actions.freezeAccount(account.address);
+
+const signatures = [];
+for (const { typedData } of operation.signatures) signatures.push(await wallet.signTypedData(typedData as never));
+
+const transaction = await actions.prepareTransaction(operation, wallet.account.address, signatures);
+const hash = await wallet.sendTransaction({ ...transaction, account: wallet.account });
+await qguard.finality.waitForFinality(hash);
+```
+
+Each signature names the key that has to make it in `by`. `prepareTransaction` refuses signatures of another key and simulates the call, so a transaction that would fail is not offered to the wallet.
+
+## Examples
+
+- [read-account.ts](examples/read-account.ts): network check, scan and account state
+- [verify-plan.ts](examples/verify-plan.ts): checks a saved migration and prints the report
+- [migrate.ts](examples/migrate.ts): moves assets, and continues after a crash without sending twice
+
+All methods, error codes and the rules for sending safely: [SDK integration](https://github.com/longbds0108/QGuard/blob/main/docs/sdk-integration.md).
+
+MIT license.

@@ -1,8 +1,8 @@
 import { formatUnits, type Hex } from "viem";
-import type { AccountState } from "./account";
-import type { Coverage, KnownApproval } from "./scanner";
-import { planStatus, type AssetVerification, type MigrationPlan } from "./migration";
-import type { TxObservation } from "./finality";
+import type { AccountState } from "./account.ts";
+import type { Coverage, KnownApproval } from "./scanner.ts";
+import { planStatus, type AssetVerification, type MigrationPlan } from "./migration.ts";
+import type { TxObservation } from "./finality.ts";
 
 export interface MigrationReport {
   schemaVersion: "1.1";

@@ -3,29 +3,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
-import { isAddressEqual, recoverTypedDataAddress, type Address, type Hex, type RecoverTypedDataAddressParameters, type SignTypedDataParameters } from "viem";
+import type { Address, Hex, SignTypedDataParameters } from "viem";
 import { getWalletClient } from "wagmi/actions";
-import { qmsTestnet } from "@/lib/qguard/chain";
-import { checkNetwork, deployment, networkProblem } from "@/lib/qguard/deployment";
-import { explain, provesNothingSent, type Problem } from "@/lib/qguard/errors";
-import { formatAmount, shorten } from "@/lib/qguard/format";
-import { quoteFees, type FeeQuote } from "@/lib/qguard/migration";
+import {
+  explain, formatAmount, operations, provesNothingSent, requireNetwork, requireWalletNetwork, shorten,
+  type Operation, type Problem, type SignatureRequest, type TransactionQuote, type TransactionRequest,
+} from "qguard-sdk";
+import { deployment, qmsTestnet } from "@/lib/qguard/config";
 import { FinalityIndicator } from "./finality";
 import { Overlay } from "./overlay";
 import { AccountAddress, Notice, Rows, Spinner } from "./ui";
 import { holds, reader, refreshAll, rememberSent, useObservation, useWallet, wagmi } from "./state";
 import { chooseAccounts } from "./wallet";
 
-export interface TxRequest {
-  to: Address;
-  data: Hex;
-  value?: bigint;
-}
-interface Quote {
-  gas: bigint;
-  fees: FeeQuote;
-  nonce: number;
-}
 /** One thing a person asks for: any signatures first, then one transaction. */
 export interface Action {
   title: string;
@@ -33,10 +23,10 @@ export interface Action {
   note?: ReactNode;
   /** Pays gas and sends the transaction. */
   sender: Address;
-  signatures?: { by: Address; label: string; data: unknown }[];
-  request: (signatures: Hex[]) => TxRequest;
+  signatures?: (SignatureRequest & { label: string })[];
+  request: (signatures: Hex[]) => TransactionRequest;
   /** Replaces the default gas estimate when more has to be checked. */
-  quote?: () => Promise<Quote>;
+  quote?: () => Promise<TransactionQuote>;
   /** Button text, naming exactly what will happen. */
   confirm: string;
   /** Name in the activity list. */
@@ -65,31 +55,17 @@ export function ActionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const estimate = async (action: Action, signatures: Hex[]): Promise<Quote> => {
-  const request = action.request(signatures);
-  const [estimated, fees, nonce, balance] = await Promise.all([
-    reader.estimateGas({ account: action.sender, ...request }),
-    quoteFees(reader),
-    reader.getTransactionCount({ address: action.sender, blockTag: "pending" }),
-    reader.getBalance({ address: action.sender }),
-  ]);
-  const gas = (estimated * 120n) / 100n;
-  if (balance < gas * fees.maxFeePerGas + (request.value ?? 0n)) throw new Error("insufficient funds");
-  return { gas, fees, nonce };
-};
-
 /** The wallet uses its own RPC, so its chain is checked too, not only ours. */
 async function requireSameChain(client: Awaited<ReturnType<typeof getWalletClient>>) {
-  const check = await checkNetwork(reader, deployment);
-  if (check.status !== "ok") throw new Error(networkProblem(check.status));
-  const genesis = await client
-    .request({ method: "eth_getBlockByNumber", params: ["0x0", false] } as never)
-    .catch(() => null) as { hash?: Hex } | null;
-  if (!genesis?.hash) throw new Error("Your wallet could not show which network it is connected to. Check its QMS Testnet settings, then try again.");
-  if (genesis.hash !== deployment.genesisHash) {
-    throw new Error("Your wallet is connected to a different network that uses the same chain ID. Remove it and add QMS Testnet again.");
-  }
+  await requireNetwork(reader, deployment);
+  await requireWalletNetwork(client, deployment);
 }
+
+/** Puts a label on each message an SDK operation needs signed. */
+export const labelled = ({ signatures, toTransaction }: Operation, ...labels: string[]) => ({
+  signatures: signatures.map((wanted, i) => ({ ...wanted, label: labels[i] })),
+  request: toTransaction,
+});
 
 function ConfirmationModal({ id, action, onClose }: { id: number; action: Action; onClose: () => void }) {
   const { addresses } = useWallet();
@@ -105,7 +81,7 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
 
   const quote = useQuery({
     queryKey: ["quote", id, signatures.length],
-    queryFn: () => (action.quote ? action.quote() : estimate(action, signatures)),
+    queryFn: () => (action.quote ? action.quote() : operations.quoteTransaction(reader, action.sender, action.request(signatures))),
     enabled: signed && hash === null && !busy && !uncertain,
     refetchInterval: 20_000,
     gcTime: 0,
@@ -126,11 +102,8 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
     try {
       const client = await getWalletClient(wagmi, { account: next.by, chainId: qmsTestnet.id });
       await requireSameChain(client);
-      const signature = await client.signTypedData({ account: next.by, ...(next.data as object) } as SignTypedDataParameters);
-      const by = await recoverTypedDataAddress({ ...(next.data as object), signature } as RecoverTypedDataAddressParameters);
-      if (!isAddressEqual(by, next.by)) {
-        throw new Error(`The wallet signed with ${shorten(by)}, but ${shorten(next.by)} is needed.`);
-      }
+      const signature = await client.signTypedData({ account: next.by, ...(next.typedData as object) } as SignTypedDataParameters);
+      await operations.requireSigner(next, signature);
       setSignatures((all) => [...all, signature]);
     } catch (error) {
       setProblem(explain(error));

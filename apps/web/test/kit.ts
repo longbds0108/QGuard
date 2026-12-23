@@ -1,13 +1,10 @@
 import { createServer } from "node:http";
 import { createWalletClient, http, parseEther, type Abi, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { factoryAbi } from "../lib/qguard/abi";
-import { readAccount } from "../lib/qguard/account";
-import { createReader, qmsTestnet, type Reader } from "../lib/qguard/chain";
-import type { LiveDeployment } from "../lib/qguard/deployment";
-import type { Explorer } from "../lib/qguard/explorer";
-import { nextStep, prepareStep, reconcileStep, verifyStep, type MigrationPlan, type PlanAsset } from "../lib/qguard/migration";
-import * as typed from "../lib/qguard/typed-data";
+import {
+  createReader, factoryAbi, nextStep, prepareStep, qmsTestnet, readAccount, reconcileStep, typedData as typed,
+  verifyStep, type Explorer, type LiveDeployment, type MigrationPlan, type PlanAsset, type Reader,
+} from "qguard-sdk";
 import { artifact, startChain } from "./chain";
 
 /** One local chain per test file. These stay live after open(). */

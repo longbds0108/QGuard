@@ -1,5 +1,5 @@
 import { isHash } from "viem";
-import { observeTx } from "@/lib/qguard/finality";
+import { observeTx } from "qguard-sdk";
 import { ApiError, handle, reader, requireNetwork } from "@/lib/qguard/server";
 
 export const GET = (_: Request, { params }: { params: Promise<{ hash: string }> }) =>

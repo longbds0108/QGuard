@@ -3,8 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createTestClient, http, type Hex } from "viem";
-import { MULTICALL3 } from "../lib/qguard/chain";
-import type { LiveDeployment } from "../lib/qguard/deployment";
+import { MULTICALL3, type LiveDeployment } from "qguard-sdk";
 
 const root = resolve(import.meta.dirname, "../../..");
 const foundry = join(homedir(), ".foundry/bin");

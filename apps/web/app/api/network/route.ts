@@ -1,5 +1,5 @@
-import { checkNetwork, deployment } from "@/lib/qguard/deployment";
-import { readHeads } from "@/lib/qguard/finality";
+import { checkNetwork, readHeads } from "qguard-sdk";
+import { deployment } from "@/lib/qguard/config";
 import { handle, reader } from "@/lib/qguard/server";
 
 export const GET = () =>

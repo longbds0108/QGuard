@@ -1,21 +1,17 @@
 import { concatHex, encodeFunctionData, keccak256, parseEther, parseUnits, type Address, type Hex } from "viem";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { accountAbi, testTokenAbi } from "../lib/qguard/abi";
-import { cloneCode, isQGuardAccount, readAccount } from "../lib/qguard/account";
-import { createReader } from "../lib/qguard/chain";
-import { explain } from "../lib/qguard/errors";
-import { readHistory } from "../lib/qguard/events";
-import { qmsscan } from "../lib/qguard/explorer";
-import { observeTx, readHeads } from "../lib/qguard/finality";
-import { buildPlan, nextStep, prepareStep, reconcileStep, verifyStep, type PlanAsset } from "../lib/qguard/migration";
-import { buildReport, reportToMarkdown } from "../lib/qguard/report";
-import { scanAccount } from "../lib/qguard/scanner";
+import {
+  accountAbi, buildPlan, buildReport, cloneCode, createReader, explain, isQGuardAccount, nextStep, observeTx,
+  prepareStep, createQmsscan, readAccount, readHeads, readHistory, reconcileStep, reportToMarkdown, scanAccount,
+  testTokenAbi, typedData as typed, verifyStep, type PlanAsset,
+} from "qguard-sdk";
 import { load, update } from "../lib/qguard/storage";
-import * as typed from "../lib/qguard/typed-data";
 import {
   authOf, chain, close, context, createAccount, d, deploy, finalize, funded, mined, native, newKey, noExplorer, open, reader, refresh, replace,
   sendNext, startFaultyRpc, walletOf, write,
 } from "./kit";
+
+const qmsscan = createQmsscan();
 
 /** Every test here failed before the fix it names. See docs/review.md. */
 beforeAll(() => open(8562));

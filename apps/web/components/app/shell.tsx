@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { LogoMark } from "@/components/landing/icons";
 import { GlyphPaint } from "@/components/landing/q-glyph";
-import { networkProblem } from "@/lib/qguard/deployment";
+import { networkProblem } from "qguard-sdk";
 import { site } from "@/lib/site";
 import { ActionProvider } from "./action";
 import { TransactionToasts } from "./finality";

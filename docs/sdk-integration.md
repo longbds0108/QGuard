@@ -1,0 +1,113 @@
+# SDK integration
+
+`qguard-sdk` is the logic of the QGuard app as a package. The app uses the same source, so there is no second copy that could behave differently. It lives in [packages/sdk](../packages/sdk) and is not published on npm.
+
+It needs `viem` 2.58 or later as a peer dependency, and runs in browsers and Node 20 or later. Start with the [README](../packages/sdk/README.md) and the [examples](../packages/sdk/examples).
+
+## Client
+
+`createQGuardClient(options)` only reads. All options are optional:
+
+| Option | Default |
+|---|---|
+| `rpcUrl` | `https://rpc.testnet.qms.finance` |
+| `reader` | A viem public client for `rpcUrl`. Pass your own to use another transport. |
+| `deployment` | The deployment on QMS Testnet, [deployments/19480.json](../deployments/19480.json) |
+| `explorer` | QMSScan, used to find tokens and approvals |
+
+| Group | Method | Returns |
+|---|---|---|
+| `network` | `checkCompatibility()` | Chain ID, genesis and contract code against the manifest, as a `status` |
+| | `verifyChainId()`, `verifyGenesis()` | `true` or `false` |
+| `scanner` | `scanAccount(address, extraTokens?)` | Everything below in one read |
+| | `getAssets`, `getKnownApprovals`, `detectKeyExposure` | One part, with the coverage where it matters |
+| | `getScanCoverage(address)` | What could and could not be read |
+| `account` | `getAccount(address)` | Key, epoch, nonce, guardians, freeze state |
+| | `getNonce`, `getKeyEpoch`, `getValidator` | One part |
+| | `predictAccountAddress(setup, salt)` | The address before it exists. Send nothing to it yet. |
+| `migration` | `createMigrationPlan({ source, destination, assets })` | A plan made at one block. Valid for 24 hours. |
+| | `simulateMigration(plan)`, `estimateMigrationFee(plan)` | Whether each transfer would work, and the highest fee |
+| | `resumeMigration(plan)` | The plan brought up to date from the chain, and the `next` transfer |
+| | `verifyMigration(plan)` | The same, with `verified` |
+| | `exportMigrationReport(progress)` | The report as an object, JSON and Markdown |
+| `finality` | `getFinalizedBlock()` | The finalized head |
+| | `getTransactionStatus(hash)` | Pending, awaiting finality, final, reverted, unknown |
+| | `waitForFinality(hash, options?)` | Waits until it is final. Check `state`: a reverted transaction can be final too. |
+| | `verifyCanonicalReceipt(hash)` | Whether the receipt is in the finalized chain |
+
+An empty list or a missing balance means nothing without the coverage. `null` is always "could not be read", never zero.
+
+## Actions
+
+`createQGuardActions(client)` prepares changes. Every method checks the network first and returns an unsigned `Operation`:
+
+```ts
+interface Operation {
+  name: string;
+  account: Address;
+  signatures: { by: Address; typedData: unknown }[];
+  toTransaction(signatures): { to, data, value };
+}
+```
+
+| Method | Signatures needed | Who may send it |
+|---|---|---|
+| `createAccount(setup, salt?)` | The new key, as proof that it is held | Anyone |
+| `executeSignedCall(account, { target, value, data })` | Current key | Anyone |
+| `rotateValidator(account, newSigner)` | Current key, then new key | Anyone |
+| `updateGuardians(account, { guardians, threshold })` | Current key | Anyone |
+| `freezeAccount(account)`, `unfreezeAccount(account)` | Current key | Anyone |
+| the same with `"guardian"` | None | A guardian. Counts as one vote. |
+| `proposeRecovery(account, newSigner)`, `approveRecovery(account, id)` | None | A guardian |
+| `cancelRecovery(account, id)` | Current key | Anyone |
+| the same with `"guardian"` | None | A guardian. Counts as one vote. |
+| `finalizeRecovery(account, id)` | None | Anyone, after the delay |
+
+`prepareTransaction(operation, from, signatures)` checks who signed, simulates the call and adds gas, fees and nonce. `prepareTransfer(plan)` does the same for the next transfer of a plan.
+
+`rotateValidator` changes the ECDSA key. Another validator contract cannot be chosen here, because none exists.
+
+`proposeRecovery` cannot check that anyone holds the new key. Confirm the address with its owner first.
+
+## Sending safely
+
+The wallet sends, so the SDK cannot stop an application from sending twice. These rules do:
+
+1. Save the plan with `askedStep` **before** asking the wallet, and with `sentStep` after it answers.
+2. After any error, call `resumeMigration` with the saved plan. It looks for the transfer on chain, also under a nonce the wallet chose itself.
+3. Treat only an error for which `provesNothingSent(explain(error))` is true as "not sent". A timeout or a lost connection proves nothing.
+4. Offer a transfer again only when a step is `resendable`, and only after a person checked the wallet's own history.
+5. Call `requireWalletNetwork(wallet, deployment)` before asking for a signature. A wallet uses its own endpoint, which could be on another network with the same chain ID.
+
+[migrate.ts](../packages/sdk/examples/migrate.ts) follows all but the fourth, which needs a person.
+
+## Errors
+
+The methods above reject only with a `QGuardError`. Decide on `code`; the message is written for people and can change. The original error is in `cause`.
+
+| Code | Meaning |
+|---|---|
+| `INVALID_INPUT` | An address or value cannot be used |
+| `NOT_DEPLOYED`, `WRONG_CHAIN`, `GENESIS_MISMATCH`, `CODE_MISMATCH` | This is not the network or the contracts of the manifest. A testnet restart shows up as `GENESIS_MISMATCH`. |
+| `RPC_UNREACHABLE`, `RATE_LIMITED` | The endpoint failed. Says nothing about the chain. |
+| `NOT_A_QGUARD_ACCOUNT`, `UNSUPPORTED_VALIDATOR` | The account is not one this SDK can work with |
+| `PLAN_REJECTED` | The plan expired, is blocked, or no longer fits the balance |
+| `SIGNATURE_MISSING`, `WRONG_SIGNER` | Signatures do not match the operation |
+| `REJECTED_BY_USER`, `INSUFFICIENT_FUNDS`, `UNSUPPORTED_TRANSACTION` | Refused before anything was sent |
+| `CONTRACT_REJECTED` | The contract refused. `contractError` has the name of its error. |
+| `TIMEOUT` | Not final yet. Never a reason to send again. |
+| `UNKNOWN` | Anything else |
+
+## Lower-level parts
+
+The functions behind these methods are exported too, for example `scanAccount`, `buildPlan`, `reconcileStep`, `observeTx`, the ABIs (`accountAbi`, `factoryAbi`, `testTokenAbi`), and the namespaces `operations` and `typedData`. The app uses them directly. They may throw viem errors; `toQGuardError` converts those.
+
+## Tests and publishing
+
+```bash
+npm test -w qguard-sdk
+```
+
+This builds the package and tests the build against the real contracts on a local chain: account creation, migration with a crash in between, key replacement, freeze, recovery, and error codes. The tests also compare the ABIs and addresses with the compiled contracts and the manifest, and check that the SDK never called a method that signs or sends.
+
+`"private": true` in the package file blocks publishing by accident. Remove it only when the owner decides to publish.

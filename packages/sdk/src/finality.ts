@@ -1,5 +1,6 @@
 import { TransactionNotFoundError, TransactionReceiptNotFoundError, type Hex, type TransactionReceipt } from "viem";
-import type { Reader } from "./chain";
+import type { Reader } from "./chain.ts";
+import { QGuardError } from "./errors.ts";
 
 /**
  * Where a transaction stands. Success and finality are separate facts: a
@@ -101,5 +102,32 @@ export async function observeTx(reader: Reader, hash: Hex): Promise<TxObservatio
       ...base, state: "UNKNOWN",
       detail: `The network could not be read: ${error instanceof Error ? error.message.split("\n")[0] : error}`,
     };
+  }
+}
+
+export interface WaitOptions {
+  /** Milliseconds. Finality took up to 80 seconds in tests, and can pause for longer. */
+  timeout?: number;
+  pollingInterval?: number;
+  signal?: AbortSignal;
+}
+
+/**
+ * Waits until a transaction is final, whether it succeeded or reverted: check
+ * `state`. A TIMEOUT error means only that this is not known yet, so never send
+ * again because of one.
+ */
+export async function waitForFinality(
+  reader: Reader, hash: Hex, { timeout = 300_000, pollingInterval = 4_000, signal }: WaitOptions = {},
+): Promise<TxObservation> {
+  const end = Date.now() + timeout;
+  for (;;) {
+    signal?.throwIfAborted();
+    const seen = await observeTx(reader, hash);
+    if (seen.state === "FINALIZED_SUCCESS" || seen.state === "FINALIZED_REVERTED") return seen;
+    if (Date.now() + pollingInterval > end) {
+      throw new QGuardError("TIMEOUT", `Not final after ${Math.round(timeout / 1000)} seconds. Last seen: ${seen.detail}`);
+    }
+    await new Promise((done) => setTimeout(done, pollingInterval));
   }
 }

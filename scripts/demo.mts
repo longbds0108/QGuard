@@ -19,16 +19,11 @@ import {
   type Address, type BaseError, type ContractFunctionRevertedError, type Hex, type TransactionReceipt,
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { accountAbi, factoryAbi, testTokenAbi } from "../apps/web/lib/qguard/abi";
-import { readAccount } from "../apps/web/lib/qguard/account";
-import { createReader, qmsTestnet } from "../apps/web/lib/qguard/chain";
-import { checkNetwork, isLive, type Deployment, type LiveDeployment } from "../apps/web/lib/qguard/deployment";
-import { qmsscan, rpcExplorer } from "../apps/web/lib/qguard/explorer";
-import { observeTx } from "../apps/web/lib/qguard/finality";
-import { buildPlan, nextStep, prepareStep, quoteFees, reconcileStep, verifyStep, type MigrationPlan } from "../apps/web/lib/qguard/migration";
-import { buildReport } from "../apps/web/lib/qguard/report";
-import { scanAccount } from "../apps/web/lib/qguard/scanner";
-import * as typed from "../apps/web/lib/qguard/typed-data";
+import {
+  accountAbi, buildPlan, buildReport, checkNetwork, createReader, factoryAbi, isLive, nextStep, observeTx,
+  prepareStep, qmsscan, qmsTestnet, quoteFees, readAccount, reconcileStep, rpcExplorer, scanAccount, testTokenAbi,
+  typedData as typed, verifyStep, type Deployment, type LiveDeployment, type MigrationPlan,
+} from "../packages/sdk/src/index";
 import { startChain } from "../apps/web/test/chain";
 
 const root = resolve(import.meta.dirname, "..");

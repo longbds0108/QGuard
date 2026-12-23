@@ -1,0 +1,14 @@
+# Limitations
+
+- QMS Testnet only. Not audited. Not for real assets.
+- Accounts use ECDSA and are not quantum-resistant. QGuard makes the key replaceable; it does not provide a post-quantum key.
+- Not an ERC-4337 or ERC-7579 account. The wallet that sends a transaction pays its gas.
+- Moves native QMS and standard ERC-20 tokens. NFTs, staking, liquidity, debt and contract roles are not moved. Tokens that charge on transfer or change balances on their own are refused.
+- Approvals are found through QMSScan events and read again from the RPC. Approvals in contracts that do not follow these standards are not found.
+- "Not observed" for key exposure covers QMS Testnet only. Other networks and signed messages are not checked.
+- Evidence is read from an RPC endpoint. Anyone can check it again, but it is not an independent cryptographic proof.
+- The public RPC answers log queries for 100 blocks at a time, so older history depends on QMSScan.
+- Only browser wallets are supported. WalletConnect is not.
+- Plans and sent transactions are remembered by one browser. The chain has the rest.
+- A testnet restart removes accounts and history. The app stops sending when the genesis hash changes.
+- Browser tests run in Chromium with a test wallet. Safari, Firefox, real phones and real wallets have not been tested.

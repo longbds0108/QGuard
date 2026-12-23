@@ -7,7 +7,7 @@ import { encodeFunctionData, erc20Abi, isAddressEqual, parseUnits, type Address 
 import { testTokenAbi } from "@/lib/qguard/abi";
 import { explain, isEndpointFailure } from "@/lib/qguard/errors";
 import { formatAmount } from "@/lib/qguard/format";
-import type { TokenAsset } from "@/lib/qguard/scanner";
+import { absentMeansZero, type TokenAsset } from "@/lib/qguard/scanner";
 import { useAction } from "./action";
 import { AccountSelector } from "./account-bits";
 import { StepBadge } from "./migration-status";
@@ -46,9 +46,7 @@ export function Assets() {
     if (!token) return { text: scan.data.native === null ? "Unknown" : formatAmount(scan.data.native, 18), held: scan.data.native !== 0n };
     const found = scan.data.tokens.find((t) => t.address === token);
     if (found) return { text: tokenAmount(found), held: found.balance !== 0n };
-    // The other scan found this token. Its absence here means zero only if this scan's list is complete.
-    const complete = scan.data.coverage.some(({ item, status }) => item === "ERC-20 balances" && status === "complete");
-    return { text: complete ? "0" : "Unknown", held: false };
+    return { text: absentMeansZero(scan.data) ? "0" : "Unknown", held: false };
   };
   const tokens = new Map<Address, TokenAsset>();
   [...(source.data?.tokens ?? []), ...(account.data?.tokens ?? [])].forEach((token) => tokens.set(token.address, token));

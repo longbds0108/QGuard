@@ -319,6 +319,10 @@ export async function scanAccount({
   return scan;
 }
 
+/** A token that is not in the list has a zero balance only if the whole list could be read. */
+export const absentMeansZero = ({ coverage }: Pick<Scan, "coverage">) =>
+  coverage.some(({ item, status }) => item === "ERC-20 balances" && status === "complete");
+
 export function findingsFor(scan: Scan): Finding[] {
   const findings: Finding[] = [];
   if (scan.accountType === "eoa" || scan.accountType === "delegated") {

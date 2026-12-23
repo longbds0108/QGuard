@@ -8,7 +8,7 @@ import {
   askedStep, gasReserve, nextStep, planId, planStatus, reconcileStep, reopenedStep, sentStep, settleStep, spendable, verifyStep,
   type MigrationPlan, type StepStatus,
 } from "../lib/qguard/migration";
-import { classifyCode, findingsFor, type Scan } from "../lib/qguard/scanner";
+import { absentMeansZero, classifyCode, findingsFor, type Scan } from "../lib/qguard/scanner";
 
 const A = "0x00000000000000000000000000000000000000aa" as Address;
 const B = "0x00000000000000000000000000000000000000bb" as Address;
@@ -170,6 +170,13 @@ describe("scanner rules", () => {
     expect(classifyCode("0x", notDeployed).type).toBe("eoa");
     expect(classifyCode(`0xef0100${B.slice(2)}`, notDeployed)).toEqual({ type: "delegated", delegate: B });
     expect(classifyCode("0x6001", notDeployed).type).toBe("contract");
+  });
+  it("does not read a token missing from an incomplete list as zero", () => {
+    const list = (status: "complete" | "partial" | "unavailable") => ({ coverage: [{ item: "ERC-20 balances", status, detail: "" }] }) as unknown as Scan;
+    expect(absentMeansZero(list("complete"))).toBe(true);
+    expect(absentMeansZero(list("partial"))).toBe(false);
+    expect(absentMeansZero(list("unavailable"))).toBe(false);
+    expect(absentMeansZero({ coverage: [] })).toBe(false);
   });
   it("UI-02: an unread balance is reported as unknown", () => {
     const scan = {

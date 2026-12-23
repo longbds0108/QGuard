@@ -43,7 +43,9 @@ QGuard never holds assets. A migration is a set of ordinary transfers from the w
 | `finality` | Tells mined, finalized, reverted, reorganized and unknown apart |
 | `report` | JSON and Markdown report |
 
-A read that fails is shown as unknown, never as zero. A transfer whose hash was lost is found again by its nonce before anything is sent a second time.
+A read that fails is shown as unknown, never as zero. A transfer whose hash was lost is searched for on chain, also under a nonce the wallet chose, before anything is sent a second time.
+
+The API checks the chain ID, genesis hash and code before it answers from the deployment manifest, and returns 503 after a testnet restart.
 
 Plans, account addresses and transaction hashes stay in the browser. The HTTP API is read-only and stores nothing.
 

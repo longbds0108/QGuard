@@ -1,0 +1,190 @@
+{
+  "environment": {
+    "network": "QMS Testnet",
+    "rpc": "https://rpc.testnet.qms.finance",
+    "chainId": 19480,
+    "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
+    "client": "Geth/v10.0.0/drpc",
+    "commit": "10021b1",
+    "machine": "Apple M1, 8 GB, darwin arm64",
+    "node": "v24.18.0",
+    "startedAt": "2026-12-23T13:09:00.588Z",
+    "finishedAt": "2026-12-23T13:10:33.647Z"
+  },
+  "note": "Read-only requests from one computer and one connection. Reads ran while finality was sampled, without retries.",
+  "finality": {
+    "samples": 42,
+    "failed": 0,
+    "seconds": 90,
+    "fromBlock": "201246",
+    "toBlock": "201260",
+    "finalizedBehindLatestBlocks": {
+      "min": 2,
+      "median": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "finalizedBehindLatestSeconds": {
+      "min": 5,
+      "median": 13,
+      "p95": 38,
+      "max": 49
+    }
+  },
+  "blockTimes": {
+    "spans": [
+      {
+        "from": "201146",
+        "to": "201246",
+        "averageSeconds": 12.26
+      },
+      {
+        "from": "200246",
+        "to": "201246",
+        "averageSeconds": 10.09
+      },
+      {
+        "from": "191246",
+        "to": "201246",
+        "averageSeconds": 9.99
+      },
+      {
+        "from": "101246",
+        "to": "201246",
+        "averageSeconds": 10.01
+      }
+    ],
+    "gapsBetweenLast60Blocks": {
+      "min": 1,
+      "median": 8,
+      "p95": 31,
+      "max": 69
+    }
+  },
+  "operations": [
+    {
+      "label": "eth_blockNumber",
+      "runs": 20,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 90,
+        "median": 103,
+        "p95": 190,
+        "max": 236
+      }
+    },
+    {
+      "label": "Network check before a write",
+      "runs": 8,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 213,
+        "median": 233,
+        "p95": 463,
+        "max": 463
+      }
+    },
+    {
+      "label": "Read one smart account",
+      "runs": 8,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 490,
+        "median": 504,
+        "p95": 526,
+        "max": 526
+      }
+    },
+    {
+      "label": "Observe one transaction",
+      "runs": 8,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 303,
+        "median": 323,
+        "p95": 461,
+        "max": 461
+      }
+    },
+    {
+      "label": "Resume and verify one transfer",
+      "runs": 6,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 857,
+        "median": 1087,
+        "p95": 1422,
+        "max": 1422
+      }
+    },
+    {
+      "label": "Find a transfer whose hash was lost",
+      "runs": 3,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 2181,
+        "median": 2813,
+        "p95": 3304,
+        "max": 3304
+      }
+    },
+    {
+      "label": "Scan the source wallet",
+      "runs": 5,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 990,
+        "median": 1007,
+        "p95": 1549,
+        "max": 1549
+      }
+    },
+    {
+      "label": "Read the account's history",
+      "runs": 5,
+      "failed": 0,
+      "errors": [],
+      "milliseconds": {
+        "min": 369,
+        "median": 440,
+        "p95": 448,
+        "max": 448
+      }
+    }
+  ],
+  "migrationAmounts": [
+    {
+      "asset": "QTA",
+      "planned": "100000000000000000000",
+      "arrived": "100000000000000000000",
+      "difference": "0",
+      "verdict": "verified"
+    },
+    {
+      "asset": "QTB",
+      "planned": "25500000",
+      "arrived": "25500000",
+      "difference": "0",
+      "verdict": "verified"
+    },
+    {
+      "asset": "QMS",
+      "planned": "30000000000000000",
+      "arrived": "30000000000000000",
+      "difference": "0",
+      "verdict": "verified"
+    }
+  ],
+  "explorer": {
+    "indexedTo": "201260",
+    "latest": "201261",
+    "behindBlocks": 1
+  }
+}

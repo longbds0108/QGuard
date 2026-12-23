@@ -10,6 +10,8 @@ What was run, where, and how to check it. Transactions and test results here com
 | [recovery-case-01.json](recovery-case-01.json) | Freeze, guardian approvals, a real 10-minute delay, new key | QMS Testnet |
 | [transactions.json](transactions.json) | Every demo transaction with gas and fee | QMS Testnet |
 | [finality-observations.csv](finality-observations.csv) | Seconds from sending to mined and to finalized | QMS Testnet |
+| [run-02/](run-02/) | The same demo a second time, after the fixes in [the review](../docs/review.md) | QMS Testnet |
+| [network-benchmark.json](network-benchmark.json) | Read latency, finality lag and block times | QMS Testnet |
 | [preflight.txt](preflight.txt) | Network checks made before building | QMS Testnet |
 | [test-results.txt](test-results.txt) | Contract, unit and browser test output | Local chain |
 | [gas-snapshot.txt](gas-snapshot.txt) | Gas per operation | Local EVM |
@@ -49,14 +51,11 @@ IDs come from the project's test plan. Contract tests carry the ID in their name
 | Remaining approvals | MIG-07 | Scanner test in `chain.test.ts`, testnet demo |
 | Finality | FIN-01 to FIN-04 | `logic.test.ts` |
 | Interface | UI-01 to UI-03 | `app.spec.ts`, `logic.test.ts`, `chain.test.ts` |
-| Network | QMS-01, 02, 05, 06, 08 to 11, 13 to 15 | `logic.test.ts`, `chain.test.ts`, contract tests |
+| Network | QMS-01 to 03, 05 to 15 | `logic.test.ts`, `chain.test.ts`, `regression.test.ts`, contract tests |
 
 Not covered by a dedicated test:
 
 | ID | State |
 |---|---|
-| QMS-03 rate limits | The error message is tested. Retry with backoff is configured but not tested |
 | QMS-04 blob transactions | QGuard never sends them. Not tested |
-| QMS-07 safe and finalized | The app reads `finalized` and never uses `safe`. Not tested |
-| QMS-12 uneven block times | Recovery uses timestamps, and the delay boundary is fuzzed. Uneven blocks are not simulated |
 | QMS-16 own node | QGuard runs no node, so reports always say `RPC_OBSERVED` |

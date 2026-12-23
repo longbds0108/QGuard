@@ -1,0 +1,11 @@
+{
+  "ML-DSA: one Keccak permutation, serves up to four streams": "89216",
+  "ML-DSA: one NTT": "89999",
+  "ML-DSA: one inverse NTT": "104652",
+  "ML-DSA: prepared key, bytes": "15424",
+  "ML-DSA: verify from a prepared key": "2625859",
+  "ML-DSA: verify from the 1,312-byte key": "5772971",
+  "SLH-DSA: verify": "1987064",
+  "hash of 102 bytes, Keccak opcode, with a bare loop": "119",
+  "hash of 102 bytes, SHA-256 precompile, with a bare loop": "294"
+}

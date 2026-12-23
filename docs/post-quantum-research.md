@@ -1,15 +1,17 @@
 # Post-quantum validator research
 
-State on 2026-12-23. Nothing described here is deployed, and QGuard accounts still use ECDSA.
+State on 2026-12-24. Nothing described here is deployed, no post-quantum validator is active, and QGuard accounts still use ECDSA.
 
 ## Result
 
 | Question | Answer |
 |---|---|
 | Can a QMS Testnet account use a post-quantum key natively? | **BLOCKED.** QMS says there is no way to upgrade an account on this testnet. |
-| Does QMS have a precompile that checks post-quantum signatures? | **BLOCKED.** None is documented, and none answered at the candidate addresses. The white paper names one as a possible direction. |
+| Does QMS have a precompile that checks post-quantum signatures? | **BLOCKED.** None is documented, and none exists at the 32 addresses checked. The white paper names one as a possible direction. |
 | Can a contract on QMS check a real ML-DSA or SLH-DSA signature? | **Yes, tested.** QMS nodes accepted valid signatures and refused broken ones, in read-only calls. |
 | Does the QGuard account accept such a validator without changes? | **Yes, tested locally** with the unmodified account contract. |
+| Has a post-quantum signature been checked in a real QMS transaction? | **No.** See [simulation and transaction](#simulation-and-transaction). |
+| Can the check become cheaper? | **Yes**, see [what would make it cheaper](#what-would-make-it-cheaper). The large step needs a precompile. |
 | Would the account then be quantum-resistant? | **No.** Guardians still use ECDSA and can replace the key. See [what is missing](#what-is-missing). |
 
 Post-quantum finality is a different thing. QMS finalizers sign blocks with ML-DSA-44 and Ed25519 together. That protects which blocks are final, not who may spend from an account.
@@ -20,7 +22,14 @@ Post-quantum finality is a different thing. QMS finalizers sign blocks with ML-D
 - The white paper, section 6.3, describes the way QGuard takes: "A smart account whose code requires a PQ signature on every transaction is effectively a PQ-secure wallet, even if the execution layer offers only non-PQ signatures for transactions." It adds that such a check costs much more in a contract than a native one.
 - The same section says QMS plans to freeze accounts that were not upgraded, once wallets, bridges and exchanges support post-quantum accounts. No date is given.
 - Section 10.2 lists a precompile for post-quantum signatures among possible directions, without an address, format or date.
-- Addresses `0x12` to `0x17`, `0x101` and `0x102` hold no code and return nothing. Drafts for Ethereum propose some of them: [EIP-8051](https://eips.ethereum.org/EIPS/eip-8051) and [EIP-8355](https://eips.ethereum.org/EIPS/eip-8355) for ML-DSA, [EIP-8052](https://eips.ethereum.org/EIPS/eip-8052) for Falcon.
+- No precompile exists at `0x12` to `0x2f`, `0x101` and `0x102` ([data](../evidence/pq-research/precompiles.json)). Calling each of them costs what an empty address costs, while SHA-256 and P-256, the controls, stood out at once. The range includes the addresses that these Ethereum drafts propose:
+
+| Draft | Covers | Address | Price |
+|---|---|---|---:|
+| [EIP-8355](https://eips.ethereum.org/EIPS/eip-8355) | ML-DSA-44, 65, 87 | `0x12` to `0x14` | 6,500, 9,000, 13,500 gas, plus 6 per word |
+| [EIP-8051](https://eips.ethereum.org/EIPS/eip-8051) | ML-DSA-65, 87. Not 44 | `0x25`, `0x26` | 17,000, 27,000 gas |
+| [EIP-8052](https://eips.ethereum.org/EIPS/eip-8052) | Falcon-512 | Not fixed | 3,000 gas |
+
 - The EVM is at the Osaka level, tested with the `CLZ` instruction. A block holds 36 million gas; one transaction at most 16.8 million (EIP-7825).
 - ERC-4337 EntryPoint v0.7 has code on QMS Testnet; v0.6, v0.8 and v0.9 do not. No official validator interface or ERC-7579 module for QMS was found.
 
@@ -45,7 +54,7 @@ Both are finished NIST standards. ML-DSA-44 is what the QMS finalizers use.
 
 ### Tests
 
-25 tests ([output](../evidence/pq-research/tests.txt)), with keys and signatures from OpenSSL, a separate implementation:
+25 tests of the validator ([output](../evidence/pq-research/tests.txt)), with keys and signatures from OpenSSL, a separate implementation:
 
 - NIST's own cases for both schemes, 29 in total, give the expected result
 - The account moves from ECDSA to the hybrid key and spends with it
@@ -80,6 +89,57 @@ Local EVM, calldata included, one signature each. Another SLH-DSA signature move
 | Installing the key | 73,446 | 5,930,928 | 2,310,630 |
 
 All of them fit into one transaction. On this EVM the hash-based scheme is the cheaper one, because SHA-256 has a precompile and ML-DSA needs SHAKE, which has none.
+
+### Simulation and transaction
+
+The numbers above come from two different sources. Neither is a post-quantum transaction on QMS Testnet, and none has been sent.
+
+| | `eth_call` on QMS nodes | Transaction on a local chain | Transaction on QMS Testnet |
+|---|---|---|---|
+| Done for post-quantum signatures | Yes | Yes | **No** |
+| Shows that QMS nodes run the check correctly | Yes | No | – |
+| Includes calldata and base cost | No | Yes | – |
+| Changes state, pays a fee, becomes final | No | Only locally | – |
+| What is needed | Nothing | Nothing | Deploying an unaudited validator |
+
+At the 0.1 gwei per gas that the testnet demos paid, a transfer would cost about 0.0006 QMS with ML-DSA-44 and 0.0002 QMS with SLH-DSA. That is a calculation. How well such a large transaction gets into a block has not been measured.
+
+## What would make it cheaper
+
+### Where the gas goes now
+
+Measured on the libraries used here, local EVM ([test](../research/pq/test/Breakdown.t.sol), [numbers](../research/pq/snapshots/breakdown.json)).
+
+| ML-DSA-44 | Gas |
+|---|---:|
+| Verify from the 1,312-byte key | 5,770,079 |
+| Verify from a prepared key | 2,622,967 |
+| of which 9 Keccak permutations at 89,216 | about 803,000 |
+| of which 5 NTTs at 89,999 and 4 inverse at 104,652 | about 869,000 |
+
+The counts of 9 and 5 + 4 follow from FIPS 204 for a short message; the prices are measured. The rest is unpacking, multiplying and reading the key.
+
+| SLH-DSA-SHA2-128s | Gas |
+|---|---:|
+| Verify, one signature | 1,954,112 |
+| SHA-256 calls in it | 2,130 |
+| Average per call | 917 |
+| The same hash in a bare loop | 294 |
+
+So about two thirds of the SLH-DSA cost is Solidity code around the hash, not the hash. The bare loop puts a floor of roughly 630,000 gas under any SHA-256 version, before calldata.
+
+### Options
+
+| Option | Effect | Price | Status |
+|---|---|---|---|
+| Prepare the ML-DSA key once | 5.89 to 2.80 million per transfer | 7.8 million once per key; pays off after 3 transfers | Measured |
+| A tighter SLH-DSA verifier | At most about 3 times cheaper | New low-level code that needs its own audit | Estimated from the floor above |
+| A tighter ML-DSA verifier | [Fireblocks](https://www.fireblocks.com/blog/post-quantum-signatures-ethereum-cheaper-gas) reports 1.23 million for a verification with a prepared key | 4.11 million once per key. [Research code](https://github.com/fireblocks-labs/evm-ml-dsa-verifier), not audited | **Their number, not verified by us** |
+| Keccak instead of SHA-256 or SHAKE | The same hash costs 119 gas instead of 294 | No longer the NIST standard, so standard tools and hardware cannot sign | Rejected |
+| Smaller SLH-DSA sets, draft [SP 800-230](https://csrc.nist.gov/pubs/sp/800/230/ipd) | [Reported](https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165) 142,000 gas and 3,856 bytes for SHA2-128-24 | A key may sign 2^24 times at most, and one signature takes about a billion hashes. NIST calls it not approved for general use | Not verified by us; wait for the final version |
+| A precompile as in EIP-8355 | About 7,000 gas for the check, some 130,000 for a transfer with calldata | A change to the QMS protocol | Calculated from the draft |
+
+**Conclusion.** Better contract code can lower the cost to around one million gas, some ten times an ECDSA transfer. Only a precompile makes it ordinary. Speed is not what blocks a deployment, though: the points under [what is missing](#what-is-missing) are.
 
 ## Design questions
 

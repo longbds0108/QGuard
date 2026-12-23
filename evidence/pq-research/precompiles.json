@@ -1,0 +1,332 @@
+{
+  "environment": {
+    "network": "QMS Testnet",
+    "rpc": "https://rpc.testnet.qms.finance",
+    "chainId": 19480,
+    "block": "202972",
+    "at": "2026-12-23T18:01:10.571Z",
+    "commit": "7c33bcd-dirty"
+  },
+  "input": "160 zero bytes",
+  "gasOfAnEmptyAddress": 2713,
+  "somethingAnswersAt": [
+    "0x0000000000000000000000000000000000000101"
+  ],
+  "results": [
+    {
+      "address": "0x0000000000000000000000000000000000000002",
+      "draft": null,
+      "note": "control: SHA-256",
+      "code": "0x",
+      "ok": true,
+      "returned": "0xb393978842a0fa3d3e1470196f098f473f9678e72463cb65ec4ab5581856c2e4",
+      "gas": 455
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000100",
+      "draft": null,
+      "note": "control: P-256",
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 7113
+    },
+    {
+      "address": "0x0000000000000000000000000000000000dead01",
+      "draft": null,
+      "note": "control: empty address",
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000012",
+      "draft": "EIP-8355 ML-DSA-44",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000013",
+      "draft": "EIP-8355 ML-DSA-65",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000014",
+      "draft": "EIP-8355 ML-DSA-87",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000015",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000016",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000017",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000018",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000019",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001a",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001b",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001c",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001d",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001e",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001f",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000020",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000021",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000022",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000023",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000024",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000025",
+      "draft": "EIP-8051 ML-DSA-65",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000026",
+      "draft": "EIP-8051 ML-DSA-87",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000027",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000028",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000029",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002a",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002b",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002c",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002d",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002e",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002f",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000101",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 213
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000102",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    }
+  ]
+}

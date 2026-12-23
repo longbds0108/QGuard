@@ -5,12 +5,14 @@ Not deployed, not audited, and not used by the app. Read [the findings](../../do
 ```bash
 forge test                          # needs Node 24.8 or later: OpenSSL makes the signatures
 npx tsx scripts/on-qms.mts 5        # after forge build; asks QMS Testnet, sends no transaction
+npx tsx scripts/probe-precompiles.mts   # looks for a post-quantum precompile on QMS, read-only
 ```
 
 | Folder | Content |
 |---|---|
 | `src/HybridValidator.sol` | ECDSA and one post-quantum scheme, both required |
 | `test/` | Tests with the QGuard account from `contracts/src`, and NIST's cases |
+| `test/Breakdown.t.sol` | Where the gas of a check goes, with the numbers in `snapshots/breakdown.json` |
 | `scripts/sign.mjs` | Throwaway keys and real signatures from OpenSSL. Keys stay in `cache/`, outside Git. |
 | `scripts/vectors.py` | How `test/vectors` was taken from NIST's files |
 | `vendor/` | Signature checks by SKALE, MIT license, unchanged |

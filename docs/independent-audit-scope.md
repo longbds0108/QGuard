@@ -75,7 +75,7 @@ Results with commit, tools and output: [evidence/security](../evidence/security)
 | Check | Covers |
 |---|---|
 | Foundry tests, fuzzing, invariants | All contracts |
-| Echidna 2.4.0 | The same invariants with a second fuzzer |
+| Echidna 2.4.0 | The same invariants with a second fuzzer. Each run also has to find a planted bug in a copy. |
 | Slither 0.11.6 | Contracts |
 | Semgrep 1.190.0 | Contracts, TypeScript, Python, CI |
 | Gitleaks 8.30.1 | The whole Git history |
@@ -93,6 +93,8 @@ No high finding. Each remaining one was read:
 | `reentrancy-events`, low | `AccountFactory.createAccount` | The call goes to the account just made, which calls nobody. Only an event follows. |
 | `timestamp`, low, four times | Deadlines, delays, expiry | Intended. See the assumption above. |
 | `assembly`, `low-level-calls`, informational | `QGuardAccount._call` | The account has to call any address, and passes on the target's error. |
+
+Slither could not analyze the three functions of OpenZeppelin's `ReentrancyGuardTransient`, which use transient storage. What it says about reentrancy is therefore incomplete. The tests cover reentrancy with contracts that try it.
 
 ## Questions worth an auditor's time
 

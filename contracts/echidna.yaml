@@ -5,4 +5,33 @@ seqLen: 60
 shrinkLimit: 2000
 workers: 3
 format: text
-cryticArgs: ["--foundry-out-directory", "out"]
+cryticArgs: ["--foundry-out-directory", "out", "--foundry-compile-all"]
+# Echidna does not read targetContract and targetSelector. Without the lines
+# below it calls only the invariants themselves, and everything passes.
+allContracts: true
+filterBlacklist: false
+filterFunctions:
+  - "AccountInvariantTest.invariant_policyIsNeverViolated()"
+  - "AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls()"
+  - "AccountInvariantTest.invariant_nonceCountsOwnerOperations()"
+  - "AccountInvariantTest.invariant_epochMovesOncePerKeyChange()"
+  - "AccountInvariantTest.invariant_guardianSetIsAlwaysUsable()"
+  - "AccountInvariantTest.invariant_codeAndIdentityAreFixed()"
+  - "Handler.execute(uint256,uint96)"
+  - "Handler.executeBatch(uint256,uint96,uint96)"
+  - "Handler.rotate(uint256,uint256)"
+  - "Handler.freezeByOwner(uint256,bool)"
+  - "Handler.changeGuardians(uint256,uint256)"
+  - "Handler.cancelByOwner(uint256,uint256)"
+  - "Handler.approveValidator(uint256)"
+  - "Handler.freezeByGuardian(uint256,bool)"
+  - "Handler.strangerActs(address,bool,uint256)"
+  - "Handler.propose(uint256,uint256)"
+  - "Handler.approve(uint256,uint256)"
+  - "Handler.cancelByGuardian(uint256,uint256)"
+  - "Handler.recover(uint256)"
+  - "Handler.pass(uint256)"
+# The default moves the clock up to a week per call, past every delay.
+# Handler.pass() moves it by hours.
+maxTimeDelay: 60
+maxBlockDelay: 5

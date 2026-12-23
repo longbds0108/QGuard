@@ -9,7 +9,7 @@ import { createReader, qmsTestnet } from "@/lib/qguard/chain";
 import { checkNetwork, deployment, identityOf, isLive } from "@/lib/qguard/deployment";
 import { accountsCreatedBy, readHistory, readProposals } from "@/lib/qguard/events";
 import { qmsscan, rpcExplorer } from "@/lib/qguard/explorer";
-import { observeTx, readHeads, type TxState } from "@/lib/qguard/finality";
+import { observeTx, readHeads, type TxObservation, type TxState } from "@/lib/qguard/finality";
 import { scanAccount } from "@/lib/qguard/scanner";
 import * as storage from "@/lib/qguard/storage";
 
@@ -200,13 +200,15 @@ export function useAccounts() {
 }
 
 const settledStates: TxState[] = ["FINALIZED_SUCCESS", "FINALIZED_REVERTED"];
-export const useObservation = (hash: Hex | null) =>
-  useRead({
-    queryKey: ["tx", hash],
-    queryFn: () => observeTx(reader, hash!),
-    enabled: hash !== null,
-    refetchInterval: (query) => (query.state.data && settledStates.includes(query.state.data.state) ? POLL_MS * 5 : POLL_MS),
-  });
+/** One definition, so a table of transactions and a single one share the same reads. */
+export const observationQuery = (hash: Hex | null) => ({
+  queryKey: ["tx", hash],
+  queryFn: () => observeTx(reader, hash!),
+  enabled: hash !== null,
+  refetchInterval: (query: { state: { data?: TxObservation } }) =>
+    query.state.data && settledStates.includes(query.state.data.state) ? POLL_MS * 5 : POLL_MS,
+});
+export const useObservation = (hash: Hex | null) => useRead(observationQuery(hash));
 
 /** Everything an account shows, read again. Called when a transaction lands. */
 export const refreshAll = () => queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== "tx" });

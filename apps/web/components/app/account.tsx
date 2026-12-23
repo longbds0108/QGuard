@@ -1,17 +1,19 @@
 "use client";
 
+import { ExternalLink, KeyRound, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { encodeFunctionData, erc20Abi, isAddressEqual, toHex, type Address, type Hex } from "viem";
 import { accountAbi, factoryAbi } from "@/lib/qguard/abi";
 import { isQGuardAccount, type AccountState } from "@/lib/qguard/account";
+import { explorerLink } from "@/lib/qguard/chain";
 import { explain } from "@/lib/qguard/errors";
 import { formatAmount, formatDuration, parseAmount, shorten } from "@/lib/qguard/format";
 import * as typed from "@/lib/qguard/typed-data";
 import { useAction } from "./action";
-import { authOf, signingContext, WithAccount } from "./account-bits";
+import { authOf, signingContext, validatorName, WithAccount } from "./account-bits";
 import { live, reader, rememberAccount, useAccounts, useScan, useWallet, useWriteBlock } from "./state";
-import { AddressField, addressOf, AddressText, Field, Notice, PageHead, Rows, Section } from "./ui";
+import { AccountAddress, AddressField, addressOf, Field, Notice, PageHeader, Panel, Rows, SelectField, Spinner, StatusBadge } from "./ui";
 import { tokenAmount } from "./scanner";
 
 export function AccountPage() {
@@ -20,25 +22,42 @@ export function AccountPage() {
   const showForm = Boolean(live) && (creating || !selected);
   return (
     <>
-      <PageHead
-        title="Account"
-        action={live && selected && (
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCreating(!creating)}>
-            {creating ? "Back to account" : "Create another account"}
-          </button>
-        )}
+      <PageHeader
+        title="Smart Account"
+        action={live && selected && (creating ? (
+          <button type="button" className="btn btn-secondary" onClick={() => setCreating(false)}>Back to account</button>
+        ) : (
+          <>
+            <Link href="/app/security" className="btn btn-secondary"><KeyRound aria-hidden />Manage authentication</Link>
+            <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}><Plus aria-hidden />Create account</button>
+          </>
+        ))}
       >
         A smart account keeps its address when its key changes.
-      </PageHead>
-      {showForm ? (
-        <CreateAccount onCreated={() => setCreating(false)} />
-      ) : (
-        <WithAccount>{(account) => <AccountDetails key={account.address} account={account} />}</WithAccount>
-      )}
-      {live && <OpenAccount />}
+      </PageHeader>
+      <div className="stack">
+        {showForm ? (
+          <div className="grid-main">
+            <CreateAccount onCreated={() => setCreating(false)} />
+            <div className="stack aside-sticky"><BeforeYouStart /><OpenAccount /></div>
+          </div>
+        ) : (
+          <WithAccount>{(account) => <AccountDetails key={account.address} account={account} />}</WithAccount>
+        )}
+      </div>
     </>
   );
 }
+
+const BeforeYouStart = () => (
+  <Panel title="What you need">
+    <ul className="list">
+      <li><p className="font-medium">A new key</p><p className="text-sm text-muted">An address you control that is not the wallet you are moving away from.</p></li>
+      <li><p className="font-medium">At least three guardians</p><p className="text-sm text-muted">Addresses that can replace a lost key together. They cannot spend.</p></li>
+      <li><p className="font-medium">A little test QMS</p><p className="text-sm text-muted">The connected wallet pays the network fee.</p></li>
+    </ul>
+  </Panel>
+);
 
 const delays = [
   [86_400n, "24 hours"], [259_200n, "3 days"], [604_800n, "7 days"], [600n, "10 minutes, for testnet demos only"],
@@ -62,10 +81,10 @@ export function useGuardianForm(initial: string[], forbidden: (Address | null)[]
 export function GuardianConfig({ form }: { form: ReturnType<typeof useGuardianForm> }) {
   const { guardians, setGuardians, threshold, setThreshold, errors } = form;
   return (
-    <fieldset className="grid gap-5">
-      <legend className="mb-1 font-medium">Guardians</legend>
+    <fieldset className="form">
+      <legend className="legend mb-1">Guardians</legend>
       <p className="text-sm text-muted">
-        Guardians can freeze the account and replace a lost key after the delay. They cannot spend. Choose people or devices that would not be lost together.
+        They can freeze the account and replace a lost key after the delay. Choose people or devices that would not be lost together.
       </p>
       {guardians.map((value, i) => (
         <div key={i} className="grid gap-1">
@@ -81,15 +100,13 @@ export function GuardianConfig({ form }: { form: ReturnType<typeof useGuardianFo
         </div>
       ))}
       {guardians.length < 7 && (
-        <button type="button" className="btn btn-secondary btn-sm justify-self-start" onClick={() => setGuardians([...guardians, ""])}>Add guardian</button>
+        <button type="button" className="btn btn-secondary justify-self-start" onClick={() => setGuardians([...guardians, ""])}><Plus aria-hidden />Add guardian</button>
       )}
-      <Field label="Approvals needed" hint="How many guardians must agree before anything happens.">
-        {(props) => (
-          <select {...props} className="input" value={threshold} onChange={(event) => setThreshold(Number(event.target.value))}>
-            {guardians.slice(1).map((_, i) => <option key={i} value={i + 2}>{i + 2} of {guardians.length}</option>)}
-          </select>
-        )}
-      </Field>
+      <SelectField
+        label="Approvals needed" hint="How many guardians must agree before anything happens."
+        value={`${threshold}`} onChange={(value) => setThreshold(Number(value))}
+        options={guardians.slice(1).map((_, i) => [`${i + 2}`, `${i + 2} of ${guardians.length}`])}
+      />
     </fieldset>
   );
 }
@@ -121,10 +138,10 @@ function CreateAccount({ onCreated }: { onCreated: () => void }) {
       const factory = { address: live.contracts.factory.address, abi: factoryAbi } as const;
       const account = await reader.readContract({ ...factory, functionName: "predictAddress", args: [config, salt] });
       open({
-        title: "Create QGuard account",
+        title: "Create smart account",
         rows: [
           ["Account address", <span key="a" className="font-mono text-[0.8125rem] break-all">{account}</span>],
-          ["Key", <AddressText key="k" value={signer} full />],
+          ["Key", <AccountAddress key="k" value={signer} full />],
           ["Guardians", <span key="g" className="grid gap-1 font-mono text-[0.8125rem] break-all">{form.valid.map((g) => <span key={g}>{g}</span>)}</span>],
           ["Approvals needed", `${form.threshold} of ${form.valid.length}`],
           ["Recovery delay", formatDuration(Number(delay))],
@@ -149,7 +166,7 @@ function CreateAccount({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <Section title="Create an account">
+    <Panel title="Account setup">
       <div className="form">
         <AddressField
           label="Key" value={key} onChange={setKey}
@@ -161,36 +178,36 @@ function CreateAccount({ onCreated }: { onCreated: () => void }) {
           </Notice>
         )}
         <GuardianConfig form={form} />
-        <Field label="Recovery delay" hint="Time you have to cancel a recovery you did not ask for. It cannot be changed later.">
-          {(props) => (
-            <select {...props} className="input" value={delay.toString()} onChange={(event) => setDelay(BigInt(event.target.value))}>
-              {delays.map(([seconds, label]) => <option key={label} value={seconds.toString()}>{label}</option>)}
-            </select>
-          )}
-        </Field>
+        <SelectField
+          label="Recovery delay" hint="Time you have to cancel a recovery you did not ask for. It cannot be changed later."
+          value={delay.toString()} onChange={(value) => setDelay(BigInt(value))}
+          options={delays.map(([seconds, label]) => [seconds.toString(), label])}
+        />
         {problem && <Notice tone="bad">{problem}</Notice>}
         <div className="flex flex-wrap items-center gap-4">
-          <button type="button" className="btn btn-primary btn-sm" disabled={Boolean(blocked) || busy || !signer || !form.valid} onClick={review}>
-            {busy ? "Preparing" : "Review account"}
+          <button type="button" className="btn btn-primary" disabled={Boolean(blocked) || busy || !signer || !form.valid} onClick={review}>
+            {busy ? <><Spinner />Preparing</> : "Review account"}
           </button>
-          {blocked && <p className="text-muted">{blocked}</p>}
+          {blocked && <p className="text-sm text-muted">{blocked}</p>}
         </div>
       </div>
-    </Section>
+    </Panel>
   );
 }
 
 function OpenAccount() {
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const address = addressOf(text);
   return (
-    <Section title="Open an existing account">
+    <Panel title="Open an existing account">
       <form
-        className="field-row"
+        className="form"
         onSubmit={async (event) => {
           event.preventDefault();
           if (!live || !address) return;
+          setBusy(true);
           try {
             if (await isQGuardAccount(reader, live, address)) {
               rememberAccount(address);
@@ -199,33 +216,57 @@ function OpenAccount() {
             } else setProblem("There is no QGuard account at this address.");
           } catch (error) {
             setProblem(explain(error).message);
+          } finally {
+            setBusy(false);
           }
         }}
       >
-        <div className="min-w-0 flex-1">
-          <AddressField label="Account address" value={text} error={problem} onChange={(value) => { setText(value); setProblem(null); }} hint="For accounts you own or guard." />
-        </div>
-        <button className="btn btn-secondary btn-sm" disabled={!address}>Open account</button>
+        <AddressField label="Account address" value={text} error={problem} onChange={(value) => { setText(value); setProblem(null); }} hint="For accounts you own or guard." />
+        <button className="btn btn-secondary justify-self-start" disabled={!address || busy}>{busy ? <><Spinner />Checking</> : "Open account"}</button>
       </form>
-    </Section>
+    </Panel>
   );
 }
 
 function AccountDetails({ account }: { account: AccountState }) {
+  const scan = useScan(account.address);
+  const native = scan.data?.native;
   return (
-    <>
-      <Section title="Configuration" aside={<Link href="/app/security" className="text-link">Replace key</Link>}>
-        <Rows rows={[
-          ["Key", account.signer ? <AddressText key="k" value={account.signer} /> : "Unknown"],
-          ["Validator", <AddressText key="v" value={account.validator} />],
-          ["Guardians", <span key="g" className="grid gap-1">{account.guardians.map((g) => <AddressText key={g} value={g} />)}</span>],
-          ["Approvals needed", `${account.threshold} of ${account.guardians.length}`],
-          ["Recovery delay", formatDuration(Number(account.recoveryDelay))],
-          ["Next signature number", account.nonce.toString()],
-        ]} />
-      </Section>
-      <SendFromAccount account={account} />
-    </>
+    <div className="grid-main">
+      <div className="stack">
+        <Panel title="Account details">
+          <Rows rows={[
+            ["Address", <AccountAddress key="a" value={account.address} full />],
+            ["Deployment", <span key="d" className="flex flex-wrap items-center gap-3"><StatusBadge tone="good">Deployed</StatusBadge><span className="text-sm text-muted">Code read at block {account.blockNumber.toLocaleString("en-US")}</span></span>],
+            ["QMS balance", native === undefined ? (scan.isError ? "Unknown" : "Reading") : native === null ? "Unknown" : `${formatAmount(native, 18)} QMS`],
+            ["Key epoch", account.keyEpoch.toString()],
+            ["Nonce", account.nonce.toString()],
+          ]} />
+        </Panel>
+        <SendFromAccount account={account} />
+      </div>
+      <div className="stack">
+        <Panel
+          title="Contract details"
+          aside={<a href={explorerLink.address(account.address)} target="_blank" rel="noreferrer" className="mini-link">View contract<ExternalLink aria-hidden /><span className="sr-only"> (opens in a new tab)</span></a>}
+        >
+          <Rows rows={[
+            ["Validator", <span key="v">{validatorName(account)}<br /><AccountAddress value={account.validator} /></span>],
+            ["Key", account.signer ? <AccountAddress key="k" value={account.signer} /> : "Unknown"],
+            ["Implementation", <AccountAddress key="i" value={live!.contracts.implementation.address} />],
+            ["Factory", <AccountAddress key="f" value={live!.contracts.factory.address} />],
+          ]} />
+        </Panel>
+        <Panel title="Recovery setup" aside={<Link href="/app/recovery" className="mini-link">Open recovery</Link>}>
+          <Rows rows={[
+            ["Guardians", `${account.guardians.length}`],
+            ["Approvals needed", `${account.threshold} of ${account.guardians.length}`],
+            ["Recovery delay", formatDuration(Number(account.recoveryDelay))],
+          ]} />
+        </Panel>
+        <OpenAccount />
+      </div>
+    </div>
   );
 }
 
@@ -258,8 +299,8 @@ function SendFromAccount({ account }: { account: AccountState }) {
       open({
         title: `Send ${asset.symbol} from the account`,
         rows: [
-          ["From", <AddressText key="f" value={account.address} full />],
-          ["To", <AddressText key="t" value={recipient} full />],
+          ["From", <AccountAddress key="f" value={account.address} full />],
+          ["To", <AccountAddress key="t" value={recipient} full />],
           ["Amount", `${formatAmount(amount, asset.decimals, asset.decimals)} ${asset.symbol}`],
         ],
         sender: address, account: account.address, label: `Send ${asset.symbol} from account`, confirm: `Send ${asset.symbol}`,
@@ -276,19 +317,14 @@ function SendFromAccount({ account }: { account: AccountState }) {
   }
 
   return (
-    <Section title="Send from this account">
+    <Panel title="Execute transaction">
       <div className="form">
         <div className="form-row">
-          <Field label="Asset" hint={scan ? `Balance ${token ? tokenAmount(token) : scan.native === null ? "unknown" : formatAmount(scan.native, 18)}` : "Reading balances"}>
-            {(props) => (
-              <select {...props} className="input" value={choice} onChange={(event) => setChoice(event.target.value)}>
-                <option value="native">QMS</option>
-                {scan?.tokens.filter((t) => t.balance && t.decimals !== null).map((t) => (
-                  <option key={t.address} value={t.address}>{t.symbol} {shorten(t.address)}</option>
-                ))}
-              </select>
-            )}
-          </Field>
+          <SelectField
+            label="Asset" value={choice} onChange={setChoice}
+            hint={scan ? `Balance ${token ? tokenAmount(token) : scan.native === null ? "unknown" : formatAmount(scan.native, 18)}` : "Reading balances"}
+            options={[["native", "QMS"], ...(scan?.tokens.filter((t) => t.balance && t.decimals !== null).map((t) => [t.address, `${t.symbol} ${shorten(t.address)}`] as const) ?? [])]}
+          />
           <Field label="Amount" error={text && !amount ? `Enter a positive amount with at most ${asset.decimals} decimals.` : tooMuch ? "This is more than the balance." : null}>
             {(props) => <input {...props} className="input" inputMode="decimal" autoComplete="off" value={text} onChange={(event) => setText(event.target.value)} />}
           </Field>
@@ -296,10 +332,10 @@ function SendFromAccount({ account }: { account: AccountState }) {
         <AddressField label="Recipient" value={to} onChange={setTo} />
         {problem && <Notice tone="bad">{problem}</Notice>}
         <div className="flex flex-wrap items-center gap-4">
-          <button type="button" className="btn btn-primary btn-sm" disabled={Boolean(reason) || !recipient || !amount || tooMuch} onClick={review}>Review transfer</button>
-          {reason && <p className="text-muted">{reason}</p>}
+          <button type="button" className="btn btn-primary" disabled={Boolean(reason) || !recipient || !amount || tooMuch} onClick={review}>Review transfer</button>
+          {reason && <p className="text-sm text-muted">{reason}</p>}
         </div>
       </div>
-    </Section>
+    </Panel>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Snowflake, WalletCards } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Address } from "viem";
@@ -8,7 +9,7 @@ import type { AccountState } from "@/lib/qguard/account";
 import { shorten } from "@/lib/qguard/format";
 import type { SigningContext } from "@/lib/qguard/typed-data";
 import { live, reader, rememberAccount, useAccounts, useAccountState } from "./state";
-import { AccountGlyph, AddressText, Badge, Empty, Freshness, Notice, ReadError, Skeleton } from "./ui";
+import { AccountAddress, AccountGlyph, EmptyState, ErrorState, Facts, Freshness, LoadingSkeleton, Notice, StatusBadge } from "./ui";
 
 /** Long enough to sign twice and switch keys, short enough not to linger. */
 const SIGNATURE_LIFETIME = 60n * 60n;
@@ -45,6 +46,11 @@ export const freezeText = {
   owner: "Frozen by the owner key",
   guardians: "Frozen by guardians",
 } as const;
+export const FreezeBadge = ({ freeze }: { freeze: AccountState["freeze"] }) =>
+  freeze === "none"
+    ? <StatusBadge tone="good">{freezeText.none}</StatusBadge>
+    : <StatusBadge tone="warn" icon={Snowflake}>{freezeText[freeze]}</StatusBadge>;
+export const validatorName = (account: AccountState) => (account.signer ? "ECDSA" : "Unknown validator");
 
 /** Shows the chosen account, then hands its state to the page. */
 export function WithAccount({ children }: { children: (account: AccountState) => ReactNode }) {
@@ -52,46 +58,43 @@ export function WithAccount({ children }: { children: (account: AccountState) =>
   const query = useAccountState(selected);
 
   if (!live) {
-    return <Empty title="No QGuard accounts exist yet">The contracts have to be deployed to QMS Testnet first. You can scan an account in the meantime.</Empty>;
+    return (
+      <div className="surface">
+        <EmptyState icon={WalletCards} title="No smart accounts exist yet" action={<Link href="/app/scanner" className="btn btn-secondary">Scan an account</Link>}>
+          The QGuard contracts have to be deployed to QMS Testnet first.
+        </EmptyState>
+      </div>
+    );
   }
   if (!selected) {
     return (
-      <Empty title="No QGuard account selected" action={<Link href="/app/account" className="btn btn-primary btn-sm">Create or open an account</Link>}>
-        Create one, or open an account you already control or guard by its address.
-      </Empty>
+      <div className="surface">
+        <EmptyState icon={WalletCards} title="No smart account selected" action={<Link href="/app/account" className="btn btn-primary">Create or open an account</Link>}>
+          Create one, or open an account you control or guard by its address.
+        </EmptyState>
+      </div>
     );
   }
   const account = query.data;
   return (
-    <>
-      <div className="account-card">
-        <AccountGlyph freeze={account?.freeze} />
-        <div className="min-w-0 flex-1 basis-64">
-          <AddressText value={selected} />
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            {account ? (
-              <>
-                <Badge tone={account.freeze === "none" ? "good" : "warn"}>{freezeText[account.freeze]}</Badge>
-                <span>Key epoch <span className="font-mono">{account.keyEpoch.toString()}</span></span>
-                <span className="text-muted">{account.signer ? "ECDSA key" : "Unknown validator"}, not quantum-resistant</span>
-              </>
-            ) : query.isPending ? <span className="text-muted">Reading the account</span> : null}
-          </p>
-        </div>
-        <div className="grid gap-2">
-          <AccountSelector accounts={accounts} selected={selected} />
-          <Freshness query={query} />
-        </div>
+    <div className="stack">
+      <div className="surface identity">
+        <AccountGlyph freeze={account?.freeze} className="size-12" />
+        <Facts items={[
+          ["Smart account", <AccountAddress key="a" value={selected} />],
+          ["Status", account ? <FreezeBadge freeze={account.freeze} /> : account === null ? "Not found" : query.isError ? "Unknown" : "Reading"],
+          ["Key epoch", account ? account.keyEpoch.toString() : query.isError ? "Unknown" : account === null ? "None" : "Reading"],
+          ["Updated", <Freshness key="f" query={query} />],
+          ...(accounts.length > 1 ? [["Switch", <AccountSelector key="s" accounts={accounts} selected={selected} />] as [string, ReactNode]] : []),
+        ]} />
       </div>
-      <div className="app-stack">
-        <ReadError query={query} what="The account" />
-        {account === null && (
-          <Notice tone="warn" title="There is no QGuard account at this address yet">
-            If you just created it, wait for the transaction to land. Do not send anything to this address before then.
-          </Notice>
-        )}
-      </div>
-      {account ? children(account) : query.isPending ? <Skeleton /> : null}
-    </>
+      <ErrorState query={query} what="The account" />
+      {account === null && (
+        <Notice tone="warn" title="There is no smart account at this address yet">
+          If you just created it, wait for the transaction to land. Do not send anything to this address before then.
+        </Notice>
+      )}
+      {account ? children(account) : query.isPending ? <div className="surface surface-body"><LoadingSkeleton lines={5} /></div> : null}
+    </div>
   );
 }

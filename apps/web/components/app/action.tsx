@@ -1,16 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Check } from "lucide-react";
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import { isAddressEqual, recoverTypedDataAddress, type Address, type Hex, type RecoverTypedDataAddressParameters, type SignTypedDataParameters } from "viem";
 import { getWalletClient } from "wagmi/actions";
-import { Check, Close } from "@/components/landing/icons";
 import { qmsTestnet } from "@/lib/qguard/chain";
 import { checkNetwork, deployment } from "@/lib/qguard/deployment";
 import { explain, type Problem } from "@/lib/qguard/errors";
 import { formatAmount, shorten } from "@/lib/qguard/format";
 import { quoteFees, type FeeQuote } from "@/lib/qguard/migration";
-import { AddressText, FinalityStatus, Notice, Rows } from "./ui";
+import { FinalityIndicator } from "./finality";
+import { Overlay } from "./overlay";
+import { AccountAddress, Notice, Rows, Spinner } from "./ui";
 import { holds, networkProblem, reader, refreshAll, save, useObservation, useWallet, wagmi } from "./state";
 import { chooseAccounts } from "./wallet";
 
@@ -58,7 +60,7 @@ export function ActionProvider({ children }: { children: ReactNode }) {
   return (
     <ActionContext value={open}>
       {children}
-      {current && <ActionDialog key={current.id} id={current.id} action={current.action} onClose={() => setCurrent(null)} />}
+      {current && <ConfirmationModal key={current.id} id={current.id} action={current.action} onClose={() => setCurrent(null)} />}
     </ActionContext>
   );
 }
@@ -88,8 +90,7 @@ async function requireSameChain(client: Awaited<ReturnType<typeof getWalletClien
   }
 }
 
-function ActionDialog({ id, action, onClose }: { id: number; action: Action; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+function ConfirmationModal({ id, action, onClose }: { id: number; action: Action; onClose: () => void }) {
   const { addresses } = useWallet();
   const needed = action.signatures ?? [];
   // Signatures live only here and disappear with the dialog.
@@ -98,10 +99,6 @@ function ActionDialog({ id, action, onClose }: { id: number; action: Action; onC
   const [problem, setProblem] = useState<Problem | null>(null);
   const [hash, setHash] = useState<Hex | null>(null);
   const signed = signatures.length === needed.length;
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   const quote = useQuery({
     queryKey: ["quote", id, signatures.length],
@@ -170,82 +167,79 @@ function ActionDialog({ id, action, onClose }: { id: number; action: Action; onC
   const maxFee = quote.data ? quote.data.gas * quote.data.fees.maxFeePerGas : null;
   const quoteProblem = quote.error ? explain(quote.error) : null;
 
-  return (
-    <dialog
-      ref={dialog} className="launch-dialog action-dialog" aria-labelledby="action-title"
-      onClose={onClose}
-      // A wallet request is open: closing now would hide its outcome.
-      onCancel={(event) => busy && event.preventDefault()}
-    >
-      <div className="p-5 sm:p-7">
-        <div className="flex items-start justify-between gap-6">
-          <h2 id="action-title" className="heading-3">{action.title}</h2>
-          <button type="button" className="icon-btn -mt-2 -mr-2" disabled={busy} onClick={() => dialog.current?.close()}>
-            <Close />
-            <span className="sr-only">Close</span>
-          </button>
-        </div>
-        <div className="mt-4">
-          <Rows
-            rows={[
-              ...action.rows,
-              ["Network", `QMS Testnet, chain ${qmsTestnet.id}`],
-              ["Paid by", <AddressText key="p" value={action.sender} />],
-              ["Highest fee", maxFee !== null
-                ? <span key="f">{formatAmount(maxFee, 18, 9)} QMS <span className="text-muted">for up to {quote.data!.gas.toLocaleString("en-US")} gas</span></span>
-                : quoteProblem ? "Not available" : signed ? "Estimating" : "Shown after signing"],
-            ]}
-          />
-        </div>
-        {action.note && <div className="mt-4 text-sm text-muted">{action.note}</div>}
+  const requests = [...needed.map(({ label, by }) => ({ label, by })), { label: "Transaction", by: action.sender }];
+  const shown = problem ?? quoteProblem;
+  const alert = !hash && (
+    <>
+      {shown && (
+        <Notice
+          tone="bad"
+          title={problem ? undefined : ["contract", "funds", "unsupported", "other"].includes(quoteProblem!.kind) ? "This would fail, so it cannot be sent" : "The fee could not be estimated"}
+          action={!problem && <button type="button" className="btn btn-secondary" disabled={quote.isFetching} onClick={() => quote.refetch()}>Check again</button>}
+        >
+          {shown.message}
+        </Notice>
+      )}
+      {!available && (
+        <Notice
+          tone="warn" title={`Your wallet has not shared ${shorten(signer)}`}
+          action={<button type="button" className="btn btn-secondary" onClick={() => chooseAccounts().catch((e) => setProblem(explain(e)))}>Choose accounts</button>}
+        >
+          Allow that account for this site, then continue.
+        </Notice>
+      )}
+    </>
+  );
 
-        {hash ? (
-          <div className="mt-6 border-t border-line pt-5">
-            <p className="mb-3 font-medium">Sent. You can close this; Activity keeps track of it.</p>
-            <FinalityStatus hash={hash} />
-            <button type="button" className="btn btn-secondary btn-sm mt-5 w-full" onClick={() => dialog.current?.close()}>Close</button>
-          </div>
-        ) : (
-          <>
-            {needed.length > 0 && (
-              <ol className="requests" aria-label="Wallet requests">
-                {[...needed.map(({ label, by }) => ({ label, by })), { label: "Transaction", by: action.sender }].map(({ label, by }, i) => (
-                  <li key={i} data-state={i < signatures.length ? "done" : i === signatures.length ? "now" : "next"}>
-                    <span className="request-mark" aria-hidden>{i < signatures.length ? <Check className="size-3.5" /> : i + 1}</span>
-                    <span>{label} from <span className="font-mono text-sm">{shorten(by)}</span></span>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <div className="mt-5 grid gap-3" aria-live="polite">
-              {(problem ?? quoteProblem) && (
-                <Notice tone="bad" title={problem ? undefined : ["contract", "funds", "unsupported", "other"].includes(quoteProblem!.kind) ? "This would fail, so it cannot be sent" : "The fee could not be estimated"}
-                  action={!problem && <button type="button" className="btn btn-secondary btn-sm" disabled={quote.isFetching} onClick={() => quote.refetch()}>Check again</button>}>
-                  {(problem ?? quoteProblem)!.message}
-                </Notice>
-              )}
-              {!available && (
-                <Notice tone="warn" title={`Your wallet has not shared ${shorten(signer)}`}
-                  action={<button type="button" className="btn btn-secondary btn-sm" onClick={() => chooseAccounts().catch((e) => setProblem(explain(e)))}>Choose accounts</button>}>
-                  Allow that account for this site, then continue.
-                </Notice>
-              )}
-            </div>
-            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
-              {signed ? (
-                <button type="button" className="btn btn-primary btn-sm" disabled={busy || !available || !quote.data || quote.isError} onClick={send}>
-                  {busy ? "Confirm in your wallet" : action.confirm}
-                </button>
-              ) : (
-                <button type="button" className="btn btn-primary btn-sm" disabled={busy || !available} onClick={sign}>
-                  {busy ? "Sign in your wallet" : `Sign with ${shorten(signer)}`}
-                </button>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-    </dialog>
+  return (
+    <Overlay
+      title={action.title} onClose={onClose} locked={busy} alert={alert}
+      footer={hash ? (
+        <button type="button" className="btn btn-secondary" onClick={onClose}>Done</button>
+      ) : (
+        <>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={onClose}>Cancel</button>
+          {signed ? (
+            <button type="button" className="btn btn-primary" disabled={busy || !available || !quote.data || quote.isError} onClick={send}>
+              {busy ? <><Spinner />Confirm in your wallet</> : action.confirm}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary" disabled={busy || !available} onClick={sign}>
+              {busy ? <><Spinner />Sign in your wallet</> : `Sign with ${shorten(signer)}`}
+            </button>
+          )}
+        </>
+      )}
+    >
+      {hash ? (
+        <>
+          <Notice title="Sent">You can close this. Activity keeps track of it.</Notice>
+          <FinalityIndicator hash={hash} />
+        </>
+      ) : action.note && <Notice tone="warn" title="Before you confirm">{action.note}</Notice>}
+      <TransactionPreview
+        rows={[
+          ...action.rows,
+          ["Network", `QMS Testnet, chain ${qmsTestnet.id}`],
+          ["Paid by", <AccountAddress key="p" value={action.sender} />],
+          ["Highest fee", maxFee !== null
+            ? <span key="f">{formatAmount(maxFee, 18, 9)} QMS <span className="text-muted">for up to {quote.data!.gas.toLocaleString("en-US")} gas</span></span>
+            : quoteProblem ? "Not available" : signed ? "Estimating" : "Shown after signing"],
+        ]}
+      />
+      {!hash && needed.length > 0 && (
+        <ol className="requests" aria-label="Wallet requests">
+          {requests.map(({ label, by }, i) => (
+            <li key={i} data-state={i < signatures.length ? "done" : i === signatures.length ? "now" : "next"}>
+              <span className="node" aria-hidden>{i < signatures.length ? <Check /> : i + 1}</span>
+              <span>{label} from <span className="font-mono text-[0.8125rem]">{shorten(by)}</span></span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Overlay>
   );
 }
+
+/** What will be sent, in full, before anyone is asked to confirm it. */
+const TransactionPreview = ({ rows }: { rows: [string, ReactNode][] }) => <Rows rows={rows} />;

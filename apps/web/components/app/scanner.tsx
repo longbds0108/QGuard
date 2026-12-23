@@ -1,150 +1,206 @@
 "use client";
 
+import { ArrowRight, Coins, FileKey, Image as ImageIcon, KeyRound, ScanSearch, ScanEye, TriangleAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { isAddressEqual } from "viem";
 import { formatAmount, formatTime } from "@/lib/qguard/format";
-import type { Coverage, Finding, KnownApproval, TokenAsset } from "@/lib/qguard/scanner";
-import { ScanForm } from "./overview";
+import type { Coverage, Finding, KnownApproval, Scan, TokenAsset } from "@/lib/qguard/scanner";
 import { useScan, useShared, useWallet } from "./state";
-import { AddressText, Badge, Empty, ExplorerLink, Freshness, Notice, PageHead, ReadError, Rows, Section, Skeleton } from "./ui";
+import {
+  AccountAddress, AddressField, addressOf, DataTable, Disclosure, EmptyState, ErrorState, ExplorerLink, Facts, Freshness, LoadingSkeleton, Notice, PageHeader,
+  Panel, Spinner, StatusBadge, Token, type Tone,
+} from "./ui";
 
-const accountTypes = {
+export const accountTypes = {
   eoa: "Regular wallet (EOA)",
   delegated: "Wallet with delegated code (EIP-7702)",
   qguard: "QGuard account",
   contract: "Contract",
   unknown: "Unknown",
 };
-const exposures = {
-  observed: "Seen on QMS Testnet",
-  notObservedWithinCoverage: "Not seen on QMS Testnet. Other places were not checked.",
-  unknown: "Unknown",
+/** Three answers that must never be mixed up: seen, not seen here, not known. */
+const exposures: Record<Scan["keyExposure"]["status"], { tone: Tone; label: string; text: string }> = {
+  observed: { tone: "warn", label: "Observed", text: "The public key can be recovered from a transaction on QMS Testnet." },
+  notObservedWithinCoverage: { tone: "info", label: "Not observed within coverage", text: "No transaction from this address was found on QMS Testnet. Other networks and signed messages were not checked." },
+  unknown: { tone: "neutral", label: "Unknown", text: "This could not be checked." },
 };
 
 /** An unread balance is written as unknown, never as zero. */
 export const tokenAmount = ({ balance, decimals }: Pick<TokenAsset, "balance" | "decimals">) =>
   balance === null ? "Unknown" : decimals === null ? `${balance} base units` : formatAmount(balance, decimals);
 
-export function AssetTable({ native, tokens }: { native: bigint | null; tokens: TokenAsset[] }) {
-  return (
-    <div className="table-wrap">
-      <table className="table">
-        <thead><tr><th>Asset</th><th>Contract</th><th className="num">Balance</th></tr></thead>
-        <tbody>
-          <tr>
-            <td data-label="Asset">QMS</td><td data-label="Contract">Native</td>
-            <td data-label="Balance" className="num">{native === null ? "Unknown" : formatAmount(native, 18)}</td>
-          </tr>
-          {tokens.map((token) => (
-            <tr key={token.address}>
-              <td data-label="Asset"><span>{token.symbol}{token.origin === "manual" && <span className="text-sm text-muted"> added by you</span>}</span></td>
-              <td data-label="Contract"><ExplorerLink kind="address" value={token.address} /></td>
-              <td data-label="Balance" className="num" title={token.problem}>{tokenAmount(token)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+const heldAssets = (scan: Scan) => [
+  { id: "native", symbol: "QMS", name: "Native asset", balance: scan.native === null ? "Unknown" : formatAmount(scan.native, 18), token: null as TokenAsset | null },
+  ...scan.tokens.map((token) => ({ id: token.address as string, symbol: token.symbol, name: token.name, balance: tokenAmount(token), token })),
+];
+export const AssetTable = ({ scan }: { scan: Scan }) => (
+  <DataTable
+    label="Assets" rows={heldAssets(scan)} rowKey={({ id }) => id}
+    columns={[
+      { header: "Asset", cell: ({ symbol, name, token }) => <Token symbol={symbol} name={name} native={!token} /> },
+      { header: "Contract", cell: ({ token }) => (token ? <ExplorerLink kind="address" value={token.address} /> : "None, native") },
+      { header: "Balance", align: "right", cell: ({ balance, token }) => <span title={token?.problem}>{balance}</span> },
+    ]}
+  />
+);
 
-const levels = { action: ["warn", "Act on this"], notice: ["wait", "Know this"], info: ["wait", "For reference"] } as const;
+/** What a finding is about. The scanner itself only reports the finding. */
+function categoryOf({ title }: Finding): { label: string; icon: LucideIcon } {
+  if (/public key|outgoing transaction/i.test(title)) return { label: "Key exposure", icon: ScanEye };
+  if (/approval/i.test(title)) return { label: "Approvals", icon: FileKey };
+  if (/NFT/.test(title)) return { label: "Unsupported asset", icon: ImageIcon };
+  if (/balance/i.test(title)) return { label: "Missing data", icon: Coins };
+  if (/key controls|delegated code|does not recognize|account type/i.test(title)) return { label: "Account control", icon: KeyRound };
+  return { label: "Other", icon: TriangleAlert };
+}
+const levels = { action: ["warn", "Act on this"], notice: ["info", "Know this"], info: ["neutral", "For reference"] } as const;
+
 export const FindingsList = ({ findings }: { findings: Finding[] }) => (
-  <ul className="list">
-    {findings.map(({ level, title, evidence, action }) => (
-      <li key={title}>
-        <div className="title-row">
-          <h3 className="font-medium">{title}</h3>
-          <Badge tone={levels[level][0]}>{levels[level][1]}</Badge>
-        </div>
-        <p className="mt-1 break-words text-muted">{evidence}</p>
-        {action && <p className="mt-1">{action}</p>}
-      </li>
-    ))}
-  </ul>
+  <>
+    {findings.map((finding, i) => {
+      const { label, icon: Icon } = categoryOf(finding);
+      const [tone, level] = levels[finding.level];
+      return (
+        <Disclosure
+          key={finding.title} open={i === 0}
+          summary={<>
+            <Icon className="size-5 flex-none text-muted" aria-hidden />
+            <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span className="min-w-0 sm:flex-1">
+                <span className="block font-medium">{finding.title}</span>
+                <span className="block text-sm text-muted">{label}</span>
+              </span>
+              <StatusBadge tone={tone}>{level}</StatusBadge>
+            </span>
+          </>}
+        >
+          <dl className="grid gap-3 sm:pl-8">
+            <div><dt className="text-sm text-muted">Evidence</dt><dd className="break-words">{finding.evidence}</dd></div>
+            {finding.action && <div><dt className="text-sm text-muted">Recommended action</dt><dd>{finding.action}</dd></div>}
+          </dl>
+        </Disclosure>
+      );
+    })}
+  </>
 );
 
-const coverageBadge = { complete: ["good", "Checked"], partial: ["wait", "Partly checked"], unavailable: ["warn", "Not checked"] } as const;
+const coverageBadge = { complete: ["good", "Checked"], partial: ["info", "Partly checked"], unavailable: ["neutral", "Not checked"] } as const;
 export const ScanCoverage = ({ coverage }: { coverage: Coverage[] }) => (
-  <ul className="list">
+  <Panel title="Data coverage" aside={<span className="text-sm text-muted">{coverage.filter(({ status }) => status === "complete").length} of {coverage.length} fully checked</span>} flush>
     {coverage.map(({ item, source, status, detail }) => (
-      <li key={item}>
-        <div className="title-row">
-          <h3 className="font-medium">{item}</h3>
-          <Badge tone={coverageBadge[status][0]}>{coverageBadge[status][1]}</Badge>
-        </div>
-        <p className="mt-1 text-muted">{detail}</p>
+      <Disclosure
+        key={item}
+        summary={<span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"><span>{item}</span><StatusBadge tone={coverageBadge[status][0]}>{coverageBadge[status][1]}</StatusBadge></span>}
+      >
+        <p className="break-words">{detail}</p>
         <p className="mt-1 text-sm text-muted">Source: {source}</p>
-      </li>
+      </Disclosure>
     ))}
-  </ul>
+  </Panel>
 );
 
-export function Approvals({ approvals }: { approvals: KnownApproval[] }) {
-  if (approvals.length === 0) return <p className="text-muted">None found within the coverage below.</p>;
-  return (
-    <div className="table-wrap">
-      <table className="table">
-        <thead><tr><th>Token</th><th>Who can move it</th><th>Through</th><th className="num">Limit (base units)</th></tr></thead>
-        <tbody>
-          {approvals.map((a) => (
-            <tr key={`${a.token}${a.spender}${a.via}`}>
-              <td data-label="Token"><ExplorerLink kind="address" value={a.token}>{a.symbol}</ExplorerLink></td>
-              <td data-label="Who can move it"><ExplorerLink kind="address" value={a.spender} /></td>
-              <td data-label="Through">{a.via === "permit2" ? `Permit2, until ${formatTime(a.expiration!)}` : "Token approval"}</td>
-              <td data-label="Limit" className="num">{a.unlimited ? "Unlimited" : (a.amount?.toLocaleString("en-US") ?? "Unknown")}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+export const approvalsKnown = (scan: Scan | undefined) =>
+  Boolean(scan?.coverage.some(({ item, status }) => item === "Token approvals" && status !== "unavailable"));
+
+export const Approvals = ({ scan }: { scan: Scan }) => (
+  <DataTable<KnownApproval>
+    label="Approvals" rows={scan.approvals} rowKey={(a) => `${a.token}${a.spender}${a.via}`}
+    empty={approvalsKnown(scan) ? "None observed within coverage." : "Unknown. Approvals could not be checked."}
+    columns={[
+      { header: "Token", cell: (a) => <ExplorerLink kind="address" value={a.token}>{a.symbol}</ExplorerLink> },
+      { header: "Who can move it", cell: (a) => <ExplorerLink kind="address" value={a.spender} /> },
+      { header: "Through", cell: (a) => (a.via === "permit2" ? `Permit2, until ${formatTime(a.expiration!)}` : "Token approval") },
+      { header: "Limit (base units)", align: "right", cell: (a) => (a.unlimited ? <StatusBadge tone="warn">Unlimited</StatusBadge> : (a.amount?.toLocaleString("en-US") ?? "Unknown")) },
+    ]}
+  />
+);
 
 export function Scanner() {
   const { address } = useWallet();
-  const { target } = useShared();
+  const { target, setTarget } = useShared();
+  const [text, setText] = useState<string | null>(null);
   const subject = target ?? address;
   const query = useScan(subject);
   const scan = query.data;
-  const own = Boolean(scan && address && isAddressEqual(scan.address, address));
+  const value = text ?? subject ?? "";
+  const valid = addressOf(value);
+  const status: [Tone, string] = query.isFetching ? ["info", "Scanning"] : query.isError ? ["bad", scan ? "Failed, showing older data" : "Failed"] : scan ? ["good", "Complete"] : ["neutral", "Not started"];
 
   return (
     <>
-      <PageHead title="Scanner">
-        Reads public data only. The result lists what was checked and what was not. It is not a safety rating.
-      </PageHead>
-      <ScanForm />
-      <div className="mt-8">
-        {!subject && <Empty title="Nothing scanned yet">Enter an address above, or connect a wallet to scan it.</Empty>}
-        <div className="app-stack"><ReadError query={query} what="This account" /></div>
-        {subject && query.isPending && <Skeleton lines={5} />}
-        {scan && (
-          <>
-            <Section title="Result" aside={<Freshness query={query} />}>
-              <Rows rows={[
-                ["Address", <AddressText key="a" value={scan.address} />],
-                ["Account type", <>{accountTypes[scan.accountType]}{scan.delegate && <> to <ExplorerLink kind="address" value={scan.delegate} /></>}</>],
-                ["Authentication", scan.authentication],
-                ["Public key", <>{exposures[scan.keyExposure.status]}{scan.keyExposure.txHash && <> in <ExplorerLink kind="tx" value={scan.keyExposure.txHash} /></>}</>],
-                ["Block", <ExplorerLink key="b" kind="block" value={`${scan.block.number}`}>{scan.block.number.toLocaleString("en-US")}</ExplorerLink>],
-              ]} />
-              <div className="mt-6">
-                {scan.accountType === "qguard" ? (
-                  <Notice tone="good">This is already a QGuard account.</Notice>
-                ) : own ? (
-                  <Link href="/app/migration" className="btn btn-primary btn-sm">Create migration plan</Link>
-                ) : (
-                  <p className="text-muted">To move assets from this address, connect its wallet.</p>
-                )}
+      <PageHeader title="Scanner">Find what an account exposes and what would have to move.</PageHeader>
+      <div className="stack">
+        <Panel title="Account to scan">
+          <form
+            className="field-row"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!valid) return;
+              if (subject && isAddressEqual(valid, subject)) query.refetch();
+              else setTarget(valid);
+            }}
+          >
+            <AddressField label="Address" value={value} onChange={setText} hint="Any address works. Scanning only reads public data." />
+            <button className="btn btn-primary" disabled={!valid || query.isFetching}>
+              {query.isFetching ? <><Spinner />Scanning</> : <><ScanSearch aria-hidden />Start scan</>}
+            </button>
+          </form>
+          <div className="mt-4 border-t border-line pt-4">
+            <Facts items={[
+              ["Scan status", <StatusBadge key="s" tone={status[0]}>{status[1]}</StatusBadge>],
+              ["Last scanned block", scan ? <ExplorerLink key="b" kind="block" value={`${scan.block.number}`}>{scan.block.number.toLocaleString("en-US")}</ExplorerLink> : "None"],
+              ["Data coverage", scan ? `${scan.coverage.filter((c) => c.status === "complete").length} of ${scan.coverage.length} fully checked` : "None"],
+              ["Scanned at", scan ? formatTime(scan.scannedAt) : "None"],
+            ]} />
+          </div>
+        </Panel>
+        <ErrorState query={query} what="This account" />
+        {!subject && <div className="surface"><EmptyState icon={ScanSearch} title="Nothing scanned yet">Enter an address above, or connect a wallet to scan it.</EmptyState></div>}
+        {subject && query.isPending && <div className="surface surface-body"><LoadingSkeleton lines={6} /></div>}
+        {scan && <Result scan={scan} own={Boolean(address && isAddressEqual(scan.address, address))} aside={<Freshness query={query} />} />}
+      </div>
+    </>
+  );
+}
+
+function Result({ scan, own, aside }: { scan: Scan; own: boolean; aside: ReactNode }) {
+  const exposure = exposures[scan.keyExposure.status];
+  return (
+    <>
+      <div className="grid-main">
+        <div className="stack">
+          <Panel title="Findings" aside={<span className="text-sm text-muted">{scan.findings.length} found</span>} flush>
+            {scan.findings.length ? <FindingsList findings={scan.findings} /> : <p className="surface-body text-muted">Nothing to report within coverage.</p>}
+          </Panel>
+          <Panel title="Assets" flush><AssetTable scan={scan} /></Panel>
+          <Panel title="Approvals" flush><Approvals scan={scan} /></Panel>
+        </div>
+        <div className="stack">
+          <Panel title="Account" aside={aside}>
+            <dl className="rows">
+              <div><dt>Address</dt><dd><AccountAddress value={scan.address} /></dd></div>
+              <div><dt>Account type</dt><dd>{accountTypes[scan.accountType]}{scan.delegate && <> to <ExplorerLink kind="address" value={scan.delegate} /></>}</dd></div>
+              <div><dt>Authentication</dt><dd>{scan.authentication === "unknown" ? "Unknown" : scan.authentication}</dd></div>
+              <div>
+                <dt>Public key exposure</dt>
+                <dd className="grid grid-cols-1 justify-items-start gap-1">
+                  <StatusBadge tone={exposure.tone}>{exposure.label}</StatusBadge>
+                  <span className="text-sm text-muted">{exposure.text}</span>
+                  {scan.keyExposure.txHash && <ExplorerLink kind="tx" value={scan.keyExposure.txHash} />}
+                </dd>
               </div>
-            </Section>
-            <Section title="Findings"><FindingsList findings={scan.findings} /></Section>
-            <Section title="Assets"><AssetTable native={scan.native} tokens={scan.tokens} /></Section>
-            <Section title="Approvals"><Approvals approvals={scan.approvals} /></Section>
-            <Section title="What was checked"><ScanCoverage coverage={scan.coverage} /></Section>
-          </>
-        )}
+            </dl>
+            <div className="mt-4">
+              {scan.accountType === "qguard"
+                ? <Notice tone="good">This is already a QGuard account.</Notice>
+                : own
+                  ? <Link href="/app/migration" className="btn btn-primary w-full">Create migration plan<ArrowRight aria-hidden /></Link>
+                  : <p className="text-sm text-muted">To move assets from this address, connect its wallet.</p>}
+            </div>
+          </Panel>
+          <ScanCoverage coverage={scan.coverage} />
+        </div>
       </div>
     </>
   );

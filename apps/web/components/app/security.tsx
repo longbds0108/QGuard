@@ -1,32 +1,53 @@
 "use client";
 
+import { Snowflake } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { encodeFunctionData, isAddressEqual } from "viem";
 import { accountAbi } from "@/lib/qguard/abi";
 import type { AccountState } from "@/lib/qguard/account";
 import { explain } from "@/lib/qguard/errors";
+import { formatDuration } from "@/lib/qguard/format";
 import * as typed from "@/lib/qguard/typed-data";
 import { useAction } from "./action";
-import { authOf, freezeText, signingContext, WithAccount } from "./account-bits";
+import { authOf, FreezeBadge, signingContext, validatorName, WithAccount } from "./account-bits";
+import { eventText, eventType } from "./activity-data";
 import { live, reader, useHistory, useWallet, useWriteBlock } from "./state";
-import { AddressField, addressOf, AddressText, Badge, ExplorerLink, Freshness, Notice, PageHead, ReadError, Section, Skeleton } from "./ui";
+import {
+  AccountAddress, AddressField, addressOf, DataTable, ErrorState, ExplorerLink, Freshness, LoadingSkeleton, Notice, PageHeader, Panel, Rows, StatusBadge,
+} from "./ui";
 
 export function Security() {
   return (
     <>
-      <PageHead title="Security">Replace the key or freeze the account. The address and its assets stay where they are.</PageHead>
+      <PageHeader title="Security">Replace the key or freeze the account. The address and its assets stay where they are.</PageHeader>
       <WithAccount>
         {(account) => (
-          <div key={account.address}>
-            <KeyRotationForm account={account} />
-            <Freeze account={account} />
-            <KeyHistory account={account} />
+          <div key={account.address} className="stack">
+            <div className="grid-halves">
+              <KeyRotationForm account={account} />
+              <div className="stack">
+                <Freeze account={account} />
+                <Configuration account={account} />
+              </div>
+            </div>
+            <SecurityEvents account={account} />
           </div>
         )}
       </WithAccount>
     </>
   );
 }
+
+const Configuration = ({ account }: { account: AccountState }) => (
+  <Panel title="Security configuration" aside={<Link href="/app/recovery" className="mini-link">Manage in Recovery</Link>}>
+    <Rows rows={[
+      ["Guardians", <span key="g" className="grid gap-1">{account.guardians.map((guardian) => <AccountAddress key={guardian} value={guardian} />)}</span>],
+      ["Approvals needed", `${account.threshold} of ${account.guardians.length}`],
+      ["Recovery delay", formatDuration(Number(account.recoveryDelay))],
+    ]} />
+  </Panel>
+);
 
 function KeyRotationForm({ account }: { account: AccountState }) {
   const open = useAction();
@@ -52,9 +73,9 @@ function KeyRotationForm({ account }: { account: AccountState }) {
       open({
         title: "Replace the account key",
         rows: [
-          ["Account", <AddressText key="a" value={account.address} full />],
-          ["Current key", <AddressText key="o" value={account.signer} full />],
-          ["New key", <AddressText key="n" value={key} full />],
+          ["Account", <AccountAddress key="a" value={account.address} full />],
+          ["Current key", <AccountAddress key="o" value={account.signer} full />],
+          ["New key", <AccountAddress key="n" value={key} full />],
           ["Key epoch", `${c.keyEpoch} becomes ${c.keyEpoch + 1n}`],
         ],
         note: "Everything signed with the current key stops working once this lands, including open recovery proposals. This replaces one ECDSA key with another. It does not make the account quantum-resistant.",
@@ -75,9 +96,16 @@ function KeyRotationForm({ account }: { account: AccountState }) {
   }
 
   return (
-    <Section title="Replace key">
-      <div className="form">
-        <div><p className="text-sm text-muted">Current key</p>{account.signer ? <AddressText value={account.signer} /> : "Unknown"}</div>
+    <Panel title="Authentication">
+      <Rows rows={[
+        ["Validator", <AccountAddress key="v" value={account.validator} />],
+        ["Validator status", account.signer ? <StatusBadge key="s" tone="good">In use</StatusBadge> : <StatusBadge key="s" tone="warn">Not recognized</StatusBadge>],
+        ["Type", `${validatorName(account)}, not quantum-resistant`],
+        ["Current key", account.signer ? <AccountAddress key="k" value={account.signer} /> : "Unknown"],
+        ["Key epoch", account.keyEpoch.toString()],
+      ]} />
+      <div className="form mt-6 border-t border-line pt-5">
+        <h3 className="legend text-base">Rotate key</h3>
         <AddressField
           label="New key" value={text} onChange={setText}
           error={same ? "This is already the account's key." : guardian ? "This address is a guardian. Use a separate key." : null}
@@ -85,11 +113,11 @@ function KeyRotationForm({ account }: { account: AccountState }) {
         />
         {problem && <Notice tone="bad">{problem}</Notice>}
         <div className="flex flex-wrap items-center gap-4">
-          <button type="button" className="btn btn-primary btn-sm" disabled={Boolean(reason) || !key || same || guardian} onClick={review}>Review new key</button>
-          {reason && <p className="text-muted">{reason}</p>}
+          <button type="button" className="btn btn-primary" disabled={Boolean(reason) || !key || same || guardian} onClick={review}>Review new key</button>
+          {reason && <p className="text-sm text-muted">{reason}</p>}
         </div>
       </div>
-    </Section>
+    </Panel>
   );
 }
 
@@ -109,7 +137,7 @@ function Freeze({ account }: { account: AccountState }) {
       const c = await signingContext(account);
       open({
         title: verb,
-        rows: [["Account", <AddressText key="a" value={account.address} full />], ["Key", <AddressText key="k" value={account.signer} full />]],
+        rows: [["Account", <AccountAddress key="a" value={account.address} full />], ["Key", <AccountAddress key="k" value={account.signer} full />]],
         note: freeze
           ? "Transfers and calls from the account stop. Approvals it already gave to other contracts keep working."
           : "Transfers and calls from the account work again.",
@@ -126,37 +154,43 @@ function Freeze({ account }: { account: AccountState }) {
   }
 
   return (
-    <Section title="Freeze" aside={<Badge tone={freeze ? "good" : "warn"}>{freezeText[account.freeze]}</Badge>}>
-      <p className="max-w-[62ch] text-muted">
-        Use this if you think the key leaked. It blocks everything the account can send. It does not cancel approvals the account already gave, so revoke those as well.
+    <Panel title="Account protection" aside={<FreezeBadge freeze={account.freeze} />}>
+      <p className="text-muted">
+        {freeze ? "Freeze if you think the key leaked. The account cannot send, but approvals it already gave keep working." : "The account cannot send while it is frozen."}
       </p>
       {problem && <div className="mt-4"><Notice tone="bad">{problem}</Notice></div>}
-      <div className="mt-5 flex flex-wrap items-center gap-4">
-        <button type="button" className="btn btn-secondary btn-sm" disabled={Boolean(reason)} onClick={review}>{verb}</button>
-        {reason && <p className="text-muted">{reason}</p>}
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <button type="button" className={`btn ${freeze ? "btn-danger" : "btn-secondary"}`} disabled={Boolean(reason)} onClick={review}>
+          {freeze && <Snowflake aria-hidden />}{verb}
+        </button>
+        {reason && <p className="text-sm text-muted">{reason}</p>}
       </div>
-    </Section>
+    </Panel>
   );
 }
 
-function KeyHistory({ account }: { account: AccountState }) {
+function SecurityEvents({ account }: { account: AccountState }) {
   const history = useHistory(account.address);
-  const changes = history.data?.events.filter(({ name }) => name === "ValidatorRotated" || name === "RecoveryExecuted").toReversed() ?? [];
+  const events = history.data?.events.filter((event) => eventType(event) !== "Transfers and calls").toReversed() ?? [];
   return (
-    <Section title="Key history" aside={<Freshness query={history} />}>
-      <ReadError query={history} what="The history" />
-      {history.isPending ? <Skeleton /> : changes.length === 0 ? (
-        <p className="text-muted">The account still uses the key it was created with.</p>
-      ) : (
-        <ul className="list">
-          {changes.map(({ name, args, transactionHash, logIndex }) => (
-            <li key={`${transactionHash}${logIndex}`} className="flex flex-wrap items-center justify-between gap-3">
-              <span>Key epoch {String(args.newEpoch)}, {name === "ValidatorRotated" ? "replaced by the owner" : "replaced through recovery"}</span>
-              <ExplorerLink kind="tx" value={transactionHash} />
-            </li>
-          ))}
-        </ul>
+    <Panel title="Security events" aside={<Freshness query={history} />} flush>
+      {(history.isError || history.data?.problem) && (
+        <div className="surface-body">
+          <ErrorState query={history} what="The history" />
+          {history.data?.problem && <Notice tone="warn" title="Older events are missing">QMSScan did not answer. Only blocks after {history.data.recentFrom.toString()} were read.</Notice>}
+        </div>
       )}
-    </Section>
+      {history.isPending ? <div className="surface-body"><LoadingSkeleton /></div> : history.data && (
+        <DataTable
+          label="Security events" rows={events} rowKey={(event) => `${event.transactionHash}${event.logIndex}`} empty="No security events in the blocks that were read."
+          columns={[
+            { header: "Event", cell: eventText },
+            { header: "Type", cell: eventType },
+            { header: "Block", cell: ({ blockNumber }) => <ExplorerLink kind="block" value={`${blockNumber}`}>{blockNumber.toLocaleString("en-US")}</ExplorerLink> },
+            { header: "Transaction", cell: ({ transactionHash }) => <ExplorerLink kind="tx" value={transactionHash} /> },
+          ]}
+        />
+      )}
+    </Panel>
   );
 }

@@ -16,8 +16,8 @@ const go = async (page: Page, name: string) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 };
 /** Next keeps the pages you left in the document, hidden. */
-const card = (page: Page) => page.locator(".account-card").filter({ visible: true });
-const dialog = (page: Page) => page.locator(".action-dialog");
+const card = (page: Page) => page.locator(".identity").filter({ visible: true });
+const dialog = (page: Page) => page.locator("dialog.modal");
 /** Confirms the open action, signing first when it asks for that, and waits for finality. */
 const confirm = async (page: Page, button: string, signatures = 0) => {
   for (let i = 0; i < signatures; i++) {
@@ -25,8 +25,9 @@ const confirm = async (page: Page, button: string, signatures = 0) => {
     if (i + 1 < signatures) await expect(dialog(page).locator('[data-state="done"]')).toHaveCount(i + 1);
   }
   await dialog(page).getByRole("button", { name: button, exact: true }).click();
-  await expect(dialog(page).getByText("Final", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await dialog(page).getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog(page).locator(".badge", { hasText: "Finalized" })).toBeVisible({ timeout: 30_000 });
+  await expect(dialog(page).locator(".badge", { hasText: "Success" })).toBeVisible();
+  await dialog(page).getByRole("button", { name: "Done" }).click();
   await expect(dialog(page)).toHaveCount(0);
 };
 
@@ -56,17 +57,20 @@ test("the whole flow: scan, create, migrate, replace key, freeze, recover", asyn
   await go(page, "Assets");
   await page.getByRole("button", { name: "Mint 100 QTA" }).click();
   await confirm(page, "Mint QTA");
+  // Closed early: the outcome is announced instead.
   await page.getByRole("button", { name: "Mint 100 QTB" }).click();
-  await confirm(page, "Mint QTB");
+  await dialog(page).getByRole("button", { name: "Mint QTB" }).click();
+  await dialog(page).getByRole("button", { name: "Done" }).click();
+  await expect(page.locator(".toast", { hasText: "Mint QTB: succeeded and final" })).toBeVisible();
   await expect(page.getByRole("row", { name: /QTB/ })).toContainText("100");
 
   // Flow B
   await go(page, "Scanner");
   await expect(page.getByText("The public key is already on-chain")).toBeVisible();
-  await expect(page.getByText("Regular wallet (EOA)")).toBeVisible();
+  await expect(page.getByText("Regular wallet (EOA)").filter({ visible: true })).toBeVisible();
 
   // Flow C
-  await go(page, "Account");
+  await go(page, "Smart Account");
   await page.getByLabel("Key", { exact: true }).fill(key1.address);
   for (const [i, guardian] of [g1, g1, g3].entries()) await page.getByLabel(`Guardian ${i + 1}`).fill(guardian.address);
   await expect(page.getByText("This guardian is already in the list.")).toBeVisible();
@@ -78,15 +82,17 @@ test("the whole flow: scan, create, migrate, replace key, freeze, recover", asyn
   await expect(dialog(page).getByText(/Your wallet has not shared/)).toBeVisible();
   await wallet.use(source, key1);
   await confirm(page, "Create account", 1);
-  await expect(page.getByText("Next signature number")).toBeVisible();
+  await expect(page.getByText("Account details")).toBeVisible();
   const address = await card(page).locator("a").first().getAttribute("href").then((href) => href!.split("/").pop() as `0x${string}`);
 
   // Flow D and E, with a refusal and a reload in the middle.
   await go(page, "Migration");
-  await expect(page.getByText("Choose what to move")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Select assets" })).toBeVisible();
   await page.getByLabel("Amount of QTB to move").fill("40.5");
+  await page.screenshot({ path: "test-results/migration-choose.png", fullPage: true });
   await page.getByRole("button", { name: "Review plan" }).click();
   await expect(page.getByText("Kept for gas")).toBeVisible();
+  await page.screenshot({ path: "test-results/migration-review.png", fullPage: true });
   await page.getByRole("button", { name: "Start migration" }).click();
   wallet.state.rejectNext = true;
   await page.getByRole("button", { name: "Review transfer" }).click();
@@ -96,14 +102,14 @@ test("the whole flow: scan, create, migrate, replace key, freeze, recover", asyn
   await expect(page.getByText("Declined in your wallet").first()).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await confirm(page, "Move QTA");
-  await expect(page.locator('.stepper [data-state="done"]')).toHaveCount(1);
+  await expect(page.locator('.transfers > [data-state="done"]')).toHaveCount(1);
   await page.reload();
-  await expect(page.locator('.stepper [data-state="done"]')).toHaveCount(1);
+  await expect(page.locator('.transfers > [data-state="done"]')).toHaveCount(1);
   for (const symbol of ["QTB", "QMS"]) {
     await page.getByRole("button", { name: "Review transfer" }).click();
     await confirm(page, `Move ${symbol}`);
   }
-  await expect(page.locator('.stepper [data-state="done"]')).toHaveCount(3);
+  await expect(page.locator('.transfers > [data-state="done"]')).toHaveCount(3);
 
   // Flow F
   await expect(page.getByRole("heading", { name: "The old key still works" }).or(page.getByText("The old key still works"))).toBeVisible();
@@ -123,25 +129,28 @@ test("the whole flow: scan, create, migrate, replace key, freeze, recover", asyn
   await dialog(page).getByRole("button", { name: /^Sign with/ }).click();
   // Moving everything left the source without gas; the dialog says so before sending.
   await expect(dialog(page).getByText("does not have enough QMS")).toBeVisible();
+  await page.screenshot({ path: "test-results/modal.png" });
   await expect(dialog(page).getByRole("button", { name: "Replace key", exact: true })).toBeDisabled();
   await node.setBalance({ address: source.address, value: parseEther("1") });
   await dialog(page).getByRole("button", { name: "Check again" }).click();
   await confirm(page, "Replace key");
-  await expect(card(page)).toContainText("Key epoch 2");
+  await expect(card(page)).toContainText("Key epoch2");
   await expect(card(page).locator("a").first()).toHaveAttribute("href", new RegExp(address));
-  await expect(page.getByText("Key epoch 2, replaced by the owner")).toBeVisible();
+  await expect(page.getByRole("row", { name: /Key replaced, now epoch 2/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Freeze account" }).click();
   await confirm(page, "Freeze account", 1);
   await expect(card(page)).toContainText("Frozen by the owner key");
-  await go(page, "Account");
+  await go(page, "Smart Account");
   await expect(page.getByText("The account is frozen.")).toBeVisible();
+  await page.screenshot({ path: "test-results/account-frozen.png", fullPage: true });
   await go(page, "Security");
+  await page.screenshot({ path: "test-results/security-frozen.png", fullPage: true });
   await page.getByRole("button", { name: "Unfreeze account" }).click();
   await confirm(page, "Unfreeze account", 1);
 
   // The new key can spend.
-  await go(page, "Account");
+  await go(page, "Smart Account");
   await page.getByRole("textbox", { name: "Amount", exact: true }).fill("0.5");
   await page.getByRole("textbox", { name: "Recipient", exact: true }).fill(g3.address);
   await page.getByRole("button", { name: "Review transfer" }).click();
@@ -160,19 +169,39 @@ test("the whole flow: scan, create, migrate, replace key, freeze, recover", asyn
   await page.getByRole("button", { name: "Approve recovery" }).click();
   await confirm(page, "Approve recovery");
   await expect(page.getByText("In the delay")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Carry out recovery" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Finalize recovery" })).toHaveCount(0);
   await page.screenshot({ path: "test-results/recovery-waiting.png", fullPage: true });
   await node.increaseTime({ seconds: 601 });
   await node.mine({ blocks: 1 });
-  await page.getByRole("button", { name: "Carry out recovery" }).click();
+  await page.getByRole("button", { name: "Finalize recovery" }).click();
   await confirm(page, "Replace the key");
-  await expect(card(page)).toContainText("Key epoch 3");
-  await expect(page.getByText("Carried out", { exact: true })).toBeVisible();
+  await expect(card(page)).toContainText("Key epoch3");
+  await expect(page.locator(".badge", { hasText: "Finalized" })).toBeVisible();
 
   await go(page, "Activity");
-  await expect(page.getByText("Recovery carried out, now epoch 3")).toBeVisible();
-  await expect(page.locator("li", { hasText: "Migrate QTA" })).toContainText("Final");
+  const row = page.getByRole("row", { name: /Migrate QTA/ });
+  await expect(row).toContainText("Success");
+  await expect(row).toContainText("Finalized");
+  await page.getByLabel("Type", { exact: true }).selectOption("Recovery");
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole("row", { name: /Propose recovery/ })).toBeVisible();
+  await page.getByLabel("From date").fill("2100-01-01");
+  await expect(page.getByText("No transaction matches these filters.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await row.getByRole("button", { name: /show details/ }).click();
+  const drawer = page.getByRole("dialog", { name: "Migrate QTA" });
+  await expect(drawer.getByText("Gas used")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "test-results/activity-drawer.png" });
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
   await page.screenshot({ path: "test-results/activity.png", fullPage: true });
+
+  await page.getByRole("button", { name: "Account events" }).click();
+  await expect(page.getByText("Recovery finalized, now epoch 3")).toBeVisible();
+  await go(page, "Overview");
+  await expect(page.getByText("5 of 5")).toBeVisible();
+  await page.screenshot({ path: "test-results/overview-done.png", fullPage: true });
 
   // Nothing secret is kept in the browser.
   const stored = await page.evaluate(() => JSON.stringify(localStorage));
@@ -186,7 +215,7 @@ test("the landing page leads into the app and the docs", async ({ page }) => {
   await expect(page).toHaveURL(/\/app$/);
   await page.goto("/");
   await page.getByRole("link", { name: "Explore Documentation" }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Docs" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Documentation" })).toBeVisible();
 });
 
 test("a wallet on another genesis cannot send", async ({ page }) => {
@@ -215,7 +244,50 @@ test("a dead RPC blocks sending and never shows a zero balance", async ({ page }
   await expect(page.getByRole("row", { name: /^QMS/ })).toContainText("3");
 });
 
-for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["phone", { width: 390, height: 844 }], ["small phone", { width: 320, height: 640 }]] as const) {
+test("navigation: collapsible sidebar, drawer, search and connect dialog", async ({ page }) => {
+  await installWallet(page, [newKey()]);
+  await page.goto("/app");
+  const sidebar = page.locator(".app-side");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  expect((await sidebar.boundingBox())!.width).toBe(72);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  await go(page, "Assets");
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  expect((await sidebar.boundingBox())!.width).toBe(240);
+  await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
+
+  await connect(page);
+  await expect(page.getByRole("row", { name: /^QMS/ })).toBeVisible();
+  await page.getByLabel("Search").fill("nothing like this");
+  await expect(page.getByText("No asset matches this search.")).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: /^0x/ }).click();
+  await page.getByRole("button", { name: "Disconnect" }).click();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Connect wallet" })).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 667 });
+  const opener = page.getByRole("button", { name: "Open menu" });
+  await opener.click();
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  await expect(drawer).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "test-results/drawer.png" });
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await go(page, "Recovery");
+  await expect(drawer).toHaveCount(0);
+  await expect(page).toHaveURL(/recovery$/);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/docs#limits");
+  await expect(page.getByRole("navigation", { name: "Documentation" }).getByRole("link", { name: "Limitations" })).toHaveAttribute("aria-current", "location");
+});
+
+for (const [name, viewport] of [
+  ["1920", { width: 1920, height: 1080 }], ["1440", { width: 1440, height: 900 }], ["1024", { width: 1024, height: 768 }],
+  ["768", { width: 768, height: 1024 }], ["390", { width: 390, height: 844 }], ["375", { width: 375, height: 667 }], ["320", { width: 320, height: 640 }],
+] as const) {
   test(`every page fits and is accessible: ${name}`, async ({ page }) => {
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(`${page.url()} ${error.message}`));

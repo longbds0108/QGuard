@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   workers: 2,
+  // On GitHub, a failed test is also shown as a note on the run.
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
   outputDir: "test-results",
   timeout: 120_000,
   expect: { timeout: 15_000 },

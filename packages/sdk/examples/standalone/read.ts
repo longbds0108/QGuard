@@ -9,7 +9,7 @@ try {
   const account = await qguard.account.getAccount(address);
   const { native } = await qguard.scanner.scanAccount(address);
   console.log({
-    address, key: account.signer, keyEpoch: `${account.keyEpoch}`, freeze: account.freeze,
+    address, signer: account.signer, keyEpoch: `${account.keyEpoch}`, freeze: account.freeze,
     balance: native === null ? "could not be read" : `${formatAmount(native, 18)} QMS`,
   });
 } catch (error) {

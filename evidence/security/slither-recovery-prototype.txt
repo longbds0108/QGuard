@@ -1,0 +1,102 @@
+# Slither 0.11.6 on contracts/prototypes/recovery-v2, copied into src/ because Slither skips other folders. Contracts as of 79e1447.
+'forge clean' running (wd: <copy>/contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: <copy>/contracts)
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccount._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccount._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccount._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorage._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorage._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorage._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModule._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModule._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModule._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModule._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModule._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModule._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorageV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorageV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorageV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModuleV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModuleV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModuleV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccountV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccountV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccountV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModuleV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModuleV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModuleV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+INFO:Detectors:
+Detector: unused-return
+ECDSAValidator.isValidSignature(bytes,bytes32,bytes) (src/validators/ECDSAValidator.sol#20-30) ignores return value by (recovered,error,None) = ECDSA.tryRecover(digest,signature) (src/validators/ECDSAValidator.sol#28)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
+Detector: calls-loop
+QGuardAccountV2._call(uint256,address,uint256,bytes) (src/v2/QGuardAccountV2.sol#295-311) has external calls inside a loop: (success,result) = target.call{value: value}(data) (src/v2/QGuardAccountV2.sol#304)
+	Calls stack containing the loop:
+		QGuardAccountV2.executeBatchSigned(Call[],Auth,bytes)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in AccountFactoryV2.createAccount(AccountConfig,bytes32) (src/v2/AccountFactoryV2.sol#31-36):
+	External calls:
+	- QGuardAccountV2(address(account)).initialize(config) (src/v2/AccountFactoryV2.sol#34)
+	Event emitted after the call(s):
+	- AccountCreated(account,msg.sender,config.validator,configHash) (src/v2/AccountFactoryV2.sol#35)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+AccountStorageV2._authorize(Auth,bytes32,bytes) (src/v2/AccountStorageV2.sol#68-76) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > auth.deadline (src/v2/AccountStorageV2.sol#69)
+AccountStorageV2._requireUsableValidator(address,bytes) (src/v2/AccountStorageV2.sol#84-92) uses timestamp for comparisons
+	Dangerous comparisons:
+	- usable = approval.usableAt != 0 && block.timestamp >= approval.usableAt && approval.epoch == keyEpoch && approval.codeHash == validator_.codehash (src/v2/AccountStorageV2.sol#87-88)
+PolicyModuleV2.applyPolicyChange() (src/v2/PolicyModuleV2.sol#118-123) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < change.usableAt (src/v2/PolicyModuleV2.sol#121)
+PolicyModuleV2._expired(bytes32) (src/v2/PolicyModuleV2.sol#179-182) uses timestamp for comparisons
+	Dangerous comparisons:
+	- openedAt != 0 && block.timestamp > openedAt + VOTE_WINDOW (src/v2/PolicyModuleV2.sol#181)
+RecoveryModuleV2.executeRecovery(bytes32) (src/v2/RecoveryModuleV2.sol#108-120) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < proposal.executeAfter (src/v2/RecoveryModuleV2.sol#111)
+RecoveryModuleV2._requireLive(bytes32) (src/v2/RecoveryModuleV2.sol#153-159) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > proposal.expiry (src/v2/RecoveryModuleV2.sol#157)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+QGuardAccountV2._call(uint256,address,uint256,bytes) (src/v2/QGuardAccountV2.sol#295-311) uses assembly
+	- INLINE ASM (src/v2/QGuardAccountV2.sol#307-309)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in QGuardAccountV2._call(uint256,address,uint256,bytes) (src/v2/QGuardAccountV2.sol#295-311):
+	- (success,result) = target.call{value: value}(data) (src/v2/QGuardAccountV2.sol#304)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:. analyzed (42 contracts with 102 detectors), 11 result(s) found

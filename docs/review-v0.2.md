@@ -15,8 +15,8 @@ The contracts on QMS Testnet were not changed or deployed again. Addresses in [d
 | Real wallets | [Checklist](wallet-compatibility.md#checklist-for-real-wallets) for MetaMask, Rabby, Safari and phones | **Not run.** Needs a person. |
 | WalletConnect | [Studied](wallet-compatibility.md#walletconnect) | **Blocked.** Needs an account and a license decision. |
 | Post-quantum accounts | [Research](post-quantum-research.md) a prototype that QMS nodes ran in read-only calls, and where its gas goes | **Native support blocked** by QMS. Prototype is research only, never used in a QMS transaction. |
-| Security tools | Slither, Echidna, Semgrep, Gitleaks, OSV-Scanner. [Results](../evidence/security) | Done |
-| Benchmark | [Third testnet demo, reads through the SDK, broken connections](benchmark.md) | Done for one day |
+| Security tools | Slither, Echidna, Semgrep, Gitleaks, OSV-Scanner. [Results](../evidence/security). Slither shows the same kinds of notes for the [recovery prototype](../evidence/security/slither-recovery-prototype.txt) as for the deployed contracts. | Done |
+| Benchmark | [Third testnet demo, reads through the SDK, broken connections](benchmark.md), pace of blocks for every hour of a week | Response times: one day only |
 | Audit | [Scope](independent-audit-scope.md) | Ready. No audit was done. |
 
 ## Problems found
@@ -60,17 +60,28 @@ The same was then done to the SDK for the first time, with 39 mutations. Nine re
 | A transfer is verified only if it is the planned transaction, succeeded, was announced by the token, and arrived in full (four rules) | `verification.test.ts` |
 | The wallet is on the same genesis as the app. A browser test covered this, but no test of the SDK did. | `sdk.test.ts` |
 
+## Deployment check
+
+Branch `v0.2` is on GitHub and is not merged. The live site was opened before and after the push.
+
+| Check | Result |
+|---|---|
+| Live site, 10 pages in two sizes and 7 API checks | 27 of 27 [before](../evidence/deployment/production-before-push.json) and [after](../evidence/deployment/production-after-push.json); same deployment |
+| Build of `3d90d31` run on our computer against QMS Testnet | [27 of 27](../evidence/deployment/v0.2-local-build.json) |
+| Vercel preview | Built without an error. It asks for a Vercel login, so **its pages were not opened** |
+| Contract addresses and code | Unchanged since the deployment commit `a9ec96f`; the app compares the code hashes on every network check |
+
 ## Tests before and after
 
-Before is the MVP at `1ad62e6`, after is `2eee08f` ([output](../evidence/test-results-v0.2.txt)). All 11 commands of `scripts/check-all.sh` ended without an error.
+Before is the MVP at `1ad62e6`, after is `3d90d31` ([output](../evidence/test-results-v0.2.txt)). Every command ended without an error. The contract mutations ran on `551891e`; no contract changed after it. The same tests passed on GitHub on Linux ([run](https://github.com/longbds0108/QGuard/actions/runs/51408023543)).
 
 | Check | Before | After |
 |---|---:|---:|
-| Contract tests | 63 of 63 | 95 of 95 |
+| Contract tests | 63 of 63 | 111 of 111, 42 of them for the recovery prototype |
 | App and scanner tests | 59 of 59 | 66 of 66 |
-| SDK tests, on the built package | none | 35 of 35 |
-| Browser tests | 17 of 17, one engine | 85 of 85, three engines. 2 more are skipped: Firefox cannot act as a phone. |
-| Contract mutations caught | 37 of 37 | [84 of 84](../evidence/security/mutation-contracts.txt), 24 of them for the recovery prototype |
+| SDK tests, on the built package | none | 37 of 37 |
+| Browser tests | 17 of 17, one engine | 94 of 94, three engines. 2 more are skipped: Firefox cannot act as a phone. |
+| Contract mutations caught | 37 of 37 | [101 of 101](../evidence/security/mutation-contracts.txt), 41 of them for the recovery prototype |
 | SDK mutations caught | none | [39 of 39](../evidence/security/mutation-sdk.txt) |
 | Demo on a local chain | passed | passed |
 | Demo on QMS Testnet | 2 runs, 38 transactions | 3 runs, 57 transactions, 0 failed |

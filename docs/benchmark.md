@@ -66,32 +66,32 @@ A mined transaction is not final yet. The app waits for the finalized block befo
 
 ## Reads on QMS Testnet
 
-Measured with the app's own code from one computer and one connection: three runs on 2026-12-23, the last two with V0.2. No retries. With this few runs, p95 is close to the slowest one. "Timed out" is counted since V0.2; the first run had no failures at all.
+Measured with the app's own code from one computer and one connection: five runs on 2026-12-23 at 13:09, 16:07, 16:42, 17:58 and 18:54 UTC, the last four with V0.2. No retries. **Timeout rate: 0%, 0 of 415 operations**, and none failed in another way. "Timed out" is counted since V0.2; the first run had no failures at all.
 
 | Operation | Runs | Failed | Timed out | Median of each run | Highest p95 |
 |---|---:|---:|---:|---:|---:|
-| eth_blockNumber | 60 | 0 | 0 | 93 to 103 ms | 190 ms |
-| Network check before a write | 24 | 0 | 0 | 213 to 233 ms | 463 ms |
-| Read one smart account | 24 | 0 | 0 | 451 to 507 ms | 839 ms |
-| Observe one transaction | 24 | 0 | 0 | 286 to 396 ms | 530 ms |
-| Resume and verify one transfer | 18 | 0 | 0 | 593 to 1,087 ms | 1,422 ms |
-| Find a transfer whose hash was lost | 9 | 0 | 0 | 1,822 to 2,813 ms | 3,304 ms |
-| Scan the source wallet | 15 | 0 | 0 | 926 to 1,007 ms | 1,549 ms |
-| Read the account's history | 15 | 0 | 0 | 358 to 440 ms | 452 ms |
-| SDK: first network check of a new client | 10 | 0 | 0 | 502 to 530 ms | 911 ms |
-| SDK: network check, client in use | 16 | 0 | 0 | 205 to 213 ms | 593 ms |
-| SDK: read one smart account | 16 | 0 | 0 | 450 to 503 ms | 598 ms |
-| SDK: verify the whole migration | 8 | 0 | 0 | 1,960 to 2,375 ms | 2,798 ms |
+| eth_blockNumber | 100 | 0 | 0 | 93 to 103 ms | 190 ms |
+| Network check before a write | 40 | 0 | 0 | 203 to 233 ms | 463 ms |
+| Read one smart account | 40 | 0 | 0 | 451 to 507 ms | 839 ms |
+| Observe one transaction | 40 | 0 | 0 | 286 to 396 ms | 530 ms |
+| Resume and verify one transfer | 30 | 0 | 0 | 593 to 1,087 ms | 1,422 ms |
+| Find a transfer whose hash was lost | 15 | 0 | 0 | 1,814 to 2,813 ms | 3,304 ms |
+| Scan the source wallet | 25 | 0 | 0 | 926 to 1,007 ms | 1,549 ms |
+| Read the account's history | 25 | 0 | 0 | 354 to 440 ms | 457 ms |
+| SDK: first network check of a new client | 20 | 0 | 0 | 502 to 585 ms | 961 ms |
+| SDK: network check, client in use | 32 | 0 | 0 | 201 to 213 ms | 593 ms |
+| SDK: read one smart account | 32 | 0 | 0 | 450 to 503 ms | 598 ms |
+| SDK: verify the whole migration | 16 | 0 | 0 | 1,960 to 2,625 ms | 2,881 ms |
 
 ### Many reads at once
 
 | At once | Runs | Failed reads | All done after |
 |---:|---:|---:|---:|
-| 10 | 2 | 0 of 20 | 215 to 249 ms |
-| 25 | 2 | 0 of 50 | 239 to 263 ms |
-| 50 | 2 | 0 of 100 | 242 to 262 ms |
+| 10 | 4 | 0 of 40 | 213 to 249 ms |
+| 25 | 4 | 0 of 100 | 227 to 263 ms |
+| 50 | 4 | 0 of 200 | 242 to 272 ms |
 
-These are light reads. More was not tried, to stay polite to a public endpoint.
+All 340 light reads worked. More was not tried, to stay polite to a public endpoint.
 
 ### The main endpoint fails
 
@@ -99,10 +99,11 @@ The endpoint itself worked. A small proxy on the measuring computer broke the co
 
 | What happens to it | Runs | First answer from a backup | Reads that failed | Finality went back | Sending on again after it returns |
 |---|---:|---:|---:|---:|---:|
-| connection cut | 2 | 223 to 673 ms | 0 of 37 | no | 0.6 to 1.2 s |
-| answers 429 | 2 | 220 to 684 ms | 0 of 37 | no | 1.1 to 20.5 s |
-| never answers | 2 | 8,331 to 8,424 ms | 0 of 13 | no | 6.4 to 6.5 s |
+| connection cut | 4 | 215 to 673 ms | 0 of 73 | no | 0.6 to 20.4 s |
+| answers 429 | 4 | 211 to 684 ms | 0 of 73 | no | 1 to 20.5 s |
+| never answers | 4 | 8,331 to 8,706 ms | 0 of 25 | no | 5.9 to 6.5 s |
 
+- In 12 outages no read failed: 0 of 171.
 - The first read during a hang waits for the 8-second limit. Later ones go straight to a backup.
 - An endpoint that keeps failing is asked less and less, so sending can stay off for some seconds after it returns.
 - Sending was off during every outage, because a backup may be used for reading only.
@@ -114,6 +115,8 @@ The endpoint itself worked. A small proxy on the measuring computer broke the co
 | 2026-12-23 13:09 UTC | 42 | 2 | 13 | 38 | 8 s |
 | 2026-12-23 16:07 UTC | 21 | 2 | 45 | 46 | 12 s |
 | 2026-12-23 16:42 UTC | 28 | 2 | 17 | 22 | 9 s |
+| 2026-12-23 17:58 UTC | 28 | 2 | 17 | 38 | 7 s |
+| 2026-12-23 18:54 UTC | 28 | 2 | 21 | 28 | 10 s |
 
 ### Every hour of the day
 
@@ -132,10 +135,10 @@ Block headers keep their time, so the pace of the chain can be read for hours in
 
 ### Averages
 
-| Average block time | 13:09 UTC | 16:07 UTC | 16:42 UTC |
-|---|---:|---:|---:|
-| Last 100 blocks | 12.3 s | 13.6 s | 9.6 s |
-| Last 100,000 blocks | 10.0 s | 10.0 s | 10.0 s |
+| Average block time | 13:09 | 16:07 | 16:42 | 17:58 | 18:54 UTC |
+|---|---:|---:|---:|---:|---:|
+| Last 100 blocks | 12.3 s | 13.6 s | 9.6 s | 10.2 s | 10.4 s |
+| Last 100,000 blocks | 10.0 s | 10.0 s | 10.0 s | 10.0 s | 10.0 s |
 
 Blocks do not come at an even pace, so the app waits for the finalized head instead of counting seconds or blocks. In the last 60 blocks of these runs, the longest gap was 72 seconds.
 
@@ -143,10 +146,11 @@ Blocks do not come at an even pace, so the app waits for the finalized head inst
 
 ```bash
 npx tsx scripts/benchmark.mts           # about two minutes, only reads, needs no key
+npx tsx scripts/block-history.mts       # under a minute, rereads the pace of blocks
 npx tsx scripts/benchmark-summary.mts   # prints the tables above from all runs
 ```
 
-Raw data: [first run](../evidence/network-benchmark.json), [V0.2 runs](../evidence/benchmark). All runs so far are from one day, between 11:46 and 16:45 UTC. Nights, mornings and other days are missing. A run at another time adds itself to the tables that the second command prints.
+Raw data: [first run](../evidence/network-benchmark.json), [V0.2 runs](../evidence/benchmark). The pace of blocks covers every hour of a week. How fast the endpoint answers is known only for one day between 13:09 and 19:00 UTC, because it cannot be read afterwards. A run at another time adds itself to the tables that the second command prints.
 
 ## Recovery delay
 

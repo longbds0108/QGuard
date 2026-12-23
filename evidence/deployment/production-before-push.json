@@ -1,0 +1,180 @@
+{
+ "site": "https://qguard-zeta.vercel.app",
+ "checkedAt": "2026-12-23T17:36:45.217Z",
+ "scriptCommit": "d0b3866-dirty",
+ "tool": "Playwright, Chromium 161.0.8219.4",
+ "passed": 27,
+ "failed": 0,
+ "results": [
+  {
+   "check": "desktop /app/scanner",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /app/security",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /app/activity",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /app/assets",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /app",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /app/recovery",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /app/migration",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /app/account",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /docs",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "desktop /",
+   "ok": true,
+   "detail": "",
+   "warnings": [
+    "[.WebGL-0x13400917200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x13400917200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x13400917200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x13400917200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "The resource https://qguard-zeta.vercel.app/_next/static/immutable/chunks/1c_gdq06vmkjo.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+   ]
+  },
+  {
+   "check": "phone /docs",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/scanner",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/security",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/recovery",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/activity",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/account",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /app/migration",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "phone /",
+   "ok": true,
+   "detail": "",
+   "warnings": [
+    "The resource https://qguard-zeta.vercel.app/_next/static/immutable/chunks/1c_gdq06vmkjo.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+   ]
+  },
+  {
+   "check": "phone /app/assets",
+   "ok": true,
+   "detail": "",
+   "warnings": []
+  },
+  {
+   "check": "api: network",
+   "ok": true,
+   "detail": "200 {\"chainId\":19480,\"genesisHash\":\"0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc\",\"instanceId\":\"0x6e2c60bfe0b104156751d68f64fd444a092bfbeb2481d816c20306c09d475b5b\",\"check\":{\"status\":\"ok\"},\"latest\":{\"number\":\"202823\",\"hash\":\"0x12ef734d6a83f43c",
+   "warnings": []
+  },
+  {
+   "check": "api: the testnet account of run 3",
+   "ok": true,
+   "detail": "200 {\"address\":\"0x377DA0392938CDd480908f21293a477CE9EACB20\",\"blockNumber\":\"202824\",\"validator\":\"0x428dDF2A39D229fe4d630328F00C08327003F3Bf\",\"nonce\":\"5\",\"keyEpoch\":\"3\",\"guardians\":[\"0xcB14E9A58dbFE9FD3f8a5",
+   "warnings": []
+  },
+  {
+   "check": "api: scan its former wallet",
+   "ok": true,
+   "detail": "200",
+   "warnings": []
+  },
+  {
+   "check": "api: a migrated transfer is final",
+   "ok": true,
+   "detail": "200",
+   "warnings": []
+  },
+  {
+   "check": "api: refuses a wrong address",
+   "ok": true,
+   "detail": "400",
+   "warnings": []
+  },
+  {
+   "check": "api: refuses a wallet that is no account",
+   "ok": true,
+   "detail": "404",
+   "warnings": []
+  },
+  {
+   "check": "api: refuses an empty plan",
+   "ok": true,
+   "detail": "400",
+   "warnings": []
+  }
+ ]
+}

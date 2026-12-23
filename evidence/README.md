@@ -24,6 +24,7 @@ What was run, where, and how to check it. Transactions and test results here com
 | [sdk/](sdk/) | V0.2: tests of the built package, and the packed SDK in an empty project | Local chain, QMS Testnet for reads |
 | [rpc/](rpc/) | V0.2: tests with endpoints that fail | Local chain |
 | [compatibility/](compatibility/) | V0.2: browser tests in three engines with a stand-in wallet | Local chain |
+| [deployment/](deployment/) | V0.2: every page and API of the live site before and after the push, and of the new build | Live site, local build, both reading QMS Testnet |
 | [security/](security/) | V0.2: recovery prototype, scanners, mutation tests | Local |
 | [pq-research/](pq-research/) | V0.2: post-quantum signatures checked by QMS nodes in read-only calls, a search for precompiles, and the prototype's tests | QMS Testnet, local EVM |
 | [limitations.md](limitations.md) | What this evidence does not show | |

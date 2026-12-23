@@ -72,6 +72,7 @@ scripts/verify-contracts.sh
 - [Architecture](docs/architecture.md)
 - [Threat model](docs/threat-model.md) and [limitations](docs/limitations.md)
 - [SDK integration](docs/sdk-integration.md)
+- [RPC resilience](docs/rpc-resilience.md)
 - [Benchmark](docs/benchmark.md)
 - [Evidence](evidence/README.md)
 - [Security policy](SECURITY.md)

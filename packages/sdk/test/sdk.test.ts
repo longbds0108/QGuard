@@ -17,7 +17,7 @@ let rpc: Awaited<ReturnType<typeof startFaultyRpc>>;
 let qguard: QGuardClient;
 let actions: QGuardActions;
 beforeAll(async () => {
-  await open(8571);
+  await open(8575);
   rpc = await startFaultyRpc();
   qguard = createQGuardClient({ rpcUrl: rpc.url, deployment: d, explorer: noExplorer });
   actions = createQGuardActions(qguard);
@@ -273,11 +273,13 @@ describe("errors have a code", () => {
     expect(await codeOf(missing.account.getAccount(newKey().address))).toBe("NOT_DEPLOYED");
     const hash: Hex = `0x${"ab".repeat(32)}`;
     expect(await codeOf(qguard.finality.waitForFinality(hash, { timeout: 200, pollingInterval: 100 }))).toBe("TIMEOUT");
+    // A new client each time: a read that is still retrying is shared with the next one that asks the same.
+    const finalized = () => codeOf(createQGuardClient({ rpcUrl: rpc.url, deployment: d, explorer: noExplorer }).finality.getFinalizedBlock());
     rpc.state.fault = () => "429";
-    expect(await codeOf(qguard.finality.getFinalizedBlock())).toBe("RATE_LIMITED");
+    expect(await finalized()).toBe("RATE_LIMITED");
     rpc.state.fault = () => "502";
-    expect(await codeOf(qguard.finality.getFinalizedBlock())).toBe("RPC_UNREACHABLE");
+    expect(await finalized()).toBe("RPC_UNREACHABLE");
     rpc.state.fault = () => null;
-    expect(await codeOf(qguard.finality.getFinalizedBlock())).toBe("no error");
+    expect(await finalized()).toBe("no error");
   });
 });

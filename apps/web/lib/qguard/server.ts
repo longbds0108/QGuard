@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { addressMessages, checkAddress, checkNetwork, networkProblem, type NetworkCheck } from "qguard-sdk";
+import { addressMessages, canRead, checkAddress, checkNetwork, networkProblem, type NetworkCheck } from "qguard-sdk";
 import { deployment, reader } from "./config";
 import type { Address } from "viem";
 
@@ -43,7 +43,7 @@ let checked: { at: number; result: Promise<NetworkCheck> } | null = null;
 export async function requireNetwork() {
   if (!checked || Date.now() - checked.at > CHECK_MS) checked = { at: Date.now(), result: checkNetwork(reader, deployment) };
   const { status } = await checked.result;
-  if (status === "ok" || status === "not-deployed") return;
+  if (canRead(status) || status === "not-deployed") return;
   checked = null;
   throw new ApiError(status === "unreachable" ? 502 : 503, networkProblem(status));
 }

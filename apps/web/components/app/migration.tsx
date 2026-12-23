@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { isAddressEqual, type Address } from "viem";
 import {
   askedStep, buildPlan, buildReport, explain, formatAmount, formatTime, nextStep, parseAmount, planStatus,
-  prepareStep, provesNothingSent, reconcileStep, reopenedStep, reportToMarkdown, sentStep, settleStep, shorten,
+  prepareStep, provesNothingSent, reconcileStep, reopenedStep, reportToMarkdown, rpcPoolOf, sentStep, settleStep, shorten,
   verifyStep, type AssetVerification, type MigrationPlan, type MigrationStep, type PlanAsset, type PlanDraft,
   type Scan, type StepStatus, type TxObservation,
 } from "qguard-sdk";
@@ -487,7 +487,7 @@ function Report({ plan, observations, verifications }: { plan: MigrationPlan; ob
   const report = buildReport({
     plan, observations, verifications, account: account.data ?? null,
     approvals: scan.data && scan.data.coverage.some(({ item, status }) => item === "Token approvals" && status !== "unavailable") ? scan.data.approvals : null,
-    coverage: scan.data?.coverage ?? [], rpcUrl: `${qmsTestnet.rpcUrls.default.http[0]} and ${explorerUrl}`,
+    coverage: scan.data?.coverage ?? [], rpcUrl: `${rpcPoolOf(reader)?.health().active ?? qmsTestnet.rpcUrls.default.http[0]} and ${explorerUrl}`,
   });
   const name = `qguard-report-${plan.id.slice(2, 10)}`;
   const tone = { VERIFIED: "good", PARTIAL: "warn", FAILED: "bad", INCOMPLETE: "neutral" } as const;

@@ -9,9 +9,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { arch, cpus, platform, totalmem } from "node:os";
 import { join, resolve } from "node:path";
-import { createPublicClient, http, type Address, type Hex } from "viem";
+import { createPublicClient, http, type Hex } from "viem";
 import {
-  checkNetwork, createReader, isLive, observeTx, qmsscan, qmsTestnet, readAccount, readHistory, reconcileStep,
+  checkNetwork, createQmsscan, createReader, isLive, observeTx, qmsTestnet, readAccount, readHistory, reconcileStep,
   scanAccount, verifyStep, type Deployment, type MigrationPlan, type Reader,
 } from "../packages/sdk/src/index";
 
@@ -27,6 +27,7 @@ const check = await checkNetwork(reader, d);
 if (check.status !== "ok") throw new Error(`Network check: ${check.status}`);
 const { plan } = JSON.parse(readFileSync(join(root, "evidence/migration-case-01.json"), "utf8")) as { plan: MigrationPlan };
 const account = plan.destination;
+const qmsscan = createQmsscan();
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const summary = (values: number[]) => {

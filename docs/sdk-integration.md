@@ -10,14 +10,15 @@ It needs `viem` 2.58 or later as a peer dependency, and runs in browsers and Nod
 
 | Option | Default |
 |---|---|
-| `rpcUrl` | `https://rpc.testnet.qms.finance` |
-| `reader` | A viem public client for `rpcUrl`. Pass your own to use another transport. |
+| `rpcUrl` | The known QMS endpoints with failover, see [RPC resilience](rpc-resilience.md). A URL uses that endpoint alone; a list has the main one first. |
+| `reader` | A viem public client. Without failover unless `createReader` made it. |
 | `deployment` | The deployment on QMS Testnet, [deployments/19480.json](../deployments/19480.json) |
 | `explorer` | QMSScan, used to find tokens and approvals |
 
 | Group | Method | Returns |
 |---|---|---|
 | `network` | `checkCompatibility()` | Chain ID, genesis and contract code against the manifest, as a `status` |
+| | `getHealth()` | Every endpoint with its state, and whether they agree about final blocks |
 | | `verifyChainId()`, `verifyGenesis()` | `true` or `false` |
 | `scanner` | `scanAccount(address, extraTokens?)` | Everything below in one read |
 | | `getAssets`, `getKnownApprovals`, `detectKeyExposure` | One part, with the coverage where it matters |
@@ -90,6 +91,8 @@ The methods above reject only with a `QGuardError`. Decide on `code`; the messag
 | `INVALID_INPUT` | An address or value cannot be used |
 | `NOT_DEPLOYED`, `WRONG_CHAIN`, `GENESIS_MISMATCH`, `CODE_MISMATCH` | This is not the network or the contracts of the manifest. A testnet restart shows up as `GENESIS_MISMATCH`. |
 | `RPC_UNREACHABLE`, `RATE_LIMITED` | The endpoint failed. Says nothing about the chain. |
+| `RPC_READ_ONLY` | Only a backup endpoint answers. Reading works, nothing can be prepared for sending. |
+| `RPC_CONFLICT` | Endpoints show different final blocks, so none is believed |
 | `NOT_A_QGUARD_ACCOUNT`, `UNSUPPORTED_VALIDATOR` | The account is not one this SDK can work with |
 | `PLAN_REJECTED` | The plan expired, is blocked, or no longer fits the balance |
 | `SIGNATURE_MISSING`, `WRONG_SIGNER` | Signatures do not match the operation |

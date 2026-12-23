@@ -89,7 +89,8 @@ export async function refresh(plan: MigrationPlan) {
   return { plan, observations, verifications };
 }
 
-export type Fault = "429" | "502" | "hang" | { result: unknown };
+/** `drop` closes the connection. `lose-answer` passes the request on first, so the chain acts on it. */
+export type Fault = "429" | "502" | "hang" | "drop" | "lose-answer" | { result: unknown } | { retryAfter: number } | { delay: number } | { error: { code: number; message: string } };
 /** The same chain behind an RPC that misbehaves on request. */
 export async function startFaultyRpc() {
   const state = { fault: (() => null) as (method: string, params: unknown[]) => Fault | null, calls: [] as string[] };
@@ -100,11 +101,19 @@ export async function startFaultyRpc() {
     state.calls.push(method);
     const fault = state.fault(method, params);
     if (fault === "hang") return;
+    if (fault === "drop") return void request.socket.destroy();
+    if (fault && typeof fault === "object" && "delay" in fault) await new Promise((done) => setTimeout(done, fault.delay));
+    else if (fault && typeof fault === "object" && "retryAfter" in fault) {
+      return void response.writeHead(429, { "retry-after": `${fault.retryAfter}` }).end("no");
+    }
     if (fault === "429" || fault === "502") return void response.writeHead(Number(fault)).end("no");
     response.setHeader("content-type", "application/json");
-    if (fault) return void response.end(JSON.stringify({ jsonrpc: "2.0", id, result: fault.result }));
+    if (fault && typeof fault === "object" && "error" in fault) return void response.end(JSON.stringify({ jsonrpc: "2.0", id, error: fault.error }));
+    if (fault && typeof fault === "object" && "result" in fault) return void response.end(JSON.stringify({ jsonrpc: "2.0", id, result: fault.result }));
     const answer = await fetch(chain.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: text });
-    response.end(await answer.text());
+    const body = await answer.text();
+    if (fault === "lose-answer") return void request.socket.destroy();
+    response.end(body);
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const { port } = server.address() as { port: number };

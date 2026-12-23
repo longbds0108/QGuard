@@ -11,6 +11,9 @@ export * from "./format.ts";
 export * from "./migration.ts";
 export * from "./read.ts";
 export * from "./report.ts";
+export {
+  QMS_ENDPOINTS, RpcPool, rpcPoolOf, type EndpointHealth, type EndpointProblem, type RpcEndpoint, type RpcHealth, type RpcLimits,
+} from "./rpc.ts";
 export * from "./scanner.ts";
 export * as operations from "./operations.ts";
 export type { AccountSetup, Operation, SignatureRequest, TransactionQuote, TransactionRequest } from "./operations.ts";

@@ -40,6 +40,7 @@ QGuard never holds assets. A migration is a set of ordinary transfers from the w
 | `deployment` | Checks chain ID, genesis hash and contract code before any write |
 | `scanner` | Account type, balances, approvals, key exposure, with a coverage entry for each |
 | `migration` | Builds a plan at one block, prepares each step, resumes and verifies |
+| `rpc` | Reads from several endpoints and checks them against each other. See [RPC resilience](rpc-resilience.md). |
 | `finality` | Tells mined, finalized, reverted, reorganized and unknown apart |
 | `report` | JSON and Markdown report |
 | `operations` | Builds unsigned messages and transactions, and checks who signed |

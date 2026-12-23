@@ -1,6 +1,6 @@
 import { bytesToHex, isAddressEqual, type Address, type Hex } from "viem";
 import { readAccount, type AccountState } from "./account.ts";
-import { createReader, qmsTestnet, RPC_URL, type Reader } from "./chain.ts";
+import { createReader, qmsTestnet, type Reader } from "./chain.ts";
 import { checkNetwork, isLive, requireNetwork, testnetDeployment, type Deployment, type LiveDeployment } from "./deployment.ts";
 import { QGuardError, toQGuardError } from "./errors.ts";
 import { createQmsscan, type Explorer } from "./explorer.ts";
@@ -12,12 +12,14 @@ import {
 } from "./migration.ts";
 import * as operations from "./operations.ts";
 import type { AccountSetup, Operation } from "./operations.ts";
+import { rpcPoolOf, type RpcEndpoint, type RpcHealth } from "./rpc.ts";
 import { buildReport, reportToMarkdown } from "./report.ts";
 import { scanAccount } from "./scanner.ts";
 
 export interface QGuardClientOptions {
-  rpcUrl?: string;
-  /** For your own node or a test chain. Must be read-only; it wins over `rpcUrl`. */
+  /** One endpoint, or several with the main one first. The known QMS endpoints when left out. */
+  rpcUrl?: string | readonly RpcEndpoint[];
+  /** Any viem public client; it wins over `rpcUrl`. Without failover unless `createReader` made it. */
   reader?: Reader;
   /** The QMS Testnet deployment unless you run your own. */
   deployment?: Deployment;
@@ -48,9 +50,8 @@ function typedErrors<T extends Record<string, (...args: never[]) => Promise<unkn
 
 /** Reads only. It holds no key, and nothing in it can sign or send. */
 export function createQGuardClient(options: QGuardClientOptions = {}) {
-  const rpcUrl = options.rpcUrl ?? RPC_URL;
-  const reader: Reader = options.reader ?? createReader(rpcUrl);
   const deployment = options.deployment ?? testnetDeployment;
+  const reader: Reader = options.reader ?? createReader(options.rpcUrl, { genesisHash: deployment.genesisHash });
   const explorer = options.explorer ?? createQmsscan();
 
   const live = (): LiveDeployment => {
@@ -69,6 +70,8 @@ export function createQGuardClient(options: QGuardClientOptions = {}) {
     /** Chain, genesis and contract code against the manifest. Does not throw on a mismatch; see `status`. */
     checkCompatibility: async () => checkNetwork(reader, deployment),
     verifyChainId: async () => (await reader.getChainId()) === deployment.chainId,
+    /** Asks every endpoint and compares them. Null for a client without failover. */
+    getHealth: async (): Promise<RpcHealth | null> => (await rpcPoolOf(reader)?.check()) ?? null,
     verifyGenesis: async () => (await reader.getBlock({ blockNumber: 0n })).hash === deployment.genesisHash,
   });
 
@@ -100,7 +103,7 @@ export function createQGuardClient(options: QGuardClientOptions = {}) {
 
   const migration = typedErrors({
     createMigrationPlan: async (input: { source: string; destination: string; assets: { asset: PlanAsset; amount: bigint | "max" }[] }) => {
-      await requireNetwork(reader, deployment);
+      await requireNetwork(reader, deployment, "read");
       return buildPlan({
         reader, deployment: live(), source: address(input.source, "source"), destination: address(input.destination, "destination"), assets: input.assets,
       });
@@ -128,13 +131,13 @@ export function createQGuardClient(options: QGuardClientOptions = {}) {
     },
     /** Finds out from the chain where a plan stands. Save the plan it returns. */
     resumeMigration: async (plan: MigrationPlan): Promise<MigrationProgress & { next: MigrationPlan["steps"][number] | null }> => {
-      await requireNetwork(reader, deployment);
+      await requireNetwork(reader, deployment, "read");
       const progress = await resumePlan(reader, plan);
       return { ...progress, next: nextStep(progress.plan) };
     },
     /** True only if every transfer is final and its amount arrived. */
     verifyMigration: async (plan: MigrationPlan) => {
-      await requireNetwork(reader, deployment);
+      await requireNetwork(reader, deployment, "read");
       const progress = await resumePlan(reader, plan);
       return { ...progress, verified: progress.verifications.every(({ verdict }) => verdict === "verified") };
     },
@@ -142,7 +145,8 @@ export function createQGuardClient(options: QGuardClientOptions = {}) {
       const { plan, observations, verifications } = progress;
       const [state, source] = await Promise.all([account(plan.destination).catch(() => null), scan(plan.source).catch(() => null)]);
       const report = buildReport({
-        plan, observations, verifications, account: state, rpcUrl,
+        plan, observations, verifications, account: state,
+        rpcUrl: rpcPoolOf(reader)?.health().active ?? reader.transport.url ?? "a custom client",
         // Null means "not checked", which an empty list would hide.
         approvals: source?.coverage.some(({ item, status }) => item === "Token approvals" && status !== "unavailable") ? source.approvals : null,
         coverage: source?.coverage ?? [],

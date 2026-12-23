@@ -2,7 +2,10 @@ import type { NextConfig } from "next";
 
 const RPC = "https://rpc.testnet.qms.finance";
 // The landing page always shows the public testnet, also when the app points at a local chain.
-const reads = new Set([RPC, process.env.NEXT_PUBLIC_RPC_URL || RPC, process.env.NEXT_PUBLIC_EXPLORER_URL || "https://testnet.qmsscan.io"].map((url) => new URL(url).origin));
+// The app falls back to other public endpoints unless it is pointed at one of its own.
+const own = process.env.NEXT_PUBLIC_RPC_URL && process.env.NEXT_PUBLIC_RPC_URL !== RPC;
+const backups = own ? [process.env.NEXT_PUBLIC_RPC_BACKUP_URL || RPC] : ["https://qms-testnet.drpc.org", "https://testnet.qmsscan.io"];
+const reads = new Set([RPC, ...backups, process.env.NEXT_PUBLIC_RPC_URL || RPC, process.env.NEXT_PUBLIC_EXPLORER_URL || "https://testnet.qmsscan.io"].map((url) => new URL(url).origin));
 // Next inlines its own start-up scripts, so script-src needs 'unsafe-inline'. What the
 // policy does limit: where the page may load code from, and where it may send data.
 const policy = [

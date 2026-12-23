@@ -20,8 +20,8 @@ import {
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
-  accountAbi, buildPlan, buildReport, checkNetwork, createReader, factoryAbi, isLive, nextStep, observeTx,
-  prepareStep, qmsscan, qmsTestnet, quoteFees, readAccount, reconcileStep, rpcExplorer, scanAccount, testTokenAbi,
+  accountAbi, buildPlan, buildReport, checkNetwork, createQmsscan, createReader, factoryAbi, isLive, nextStep, observeTx,
+  prepareStep, qmsTestnet, quoteFees, readAccount, reconcileStep, rpcExplorer, scanAccount, testTokenAbi,
   typedData as typed, verifyStep, type Deployment, type LiveDeployment, type MigrationPlan,
 } from "../packages/sdk/src/index";
 import { startChain } from "../apps/web/test/chain";
@@ -37,7 +37,7 @@ const reader = createReader(rpc);
 const manifest = chain?.deployment ?? (JSON.parse(readFileSync(join(root, "deployments/19480.json"), "utf8")) as Deployment);
 if (!isLive(manifest)) throw new Error("QGuard is not deployed on this network. Run scripts/deploy.sh first.");
 const d: LiveDeployment = manifest;
-const explorer = local ? rpcExplorer(reader) : qmsscan;
+const explorer = local ? rpcExplorer(reader) : createQmsscan();
 if (!/^[\w-]*$/.test(folder)) throw new Error("The folder may only contain letters, digits, - and _");
 const out = join(root, local ? "evidence/local" : "evidence", folder);
 mkdirSync(out, { recursive: true });
@@ -211,7 +211,7 @@ try {
     } as const;
     return {
       executeSigned: await ask("executeSigned", [{ ...call, ...authOf(c) }, await key.signTypedData(typed.signedCall(c, call))]),
-      executeBatchSigned: await ask("executeBatchSigned", [[call], authOf(c), await key.signTypedData(batch)]),
+      executeBatchSigned: await ask("executeBatchSigned", [[call], authOf(c), await key.signTypedData(batch as never)]),
       rotateValidator: await ask("rotateValidator", [other.newValidator, other.newConfig, authOf(c), await key.signTypedData(typed.rotateValidator(c, other)), await spender.signTypedData(typed.keyPossession(c, other))]),
       updateGuardians: await ask("updateGuardians", [config.guardians, 2n, authOf(c), await key.signTypedData(typed.updateGuardians(c, { guardians: config.guardians, threshold: 2n }))]),
       setFrozen: await ask("setFrozen", [true, authOf(c), await key.signTypedData(typed.setFrozen(c, true))]),

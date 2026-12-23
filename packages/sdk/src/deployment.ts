@@ -1,6 +1,7 @@
 import { keccak256, type Address, type Hex } from "viem";
 import { manifest } from "./manifest.ts";
 import type { Reader } from "./chain.ts";
+import { rpcPoolOf } from "./rpc.ts";
 import { QGuardError, type QGuardErrorCode } from "./errors.ts";
 
 interface Deployed {
@@ -44,6 +45,10 @@ export type NetworkCheck =
   | { status: "wrong-chain"; chainId: number }
   | { status: "genesis-mismatch"; genesisHash: Hex }
   | { status: "code-mismatch"; contract: string }
+  /** Endpoints show different final blocks, so none can be believed. */
+  | { status: "rpc-conflict" }
+  /** Right network, but only a backup answers. Reading is fine, sending is not. */
+  | { status: "read-only" }
   | { status: "unreachable"; reason: string };
 
 /**
@@ -51,6 +56,9 @@ export type NetworkCheck =
  * bytecode of every QGuard contract match the manifest.
  */
 export async function checkNetwork(reader: Reader, d: Deployment): Promise<NetworkCheck> {
+  const pool = rpcPoolOf(reader);
+  // Starts now, because a slow backup would otherwise add its whole delay at the end. Never rejects.
+  const agreement = pool?.agreement();
   try {
     const [chainId, genesis] = await Promise.all([
       reader.getChainId(),
@@ -68,7 +76,9 @@ export async function checkNetwork(reader: Reader, d: Deployment): Promise<Netwo
       }),
     );
     const contract = wrong.find((name) => name !== null);
-    return contract ? { status: "code-mismatch", contract } : { status: "ok" };
+    if (contract) return { status: "code-mismatch", contract };
+    if ((await agreement) === "conflict") return { status: "rpc-conflict" };
+    return { status: pool?.mainIsDown ? "read-only" : "ok" };
   } catch (error) {
     return { status: "unreachable", reason: error instanceof Error ? error.message : String(error) };
   }
@@ -80,18 +90,23 @@ export const networkProblem = (status: string) =>
     "wrong-chain": "The RPC endpoint answers for a different chain. Sending is off.",
     "genesis-mismatch": "QMS Testnet was restarted, so the saved QGuard deployment no longer exists. Sending is off until it is deployed again.",
     "code-mismatch": "A QGuard contract does not have the expected code. Sending is off.",
+    "rpc-conflict": "Two QMS endpoints show different final blocks, so neither can be trusted. Sending is off until they agree again.",
+    "read-only": "The main QMS endpoint does not answer. Balances and history come from a backup, and sending is off until the main one is back.",
     unreachable: "QMS Testnet is not answering. Data may be out of date, and sending is off.",
   })[status] ?? "The network could not be checked. Sending is off.";
 
 const problemCodes: Record<Exclude<NetworkCheck["status"], "ok">, QGuardErrorCode> = {
   "not-deployed": "NOT_DEPLOYED", "wrong-chain": "WRONG_CHAIN", "genesis-mismatch": "GENESIS_MISMATCH",
-  "code-mismatch": "CODE_MISMATCH", unreachable: "RPC_UNREACHABLE",
+  "code-mismatch": "CODE_MISMATCH", "rpc-conflict": "RPC_CONFLICT", "read-only": "RPC_READ_ONLY", unreachable: "RPC_UNREACHABLE",
 };
 
+/** Statuses that allow reading. Only `ok` allows sending. */
+export const canRead = (status: NetworkCheck["status"]) => status === "ok" || status === "read-only";
+
 /** Throws unless the chain, its genesis and every QGuard contract match the manifest. */
-export async function requireNetwork(reader: Reader, d: Deployment): Promise<void> {
+export async function requireNetwork(reader: Reader, d: Deployment, purpose: "send" | "read" = "send"): Promise<void> {
   const { status } = await checkNetwork(reader, d);
-  if (status !== "ok") throw new QGuardError(problemCodes[status], networkProblem(status));
+  if (status !== "ok" && !(purpose === "read" && canRead(status))) throw new QGuardError(problemCodes[status], networkProblem(status));
 }
 
 /**

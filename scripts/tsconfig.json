@@ -1,0 +1,18 @@
+{
+  "extends": "../packages/sdk/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": [
+      "../node_modules/@types",
+      "../packages/sdk/node_modules/@types",
+      "../apps/web/node_modules/@types"
+    ],
+    "paths": {
+      "qguard-sdk": [
+        "../packages/sdk/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "*.mts"
+  ]
+}

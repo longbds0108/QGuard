@@ -1,5 +1,5 @@
 import {
-  createQmsscan, createReader, defineQmsTestnet, EXPLORER_URL, RPC_URL, testnetDeployment, type Deployment,
+  createQmsscan, createReader, defineQmsTestnet, EXPLORER_URL, QMS_ENDPOINTS, RPC_URL, testnetDeployment, type Deployment,
 } from "qguard-sdk";
 
 /** What this site points at. Local end-to-end runs replace all three at build time. */
@@ -10,8 +10,11 @@ export const deployment: Deployment = process.env.NEXT_PUBLIC_MANIFEST
   : testnetDeployment;
 
 export const qmsTestnet = defineQmsTestnet({ rpcUrl, explorerUrl });
+// An endpoint of one's own comes with a backup only if that is configured too.
+const ownEndpoints = [process.env.NEXT_PUBLIC_RPC_URL, process.env.NEXT_PUBLIC_RPC_BACKUP_URL].flatMap((url) => (url ? [{ url }] : []));
+const endpoints = rpcUrl === RPC_URL ? QMS_ENDPOINTS : ownEndpoints;
 /** The one reader of this site. A reader made elsewhere would miss the configured endpoint. */
-export const reader = createReader(rpcUrl);
+export const reader = createReader(endpoints, { genesisHash: deployment.genesisHash });
 export const qmsscan = createQmsscan(explorerUrl);
 
 export const explorerLink = {

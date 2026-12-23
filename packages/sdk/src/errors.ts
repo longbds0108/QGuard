@@ -1,5 +1,6 @@
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, decodeErrorResult, type Hex } from "viem";
 import { accountAbi } from "./abi.ts";
+import { EndpointError } from "./rpc.ts";
 
 const contractMessages: Record<string, string> = {
   AccountFrozen: "The account is frozen. Unfreeze it first.",
@@ -35,6 +36,8 @@ export type QGuardErrorCode =
   | "CODE_MISMATCH"
   | "RPC_UNREACHABLE"
   | "RATE_LIMITED"
+  | "RPC_READ_ONLY" // only a backup answers, so nothing should be sent
+  | "RPC_CONFLICT" // endpoints disagree about a final block
   | "NOT_A_QGUARD_ACCOUNT"
   | "UNSUPPORTED_VALIDATOR"
   | "PLAN_REJECTED"
@@ -104,6 +107,10 @@ export function explain(error: unknown): Problem {
   }
   if (code === 429 || /rate limit|too many requests|\b429\b/i.test(text)) {
     return { kind: "rate-limit", message: "The public QMS endpoint is limiting requests. Wait a moment and refresh." };
+  }
+  const endpoint = base?.walk((e) => e instanceof EndpointError);
+  if (endpoint instanceof EndpointError) {
+    return { kind: "network", message: `QMS Testnet cannot be read reliably right now. ${endpoint.shortMessage}` };
   }
   if (/fetch failed|failed to fetch|timed out|timeout|HTTP request failed|network error/i.test(text)) {
     return { kind: "network", message: "QMS Testnet did not answer. Check the connection and refresh." };

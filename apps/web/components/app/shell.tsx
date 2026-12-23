@@ -179,8 +179,9 @@ export function useDocsSection(enabled: boolean, ids: readonly string[] = docsSe
 function useNetworkState() {
   const heads = useHeads();
   const network = useNetwork();
-  const bad = heads.isError || Boolean(network.data && !["ok", "not-deployed"].includes(network.data.status));
-  return { heads: heads.data, state: bad ? "unavailable" : heads.data ? "live" : "loading", label: bad ? "Problem" : heads.data ? "Connected" : "Checking" };
+  const backup = network.data?.status === "read-only";
+  const bad = heads.isError || Boolean(network.data && !["ok", "not-deployed", "read-only"].includes(network.data.status));
+  return { heads: heads.data, state: bad ? "unavailable" : heads.data ? "live" : "loading", label: bad ? "Problem" : backup ? "Backup" : heads.data ? "Connected" : "Checking" };
 }
 
 function NetworkStatus() {

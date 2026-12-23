@@ -9,7 +9,7 @@
     "dev": "npm run dev -w web",
     "build": "npm run build -w qguard-sdk && npm run build -w web",
     "lint": "npm run lint -w qguard-sdk && npm run lint -w web",
-    "typecheck": "npm run typecheck -w qguard-sdk && npm run typecheck -w web",
+    "typecheck": "npm run typecheck -w qguard-sdk && npm run typecheck -w web && tsc -p scripts",
     "test": "npm run test -w web && npm run test -w qguard-sdk",
     "test:contracts": "cd contracts && forge test",
     "abi": "node scripts/export-abi.mjs"

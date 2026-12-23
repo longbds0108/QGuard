@@ -41,7 +41,7 @@ describe("a wallet that picks its own nonce", () => {
     expect(early.step.status).toBe("unknown");
     expect(nextStep(replace(plan, early.step))).toBeNull();
 
-    await mined(await reader.sendRawTransaction({ serializedTransaction: raw }));
+    await mined(await wallet.sendRawTransaction({ serializedTransaction: raw }));
     const late = await reconcileStep(reader, plan, early.step);
     expect(late.step).toMatchObject({ status: "mined", txHash: keccak256(raw), nonce: nonce + 1 });
   });

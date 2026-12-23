@@ -7,7 +7,8 @@ const chain = await startChain(8571, ["--block-time", "1"]);
 mkdirSync(".e2e", { recursive: true });
 writeFileSync(".e2e/chain.json", JSON.stringify({ rpc: chain.rpc, deployment: chain.deployment }));
 const env = {
-  ...process.env, NEXT_DIST_DIR: ".next-e2e", NEXT_PUBLIC_RPC_URL: chain.rpc, NEXT_PUBLIC_POLL_MS: "1000",
+  ...process.env, NEXT_DIST_DIR: ".next-e2e", NEXT_PUBLIC_RPC_URL: chain.rpc, // The same chain under another name, so that a test can switch off one of them.
+  NEXT_PUBLIC_RPC_BACKUP_URL: chain.rpc.replace("127.0.0.1", "localhost"), NEXT_PUBLIC_POLL_MS: "1000",
   NEXT_PUBLIC_MANIFEST: JSON.stringify(chain.deployment),
 };
 if (spawnSync("npx", ["next", "build"], { env, stdio: "inherit" }).status !== 0) {

@@ -32,6 +32,7 @@ run() { # order, folder, command
 wait
 run 30 . "npm test"
 run 40 . "npm run build"
+run 41 . "npx tsx scripts/demo.mts local"
 if [ "${2:-}" != --quick ]; then
   run 50 apps/web "npx playwright test --reporter=list"
   run 60 . "python3 scripts/mutation-check.py"

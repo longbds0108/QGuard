@@ -10,6 +10,8 @@ const connect = async (page: Page) => {
   await page.getByRole("button", { name: "Test Wallet" }).click();
   await expect(page.getByRole("banner").getByRole("button", { name: /^0x/ })).toBeVisible();
 };
+/** The main endpoint and its backup. */
+const everyRpc = /^http:\/\/(127\.0\.0\.1|localhost):8571\//;
 const go = async (page: Page, name: string) => {
   const menu = page.getByRole("button", { name: "Open menu" });
   if (await menu.isVisible()) await menu.click();
@@ -345,7 +347,7 @@ test("a testnet restart while the app is open stops sending", async ({ page }) =
 
 test("a rate-limited RPC is named, and nothing reads as zero", async ({ page }) => {
   await installWallet(page, [newKey()]);
-  await page.route(`${chainInfo().rpc}/**`, (route) => route.fulfill({ status: 429, headers: { "access-control-allow-origin": "*" }, body: "slow down" }));
+  await page.route(everyRpc, (route) => route.fulfill({ status: 429, headers: { "access-control-allow-origin": "*" }, body: "slow down" }));
   await page.goto("/app/scanner");
   await page.getByLabel("Address", { exact: true }).fill(newKey().address);
   await page.getByRole("button", { name: "Start scan" }).click();
@@ -361,10 +363,29 @@ test("a dead RPC blocks sending and never shows a zero balance", async ({ page }
   await page.goto("/app/assets");
   await connect(page);
   await expect(page.getByRole("row", { name: /^QMS/ })).toContainText("3");
-  await page.route(`${chainInfo().rpc}/**`, (route) => route.abort());
+  await page.route(everyRpc, (route) => route.abort());
   await page.getByRole("button", { name: "Refresh" }).first().click();
   await expect(page.getByText("Stale", { exact: true })).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole("row", { name: /^QMS/ })).toContainText("3");
+});
+
+test("with only a backup endpoint, balances stay readable and sending waits", async ({ page }) => {
+  const source = newKey();
+  await testClient().setBalance({ address: source.address, value: parseEther("3") });
+  const wallet = await installWallet(page, [source]);
+  await page.route(`${chainInfo().rpc}/**`, (route) => route.abort());
+  await page.goto("/app/assets");
+  await connect(page);
+  await expect(page.getByRole("row", { name: /^QMS/ })).toContainText("3");
+  await expect(page.getByText(/main QMS endpoint does not answer/).first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole("button", { name: "Mint 100 QTA" })).toBeDisabled();
+  await page.unroute(`${chainInfo().rpc}/**`);
+  await expect(async () => {
+    const again = page.getByRole("button", { name: "Check again" });
+    if (await again.isVisible()) await again.click();
+    await expect(page.getByRole("button", { name: "Mint 100 QTA" })).toBeEnabled({ timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
+  expect(wallet.state.requests).not.toContain("eth_sendTransaction");
 });
 
 test("navigation: collapsible sidebar, drawer, search and connect dialog", async ({ page }) => {

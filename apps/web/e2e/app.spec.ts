@@ -316,6 +316,24 @@ test("a rate-limited RPC is named, and nothing reads as zero", async ({ page }) 
   await expect(page.getByRole("table", { name: "Assets" })).toHaveCount(0);
 });
 
+for (const [path, label, button] of [["/app/scanner", "Address", "Start scan"], ["/app/account", "Account address", "Open account"]]) {
+  test(`an address typed on ${path} before the app has started is not lost`, async ({ page }) => {
+    let start = () => {};
+    const held = new Promise<void>((done) => (start = done));
+    await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: "commit" });
+    const field = page.getByLabel(label, { exact: true });
+    const address = newKey().address;
+    await field.fill(address);
+    start();
+    await expect(page.getByRole("button", { name: button })).toBeEnabled();
+    await expect(field).toHaveValue(address);
+  });
+}
+
 test("a dead RPC blocks sending and never shows a zero balance", async ({ page }) => {
   const source = newKey();
   await testClient().setBalance({ address: source.address, value: parseEther("3") });

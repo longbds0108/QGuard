@@ -39,6 +39,8 @@ The rating is the project's own: high can cost a user assets, medium misleads a 
 | Low | In Firefox, a button could look ready after a reload although sending was off. The next step still refused. | MVP | Firefox no longer restores the old state | `app.spec.ts`, `sessions.spec.ts` |
 | Low | In Safari's engine, the keyboard focus was lost after closing a dialog | MVP | A clicked button gets the focus | `app.spec.ts` |
 | Low | When a node named a new block a moment before it had its state, the app declared the network down | MVP | Asked again | `rpc.test.ts` |
+| Low | On a slow connection, an address typed before the app had started stayed on screen, but its button stayed off until something else was typed | MVP | The field takes over the text it finds. Found by the first CI run of `v0.2` on Linux. | `app.spec.ts` |
+| Low | The SDK's migration example ended without a result if a transfer it had sent was in no block yet. It did not send twice. | V0.2, before release | It waits up to ten minutes. Also found by CI. | `sdk.test.ts` |
 | Low | CI used actions by a name whose content can change | MVP | Fixed to commits | Semgrep |
 | Low | A transfer opened again was not recognized in a resumed plan if the first attempt had landed. The check before sending still stopped a second transfer. | V0.2, before release | The first attempt is adopted | `sdk.test.ts` |
 | Low | Retry pauses could be up to 25% shorter than before | V0.2, before release | The random part only adds | `regression.test.ts` |

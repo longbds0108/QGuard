@@ -4,7 +4,7 @@ import {
   Check, ChevronDown, CircleCheck, CircleDashed, CircleHelp, CircleX, Clock, Coins, Copy, ExternalLink, Info, LoaderCircle,
   RefreshCw, TriangleAlert, type LucideIcon,
 } from "lucide-react";
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Address } from "viem";
 import { Cartridge, OpenRing } from "@/components/landing/q-glyph";
 import { addressMessages, checkAddress, explain, formatTime, shorten, type FreezeState, type TxObservation } from "qguard-sdk";
@@ -306,11 +306,19 @@ export const unrestored = { autoComplete: "off" };
 export function AddressField({ label, hint, error, value, onChange, ...rest }: {
   label: string; hint?: ReactNode; error?: string | null; value: string; onChange: (value: string) => void;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
+  // On a slow connection the field can be filled before React runs. React keeps
+  // that text on screen but does not report it.
+  const input = useRef<HTMLInputElement>(null);
+  const adopt = useEffectEvent(() => {
+    const typed = input.current?.value;
+    if (typed && typed !== value) onChange(typed);
+  });
+  useEffect(() => adopt(), []);
   return (
     <Field label={label} hint={hint} error={addressError(value) ?? error}>
       {(props) => (
         <input
-          {...rest} {...props} className="input font-mono" value={value} placeholder="0x"
+          ref={input} {...rest} {...props} className="input font-mono" value={value} placeholder="0x"
           spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={(event) => onChange(event.target.value)}
         />
       )}

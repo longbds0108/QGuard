@@ -1,0 +1,18 @@
+# Commit 651d4a1d84c6dd4ff6b55d23a0062eb705e9f7c5, 2026-12-23T17:58:06.722Z, Node v24.18.0, darwin arm64
+# qguard-sdk-0.2.0.tgz: 41 files, 58559 bytes packed
+PASS  types, viem 2.58.0, TypeScript 5.9.3, NodeNext  
+PASS  types, viem 2.58.0, TypeScript 5.9.3, Bundler  
+PASS  npm run read, viem 2.58.0, TypeScript 5.9.3  { address: '0xcD22F8969edB57C771522F3Bca5AAFB5F6e6A669', key: '0x4e1C7E7a01bA4F265d22e595cC6f061925F96a06', keyEpoch: '3', freeze: 'none', balance: '0 QMS' }
+PASS  types of the package itself, viem 2.58.0, TypeScript 5.9.3  
+PASS  types, viem 2.58.15, TypeScript 7.1.2, Bundler  
+PASS  types, viem 2.58.15, TypeScript 7.1.2, NodeNext  
+PASS  types of the package itself, viem 2.58.15, TypeScript 7.1.2  
+PASS  npm run read, viem 2.58.15, TypeScript 7.1.2  { address: '0xcD22F8969edB57C771522F3Bca5AAFB5F6e6A669', key: '0x4e1C7E7a01bA4F265d22e595cC6f061925F96a06', keyEpoch: '3', freeze: 'none', balance: '0 QMS' }
+PASS  Node 20 imports and reads  v20.20.2 ok
+PASS  CommonJS can require it  v24.18.0, v20.20.2
+PASS  only viem is imported  viem
+PASS  bundle for browsers  434279 bytes, 137709 with gzip, viem included
+PASS  page in chromium  161.0.8219.4: Key 0x4e1C7E7a01bA4F265d22e595cC6f061925F96a06 Epoch 3 Freeze none
+PASS  page in webkit  27.2: Key 0x4e1C7E7a01bA4F265d22e595cC6f061925F96a06 Epoch 3 Freeze none
+PASS  page in firefox  162.0.1: Key 0x4e1C7E7a01bA4F265d22e595cC6f061925F96a06 Epoch 3 Freeze none
+# all passed. Not checked here: signing in a real browser wallet.

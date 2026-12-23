@@ -1,0 +1,160 @@
+# Test run at commit ce236590ee2aacd0068cd05b882739e5d2f16eaf
+# 2026-12-23T11:52:10Z, macOS 15.6 arm64, node v24.18.0, forge Version: 1.8.4
+# Contracts and unit tests run on a local chain, not on QMS Testnet.
+
+$ forge test
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/integration/Gas.t.sol:GasTest
+[PASS] test_gas() (gas: 2231725)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 19.10ms (6.62ms CPU time)
+
+Ran 16 tests for test/unit/Recovery.t.sol:RecoveryTest
+[PASS] test_FRZ01_frozenAccountCannotExecute() (gas: 397388)
+[PASS] test_FRZ02_noWayAroundAFreeze() (gas: 418678)
+[PASS] test_FRZ03_whoMayUnfreeze() (gas: 703079)
+[PASS] test_REC01_onlyGuardians() (gas: 387345)
+[PASS] test_REC02_duplicateApprovalDoesNotCount() (gas: 334436)
+[PASS] test_REC03_belowThreshold() (gas: 300838)
+[PASS] test_REC04_beforeDelay() (gas: 473413)
+[PASS] test_REC05_recoveryInstallsTheNewKey() (gas: 621243)
+[PASS] test_REC06_cancelledOrExpired() (gas: 1401030)
+[PASS] test_REC07_guardianChangeVoidsProposalsAndVotes() (gas: 735922)
+[PASS] test_REC08_noReplayAndRotationVoidsProposals() (gas: 1266350)
+[PASS] test_guardiansCanEscalateAnOwnerFreeze() (gas: 378821)
+[PASS] test_limit_freezeDoesNotRevokeAllowances() (gas: 1039828)
+[PASS] test_ownerVetoWorksDuringGuardianFreeze() (gas: 655264)
+[PASS] test_proposalBounds() (gas: 454982)
+[PASS] test_stolenKeyScenario() (gas: 845338)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 53.11ms (16.24ms CPU time)
+
+Ran 9 tests for test/fuzz/Account.fuzz.t.sol:AccountFuzzTest
+[PASS] testFuzz_MIG02_amountsAreExact(uint256,uint256,bool) (runs: 512, μ: 899726, ~: 899860)
+[PASS] testFuzz_QMS13_prevrandaoIsIrrelevant(uint256) (runs: 512, μ: 446641, ~: 446641)
+[PASS] testFuzz_deadlineBoundary(uint256,uint256) (runs: 512, μ: 109922, ~: 145476)
+[PASS] testFuzz_epochMustMatch(uint256) (runs: 512, μ: 76040, ~: 75987)
+[PASS] testFuzz_guardianSetRules(uint8,uint8,uint8) (runs: 512, μ: 130622, ~: 106487)
+[PASS] testFuzz_nonceMustMatch(uint256) (runs: 512, μ: 73906, ~: 73856)
+[PASS] testFuzz_onlyTheOwnerKeySigns(uint256,uint96) (runs: 512, μ: 89142, ~: 89094)
+[PASS] testFuzz_randomSignatureBytes(bytes) (runs: 512, μ: 77747, ~: 77515)
+[PASS] testFuzz_recoveryDelayBoundary(uint256,uint256) (runs: 512, μ: 811074, ~: 800242)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 167.35ms (793.43ms CPU time)
+
+Ran 22 tests for test/unit/Account.t.sol:AccountTest
+[PASS] test_ACC01_factoryCreatesConfiguredAccount() (gas: 120616)
+[PASS] test_ACC01_predictedAddressCommitsToTheWholeConfig() (gas: 1040468399)
+[PASS] test_ACC02_cannotReinitialize() (gas: 138064)
+[PASS] test_ACC03_factoryAndDeployerHaveNoPower() (gas: 194903)
+[PASS] test_AUTH01_executesNativeAndErc20() (gas: 1903697)
+[PASS] test_AUTH02_wrongKeyChainAccountOrInstance() (gas: 616203)
+[PASS] test_AUTH03_replay() (gas: 179213)
+[PASS] test_AUTH04_deadline() (gas: 177485)
+[PASS] test_AUTH05_relayerCannotAlterAnything() (gas: 1060808)
+[PASS] test_AUTH06_rotationKeepsAddressAndAssets() (gas: 1048338)
+[PASS] test_AUTH07_oldKeyFailsOnEveryPath() (gas: 1231775)
+[PASS] test_AUTH08_reentrancyIsBlocked() (gas: 1053191)
+[PASS] test_QMS14_signatureDiesWithItsDeployment() (gas: 611977)
+[PASS] test_QMS15_unshippedSchemeCannotBeInstalled() (gas: 522209)
+[PASS] test_batchIsAtomicAndRejectsSelfCalls() (gas: 1177268)
+[PASS] test_erc1271IsBoundToTheAccount() (gas: 536884)
+[PASS] test_extraValidatorWaitsAndExpiresWithTheEpoch() (gas: 963632)
+[PASS] test_failedCallRevertsEverything() (gas: 461131)
+[PASS] test_malformedAndMalleableSignatures() (gas: 286710)
+[PASS] test_rejectsBadCreationConfig() (gas: 777514)
+[PASS] test_rotationNeedsProofFromTheNewKey() (gas: 198518)
+[PASS] test_selfCallRejected() (gas: 104986)
+Suite result: ok. 22 passed; 0 failed; 0 skipped; finished in 167.39ms (35.55ms CPU time)
+
+Ran 2 tests for test/invariant/Account.invariant.t.sol:AccountInvariantTest
+[PASS]
+AccountInvariantTest invariants:
+[PASS] invariant_assetsOnlyLeaveThroughSignedCalls
+[PASS] invariant_codeAndIdentityAreFixed
+[PASS] invariant_epochMovesOncePerKeyChange
+[PASS] invariant_nonceCountsOwnerOperations
+[PASS] invariant_policyIsNeverViolated
+ AccountInvariantTest invariants (runs: 64, calls: 4096, reverts: 0)
+
+╭----------+------------------+-------+---------+----------╮
+| Contract | Selector         | Calls | Reverts | Discards |
++==========================================================+
+| Handler  | approve          | 505   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | execute          | 456   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | freezeByGuardian | 446   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | freezeByOwner    | 467   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | pass             | 417   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | propose          | 455   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | recover          | 453   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | rotate           | 436   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | strangerVotes    | 461   | 0       | 0        |
+╰----------+------------------+-------+---------+----------╯
+
+[PASS] test_handlerReachesRecovery() (gas: 900237)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 662.31ms (647.15ms CPU time)
+
+Ran 5 test suites in 680.09ms (1.07s CPU time): 50 tests passed, 0 failed, 0 skipped (50 total tests)
+
+$ npm test
+
+ RUN  v5.1.2 ~/Downloads/QMS/apps/web
+
+ ✓ test/logic.test.ts > finality > FIN-01: mined is not final 2ms
+ ✓ test/logic.test.ts > finality > FIN-02: final when canonical and at or below the finalized head 0ms
+ ✓ test/logic.test.ts > finality > FIN-03: a timeout is unknown, never success 0ms
+ ✓ test/logic.test.ts > finality > QMS-08: a stalled finalized head keeps waiting however far latest moves 0ms
+ ✓ test/logic.test.ts > finality > FIN-04 / QMS-10: a different canonical hash means reconcile 1ms
+ ✓ test/logic.test.ts > finality > QMS-09: reverted can be final and is still a failure 0ms
+ ✓ test/logic.test.ts > finality > reports a missing receipt as pending 0ms
+ ✓ test/logic.test.ts > network identity > QMS-01: right chain ID with another genesis blocks writing 0ms
+ ✓ test/logic.test.ts > network identity > wrong chain, missing deployment and dead RPC are told apart 0ms
+ ✓ test/logic.test.ts > fees > QMS-05: the reserve follows the base fee 0ms
+ ✓ test/logic.test.ts > fees > QMS-06: the maximum never goes below zero 0ms
+ ✓ test/logic.test.ts > plan state > offers nothing while a step may be in flight 0ms
+ ✓ test/logic.test.ts > plan state > MIG-04: resumes at the step that failed and skips the finished one 0ms
+ ✓ test/logic.test.ts > plan state > derives every status 0ms
+ ✓ test/logic.test.ts > plan state > changes its ID with any term of the plan 2ms
+ ✓ test/logic.test.ts > scanner rules > recognizes account types from bytecode 0ms
+ ✓ test/logic.test.ts > scanner rules > UI-02: an unread balance is reported as unknown 0ms
+ ✓ test/logic.test.ts > errors > names what happened 0ms
+ ✓ test/chain.test.ts > signatures made by the app are accepted by the contract > creates, executes, freezes, changes guardians, rotates and cancels a recovery 260ms
+ ✓ test/chain.test.ts > network check > accepts the deployment and notices replaced code 9ms
+ ✓ test/chain.test.ts > scanner > reads balances, approvals and proves key exposure from a signature 61ms
+ ✓ test/chain.test.ts > scanner > QMS-02: works without Multicall3 and keeps failed reads unknown 25ms
+ ✓ test/chain.test.ts > scanner > says what is missing when the explorer is down 8ms
+ ✓ test/chain.test.ts > migration > MIG-01 / MIG-02 / FIN: moves two tokens and QMS, then verifies and reports 263ms
+ ✓ test/chain.test.ts > migration > MIG-04: a failing second step leaves a partial plan that resumes without repeating 416ms
+ ✓ test/chain.test.ts > migration > MIG-06: refuses a token that keeps a fee 165ms
+ ✓ test/chain.test.ts > migration > MIG-03: refuses amounts the source cannot cover, and unsafe destinations 79ms
+ ✓ test/chain.test.ts > migration > QMS-05 / QMS-14: asks for a new amount when fees rise, and drops plans from another deployment 182ms
+ ✓ test/chain.test.ts > migration > MIG-05 / UI-03: recovers a lost hash by nonce and spots a replacement 171ms
+ ✓ test/chain.test.ts > migration > QMS-11: a reward in the balance is not counted as migrated 149ms
+
+ Test Files  2 passed (2)
+      Tests  30 passed (30)
+   Start at  18:52:12
+   Duration  6.11s (tests 92%, import 8%, transform 1%)
+
+
+$ npx playwright test
+  ✓   2 e2e/app.spec.ts:221:1 › a wallet on another genesis cannot send (2.1s)
+  ✓   5 e2e/app.spec.ts:247:1 › navigation: collapsible sidebar, drawer, search and connect dialog (3.4s)
+  ✓   4 e2e/app.spec.ts:234:1 › a dead RPC blocks sending and never shows a zero balance (8.0s)
+  ✓   1 e2e/app.spec.ts:212:1 › the landing page leads into the app and the docs (11.1s)
+  ✓   6 e2e/app.spec.ts:291:3 › every page fits and is accessible: 1920 (36.0s)
+  ✓   7 e2e/app.spec.ts:291:3 › every page fits and is accessible: 1440 (36.8s)
+  ✓   8 e2e/app.spec.ts:291:3 › every page fits and is accessible: 1024 (34.3s)
+  ✓   3 e2e/app.spec.ts:34:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (1.1m)
+  ✓   9 e2e/app.spec.ts:291:3 › every page fits and is accessible: 768 (26.7s)
+  ✓  10 e2e/app.spec.ts:291:3 › every page fits and is accessible: 390 (26.2s)
+  ✓  11 e2e/app.spec.ts:291:3 › every page fits and is accessible: 375 (26.3s)
+  ✓  12 e2e/app.spec.ts:291:3 › every page fits and is accessible: 320 (18.7s)
+  12 passed (1.7m)

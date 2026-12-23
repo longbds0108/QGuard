@@ -1,0 +1,62 @@
+# Evidence
+
+What was run, where, and how to check it. Transactions and test results here come from real runs. Nothing is audited.
+
+| File | What it holds | Where it ran |
+|---|---|---|
+| [deployments.json](deployments.json) | Contract addresses, transactions, code hashes, source verification | QMS Testnet |
+| [migration-case-01.json](migration-case-01.json) | QTA, QTB and QMS moved from a wallet to a smart account | QMS Testnet |
+| [rotation-case-01.json](rotation-case-01.json) | Key replaced; the old key refused for every operation | QMS Testnet |
+| [recovery-case-01.json](recovery-case-01.json) | Freeze, guardian approvals, a real 10-minute delay, new key | QMS Testnet |
+| [transactions.json](transactions.json) | Every demo transaction with gas and fee | QMS Testnet |
+| [finality-observations.csv](finality-observations.csv) | Seconds from sending to mined and to finalized | QMS Testnet |
+| [preflight.txt](preflight.txt) | Network checks made before building | QMS Testnet |
+| [test-results.txt](test-results.txt) | Contract, unit and browser test output | Local chain |
+| [gas-snapshot.txt](gas-snapshot.txt) | Gas per operation | Local EVM |
+| [limitations.md](limitations.md) | What this evidence does not show | |
+| [local/](local/) | The same demo on a local chain, for comparison | Local chain |
+
+## Check it yourself
+
+```bash
+npx tsx scripts/verify-migration.mts evidence/migration-case-01.json
+```
+
+This needs no key. It reads QMS Testnet again and prints PASS, FAIL or UNKNOWN for each transfer. `scripts/reproduce.sh` runs the local tests and then this check.
+
+Refusals, such as "the old key is refused", come from `eth_call`. They were not broadcast, so they have no transaction.
+
+## Source verification
+
+All five contracts are verified on QMSScan with a full match, compiler 0.8.30:
+[factory](https://testnet.qmsscan.io/address/0x555453979B356cD64E98365cA3D80C95B2E48fD1),
+[account implementation](https://testnet.qmsscan.io/address/0xd77644d83AA7d93b75Ecb26aa851a9e72DfA40fd),
+[ECDSA validator](https://testnet.qmsscan.io/address/0x428dDF2A39D229fe4d630328F00C08327003F3Bf),
+[QTA](https://testnet.qmsscan.io/address/0x3171851c45E39AFff06fB5aA796C6244a4cF335e),
+[QTB](https://testnet.qmsscan.io/address/0x07D020f9bFAf17a71F6fbD4bb90a23D4ebDeD1A6).
+
+## Test cases
+
+IDs come from the project's test plan. Contract tests carry the ID in their name.
+
+| Area | IDs | Checked by |
+|---|---|---|
+| Account creation | ACC-01 to ACC-03 | `Account.t.sol` |
+| Signatures | AUTH-01 to AUTH-08 | `Account.t.sol`, fuzz tests |
+| Recovery | REC-01 to REC-08 | `Recovery.t.sol`, testnet demo |
+| Freeze | FRZ-01 to FRZ-03 | `Recovery.t.sol` |
+| Migration | MIG-01 to MIG-06 | `chain.test.ts`, fuzz test for MIG-02 |
+| Remaining approvals | MIG-07 | Scanner test in `chain.test.ts`, testnet demo |
+| Finality | FIN-01 to FIN-04 | `logic.test.ts` |
+| Interface | UI-01 to UI-03 | `app.spec.ts`, `logic.test.ts`, `chain.test.ts` |
+| Network | QMS-01, 02, 05, 06, 08 to 11, 13 to 15 | `logic.test.ts`, `chain.test.ts`, contract tests |
+
+Not covered by a dedicated test:
+
+| ID | State |
+|---|---|
+| QMS-03 rate limits | The error message is tested. Retry with backoff is configured but not tested |
+| QMS-04 blob transactions | QGuard never sends them. Not tested |
+| QMS-07 safe and finalized | The app reads `finalized` and never uses `safe`. Not tested |
+| QMS-12 uneven block times | Recovery uses timestamps, and the delay boundary is fuzzed. Uneven blocks are not simulated |
+| QMS-16 own node | QGuard runs no node, so reports always say `RPC_OBSERVED` |

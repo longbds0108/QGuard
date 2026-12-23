@@ -1,0 +1,11 @@
+# What this evidence does not show
+
+- **No post-quantum security.** Every key in these runs is ECDSA.
+- **No outside users.** One script controlled the source, the keys and the guardians. This shows the contracts work, not that people use them.
+- **No independent proof.** Results were read from the public RPC, not from a node we run.
+- **Small samples.** Finality times come from one run on one day.
+- **Test tokens only.** QTA and QTB have no value and can be minted by anyone.
+- **Test network.** A restart of QMS Testnet would remove these transactions. The files record the genesis hash they belong to.
+- **Chromium only.** Browser tests used a test wallet, not a real one.
+
+Product limitations are in [docs/limitations.md](../docs/limitations.md).

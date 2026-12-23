@@ -5,8 +5,8 @@ import {Base} from "../Base.t.sol";
 import {MockERC20} from "../mocks/Mocks.sol";
 import {Auth, SignedCall} from "../../src/interfaces/IQGuardAccount.sol";
 
-/// @dev Gas per call inside the EVM, written to snapshots/. It excludes the
-///      21,000 base cost and calldata, for the baseline and the account alike.
+/// @dev Gas per operation, written to snapshots/. Forge runs each call as its
+///      own transaction, so the 21,000 base cost and calldata are included.
 contract GasTest is Base {
     function test_gas() public {
         factory.createAccount(config(next), "gas");

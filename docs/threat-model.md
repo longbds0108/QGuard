@@ -10,7 +10,7 @@
 | Replay on another chain, account or deployment | EIP-712 domain, nonce, deadline, `instanceId` | AUTH-02, AUTH-03, AUTH-04, QMS-14 |
 | Relayer changes the call | The whole call is signed | AUTH-05 |
 | Factory or deployer takes over | No privileged path after creation | ACC-02, ACC-03 |
-| Reentrancy | Guard on every state-changing entry | AUTH-08 |
+| Reentrancy | Guard on every function that changes an account after creation. The factory and `initialize` have none: an account is initialized once, by the factory | AUTH-08 |
 | Guardian abuse | Threshold, delay, expiry, cancel | REC-01 to REC-08 |
 | Freeze bypass | Checked on every send path; no self-calls | FRZ-01 to FRZ-03 |
 | Mistyped new key | Proof signed by the new key | `test_rotationNeedsProofFromTheNewKey` |

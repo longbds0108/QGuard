@@ -1,0 +1,13 @@
+# Gas used per operation, from contracts/test/integration/Gas.t.sol
+# Local EVM (forge 1.8.4, solc 0.8.30, optimizer 10000 runs, evm prague). Each call runs as its own transaction, so the
+# 21000 base cost and calldata are included.
+# Commit ce236590ee2aacd0068cd05b882739e5d2f16eaf
+baseline: ERC-20 transfer from a wallet   34299
+create account                            399294
+executeSigned: ERC-20 transfer            71651
+executeSigned: native transfer            81830
+freeze by owner                           77353
+recovery: approve and schedule            76824
+recovery: execute                         68587
+recovery: propose                         246383
+rotate key                                73446

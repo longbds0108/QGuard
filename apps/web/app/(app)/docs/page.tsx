@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CodeBlock, OnThisPage, type Toc } from "@/components/app/docs-bits";
 import { docsSections } from "@/components/app/nav";
 import { isLive, LIMITATIONS } from "qguard-sdk";
-import { deployment } from "@/lib/qguard/config";
+import { deployment, recoveryDeployment } from "@/lib/qguard/config";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Documentation | QGuard" };
@@ -70,6 +70,7 @@ const toc: Toc = {
   migration: [["states", "Transfer states"], ["report", "The report"]],
   authentication: [["signing", "Sign a call"], ["rotation", "Replace the key"]],
   security: [["freeze", "Freeze"], ["recovery", "Recovery"]],
+  "recovery-v2": [["v2-parties", "Three parties"], ["v2-limits", "What it does not do"], ["v2-move", "Moving there"]],
   integration: [["api", "HTTP API"], ["plan-api", "Request a plan"], ["errors", "Errors"], ["source", "Source code and SDK"]],
 };
 
@@ -208,6 +209,37 @@ export default function Docs() {
             The current key can cancel a recovery at any time, and guardians can vote to cancel. If a thief has the current key, they can keep
             cancelling recoveries. Guardians should freeze first and quickly: until enough of them have voted, the key can still send, replace
             the guardians or void their votes. A freeze stops all of that, but not the cancellations.
+          </p>
+        </Section>
+
+        <Section id="recovery-v2">
+          <p>
+            A new account contract, written and tested by this project. It is an unaudited prototype
+            {recoveryDeployment ? " and runs on this network for tests." : " and is not deployed on QMS Testnet."} Accounts of version 1 stay as they are.
+          </p>
+          <h3 id="v2-parties">Three parties</h3>
+          <p>In version 1, a stolen owner key can cancel every recovery. Version 2 adds a veto key, and no party can change the account&apos;s protection alone.</p>
+          <Table label="Who has to agree" head={["Action", "Parties"]} rows={[
+            ["Recover a lost owner key", "Guardians at the threshold and the veto key, then the recovery delay"],
+            ["Refuse a recovery", "The veto key, or guardians at the threshold"],
+            ["Change guardians or veto key", "The owner key, and either the veto key or guardians at the threshold"],
+            ["Send assets, replace the owner key", "The owner key, unless the account is frozen"],
+          ]} />
+          <p>
+            If both keys are lost, nobody can recover the account. You can allow guardians to do it alone, after 90 days without use unless you
+            choose otherwise. This is off by default and cannot be changed after the account is created.
+          </p>
+          <h3 id="v2-limits">What it does not do</h3>
+          <ul>
+            <li>It protects against one stolen or hostile party, not against two that work together.</li>
+            <li>New guardians or a new veto key count as soon as the second party agrees. There is no waiting time.</li>
+            <li>Two keys on one device, or from one seed phrase, are one key to a thief.</li>
+            <li>All keys use ECDSA, so version 2 is not quantum-resistant either.</li>
+          </ul>
+          <h3 id="v2-move">Moving there</h3>
+          <p>
+            Accounts cannot be upgraded. Assets move from the old account to a new address in signed batches. A batch moves completely or not
+            at all, and can run only once. The move is complete when every batch is final and every amount arrived.
           </p>
         </Section>
 

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { createWalletClient, encodeAbiParameters, http, parseEther, type Address } from "viem";
-import { factoryAbi } from "qguard-sdk";
+import { factoryAbi, factoryAbiV2, recoveryOperations, type RecoveryAccountSetup } from "qguard-sdk";
 import { chainInfo, newKey, testClient } from "./wallet";
 
 export const connect = async (page: Page) => {
@@ -45,6 +45,20 @@ export async function accountFor(key: Address, guardians = [newKey(), newKey(), 
   const call = { address: deployment.contracts.factory.address, abi: factoryAbi, args: [config, `0x${"00".repeat(32)}`] } as const;
   const account = await node.readContract({ ...call, functionName: "predictAddress" });
   const hash = await createWalletClient({ account: payer, transport: http(rpc) }).writeContract({ ...call, functionName: "createAccount", chain: null });
+  await node.waitForTransactionReceipt({ hash });
+  return account;
+}
+/** A version 2 account made outside the page. */
+export async function accountV2For(setup: RecoveryAccountSetup) {
+  const { rpc, recoveryDeployment: d } = chainInfo();
+  const node = testClient();
+  const payer = newKey();
+  await node.setBalance({ address: payer.address, value: parseEther("1") });
+  const salt = `0x${"00".repeat(32)}` as const;
+  const account = await recoveryOperations.predictAddress(node as never, d, setup, salt);
+  const hash = await createWalletClient({ account: payer, transport: http(rpc) }).writeContract({
+    address: d.contracts.factory.address, abi: factoryAbiV2, functionName: "createAccount", args: [recoveryOperations.accountConfig(d, setup), salt], chain: null,
+  });
   await node.waitForTransactionReceipt({ hash });
   return account;
 }

@@ -1,5 +1,6 @@
 import {
-  ArrowRightLeft, BookOpen, Coins, History, LayoutDashboard, LifeBuoy, ScanSearch, Settings, ShieldCheck, WalletCards,
+  ArrowRightLeft, BookOpen, Coins, Gauge, History, KeyRound, LayoutDashboard, LifeBuoy, MoveRight, ScanSearch, Settings, ShieldCheck, Siren, Snowflake, UserPlus,
+  WalletCards,
   type LucideIcon,
 } from "lucide-react";
 
@@ -29,6 +30,17 @@ export const navigation: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: "Recovery V2, experimental",
+    items: [
+      { label: "Account Security", href: "/app/v2", icon: Gauge },
+      { label: "Create V2 Account", href: "/app/v2/create", icon: UserPlus },
+      { label: "Keys and Guardians", href: "/app/v2/guardians", icon: KeyRound },
+      { label: "Recovery Center", href: "/app/v2/recovery", icon: Siren },
+      { label: "Emergency Freeze", href: "/app/v2/freeze", icon: Snowflake },
+      { label: "Move to V2", href: "/app/v2/move", icon: MoveRight },
+    ],
+  },
+  {
     title: "Resources",
     items: [
       { label: "Documentation", href: "/docs", icon: BookOpen },
@@ -45,6 +57,7 @@ export const docsSections = [
   ["migration", "Migration flow"],
   ["authentication", "Authentication"],
   ["security", "Security and recovery"],
+  ["recovery-v2", "Recovery V2, experimental"],
   ["integration", "Developer integration"],
   ["limits", "Limitations"],
 ] as const;

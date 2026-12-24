@@ -7,7 +7,7 @@ import type { Address, Hex, SignTypedDataParameters } from "viem";
 import { getWalletClient } from "wagmi/actions";
 import {
   explain, formatAmount, operations, provesNothingSent, requireNetwork, requireWalletNetwork, shorten,
-  type Operation, type Problem, type SignatureRequest, type TransactionQuote, type TransactionRequest,
+  type Deployment, type Operation, type Problem, type SignatureRequest, type TransactionQuote, type TransactionRequest,
 } from "qguard-sdk";
 import { deployment, qmsTestnet } from "@/lib/qguard/config";
 import { FinalityIndicator } from "./finality";
@@ -32,6 +32,8 @@ export interface Action {
   /** Name in the activity list. */
   label: string;
   account: Address | null;
+  /** The contracts it is for, when they are not those of version 1. */
+  on?: Deployment;
   beforeSend?: (nonce: number) => void;
   onSent?: (hash: Hex, nonce: number) => void;
   onProblem?: (problem: Problem) => void;
@@ -56,9 +58,18 @@ export function ActionProvider({ children }: { children: ReactNode }) {
 }
 
 /** The wallet uses its own RPC, so its chain is checked too, not only ours. */
-async function requireSameChain(client: Awaited<ReturnType<typeof getWalletClient>>) {
-  await requireNetwork(reader, deployment);
-  await requireWalletNetwork(client, deployment);
+export async function requireSameChain(client: Awaited<ReturnType<typeof getWalletClient>>, on: Deployment = deployment) {
+  await requireNetwork(reader, on);
+  await requireWalletNetwork(client, on);
+}
+
+/** One signature, checked before anything uses it. */
+export async function signRequest(wanted: SignatureRequest, on?: Deployment): Promise<Hex> {
+  const client = await getWalletClient(wagmi, { account: wanted.by, chainId: qmsTestnet.id });
+  await requireSameChain(client, on);
+  const signature = await client.signTypedData({ account: wanted.by, ...(wanted.typedData as object) } as SignTypedDataParameters);
+  await operations.requireSigner(wanted, signature);
+  return signature;
 }
 
 /** Puts a label on each message an SDK operation needs signed. */
@@ -100,10 +111,7 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
     setBusy(true);
     setProblem(null);
     try {
-      const client = await getWalletClient(wagmi, { account: next.by, chainId: qmsTestnet.id });
-      await requireSameChain(client);
-      const signature = await client.signTypedData({ account: next.by, ...(next.typedData as object) } as SignTypedDataParameters);
-      await operations.requireSigner(next, signature);
+      const signature = await signRequest(next, action.on);
       setSignatures((all) => [...all, signature]);
     } catch (error) {
       setProblem(explain(error));
@@ -119,7 +127,7 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
     try {
       const { gas, fees, nonce } = quote.data!;
       const client = await getWalletClient(wagmi, { account: action.sender, chainId: qmsTestnet.id });
-      await requireSameChain(client);
+      await requireSameChain(client, action.on);
       action.beforeSend?.(nonce);
       asked = true;
       const sent = await client.sendTransaction({
@@ -221,4 +229,4 @@ function ConfirmationModal({ id, action, onClose }: { id: number; action: Action
 }
 
 /** What will be sent, in full, before anyone is asked to confirm it. */
-const TransactionPreview = ({ rows }: { rows: [string, ReactNode][] }) => <Rows rows={rows} />;
+export const TransactionPreview = ({ rows }: { rows: [string, ReactNode][] }) => <Rows rows={rows} />;

@@ -2,9 +2,9 @@ import type { Page } from "@playwright/test";
 import { createTestClient, createWalletClient, http, keccak256, publicActions, type Address, type Hex, type PrivateKeyAccount } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { readFileSync } from "node:fs";
-import type { LiveDeployment } from "qguard-sdk";
+import type { LiveDeployment, RecoveryDeployment } from "qguard-sdk";
 
-export const chainInfo = () => JSON.parse(readFileSync(".e2e/chain.json", "utf8")) as { rpc: string; deployment: LiveDeployment };
+export const chainInfo = () => JSON.parse(readFileSync(".e2e/chain.json", "utf8")) as { rpc: string; deployment: LiveDeployment; recoveryDeployment: RecoveryDeployment };
 export const newKey = () => privateKeyToAccount(generatePrivateKey());
 export const testClient = () => createTestClient({ mode: "anvil", transport: http(chainInfo().rpc) }).extend(publicActions);
 

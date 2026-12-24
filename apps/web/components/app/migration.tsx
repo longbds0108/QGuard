@@ -19,7 +19,7 @@ import { approvalsKnown, ScanCoverage, tokenAmount } from "./scanner";
 import { holds, identity, live, POLL_MS, reader, refreshBalances, rememberSent, save, useAccounts, useAccountState, useRead, useSaved, useScan, useWallet, useWriteBlock } from "./state";
 import {
   AccountAddress, DataTable, Disclosure, EmptyState, ErrorState, ExplorerLink, Freshness, LoadingSkeleton, Notice, PageHeader, Panel, Rows, Spinner, StatusBadge,
-  Token, TokenIcon,
+  download, Token, TokenIcon,
 } from "./ui";
 import { WalletConnect } from "./wallet";
 
@@ -469,13 +469,6 @@ function PlanView({ plan }: { plan: MigrationPlan }) {
 }
 
 // --------------------------------------------------------------------- report
-
-function download(name: string, type: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 const verdicts = {
   verified: ["good", "Verified"], failed: ["bad", "Failed"], unsupported: ["warn", "Unsupported"], unknown: ["warn", "Not enough data"], pending: ["neutral", "Not finished"],

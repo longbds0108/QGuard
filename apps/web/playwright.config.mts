@@ -18,6 +18,6 @@ export default defineConfig({
   ],
   webServer: {
     command: "npx tsx e2e/serve.mts", url: "http://127.0.0.1:3458/app",
-    timeout: 150_000, reuseExistingServer: false, gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
+    timeout: 150_000, reuseExistingServer: Boolean(process.env.E2E_REUSE), gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
   },
 });

@@ -274,6 +274,13 @@ export function AccountGlyph({ freeze = "none", className = "size-14" }: { freez
   );
 }
 
+export function download(name: string, type: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 // --------------------------------------------------------------------- fields
 
 export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string | null; children: (props: { id: string; "aria-describedby": string; "aria-invalid": boolean }) => ReactNode }) {

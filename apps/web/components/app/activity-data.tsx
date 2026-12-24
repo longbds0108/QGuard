@@ -40,7 +40,7 @@ export interface ActivityRow {
 export const txTypes = ["Migration", "Transfer", "Account", "Security", "Recovery", "Test token"] as const;
 /** The app names every transaction when it is sent; that name tells its type. */
 function txType(label: string): ActivityRow["type"] {
-  if (label.startsWith("Migrate")) return "Migration";
+  if (/^(Migrate|Move batch)/.test(label)) return "Migration";
   if (label.startsWith("Mint")) return "Test token";
   if (label.startsWith("Send")) return "Transfer";
   if (label.startsWith("Create")) return "Account";

@@ -1,5 +1,5 @@
 import type { Address, Hex } from "viem";
-import type { MigrationPlan } from "qguard-sdk";
+import type { AccountMove, MigrationPlan } from "qguard-sdk";
 
 /**
  * What this browser remembers. Public data only: addresses, plans and
@@ -12,15 +12,27 @@ export interface SentTx {
   account: Address | null;
   sentAt: string;
 }
+/** What was chosen when a version 2 account was created, to compare with the chain. Amounts as text, for JSON. */
+export interface ChosenSetup {
+  account: Address;
+  signer: Address;
+  vetoKey: Address;
+  guardians: Address[];
+  threshold: string;
+  recoveryDelay: string;
+  lossRecoveryDelay: string;
+}
 export interface Saved {
   accounts: Address[];
   selected: Address | null;
   tokens: Address[];
   plans: MigrationPlan[];
   sent: SentTx[];
+  setups: ChosenSetup[];
+  moves: AccountMove[];
 }
 
-export const EMPTY: Saved = { accounts: [], selected: null, tokens: [], plans: [], sent: [] };
+export const EMPTY: Saved = { accounts: [], selected: null, tokens: [], plans: [], sent: [], setups: [], moves: [] };
 const listeners = new Set<() => void>();
 const cache = new Map<string, { text: string | null; value: Saved }>();
 
@@ -44,6 +56,9 @@ function clean(raw: unknown): Saved {
     selected: text(saved.selected) ? (saved.selected as Address) : null,
     plans: list(saved.plans, (plan: MigrationPlan) => text(plan.id) && Array.isArray(plan.steps)),
     sent: list(saved.sent, (tx: SentTx) => text(tx.hash) && text(tx.label)),
+    setups: list(saved.setups, (setup: ChosenSetup) => [setup.account, setup.signer, setup.vetoKey].every(text) && Array.isArray(setup.guardians)
+      && [setup.threshold, setup.recoveryDelay, setup.lossRecoveryDelay].every((value) => text(value) && /^\d+$/.test(value))),
+    moves: list(saved.moves, (move: AccountMove) => text(move.id) && text(move.source) && Array.isArray(move.batches)),
   };
 }
 
@@ -91,6 +106,11 @@ export function subscribe(notify: () => void) {
     window.removeEventListener("storage", notify);
   };
 }
+
+export const withMove = (saved: Saved, move: AccountMove): Saved => ({
+  ...saved,
+  moves: saved.moves.some(({ id }) => id === move.id) ? saved.moves.map((old) => (old.id === move.id ? move : old)) : [move, ...saved.moves],
+});
 
 export const withPlan = (saved: Saved, plan: MigrationPlan): Saved => ({
   ...saved,

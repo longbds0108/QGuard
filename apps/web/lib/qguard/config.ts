@@ -1,5 +1,6 @@
 import {
-  createQmsscan, createReader, defineQmsTestnet, EXPLORER_URL, QMS_ENDPOINTS, RPC_URL, testnetDeployment, type Deployment,
+  createQmsscan, createReader, defineQmsTestnet, EXPLORER_URL, isRecoveryDeployment, QMS_ENDPOINTS, RPC_URL, testnetDeployment,
+  type Deployment, type RecoveryDeployment,
 } from "qguard-sdk";
 
 /** What this site points at. Local end-to-end runs replace all three at build time. */
@@ -8,6 +9,13 @@ export const explorerUrl = (process.env.NEXT_PUBLIC_EXPLORER_URL || EXPLORER_URL
 export const deployment: Deployment = process.env.NEXT_PUBLIC_MANIFEST
   ? (JSON.parse(process.env.NEXT_PUBLIC_MANIFEST) as Deployment)
   : testnetDeployment;
+/**
+ * The Recovery V2 prototype. Null on the public site, because it is not deployed
+ * on QMS Testnet. Removing the variable is also the way to switch it off again.
+ */
+const manifestV2 = process.env.NEXT_PUBLIC_RECOVERY_MANIFEST ? (JSON.parse(process.env.NEXT_PUBLIC_RECOVERY_MANIFEST) as Deployment) : null;
+export const recoveryDeployment: RecoveryDeployment | null =
+  manifestV2 && isRecoveryDeployment(manifestV2) && manifestV2.genesisHash === deployment.genesisHash ? manifestV2 : null;
 
 export const qmsTestnet = defineQmsTestnet({ rpcUrl, explorerUrl });
 // An endpoint of one's own comes with a backup only if that is configured too.

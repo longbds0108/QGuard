@@ -117,6 +117,9 @@
     color: var(--color-teal);
   }
   .side-foot {
+    position: sticky;
+    bottom: 0;
+    background: var(--color-side);
     margin-top: auto;
     padding-top: 16px;
   }

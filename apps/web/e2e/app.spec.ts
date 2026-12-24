@@ -439,7 +439,7 @@ for (const [name, viewport] of [
     await installWallet(page, [source]);
     await page.goto("/app");
     await connect(page);
-    for (const path of ["/", "/app", "/app/scanner", "/app/migration", "/app/assets", "/app/account", "/app/security", "/app/recovery", "/app/activity", "/docs"]) {
+    for (const path of ["/", "/app", "/app/scanner", "/app/migration", "/app/assets", "/app/account", "/app/security", "/app/recovery", "/app/activity", "/app/v2", "/app/v2/create", "/app/v2/guardians", "/app/v2/recovery", "/app/v2/freeze", "/app/v2/move", "/docs"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.waitForTimeout(700);

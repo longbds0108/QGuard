@@ -10,6 +10,7 @@ from queue import Queue
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 R, D, T, M, O = "rpc", "deployment", "finality", "migration", "operations"
+V, A = "versions", "account-move"
 MUTATIONS = [
     # Several endpoints
     ("conflicting endpoints reported as agreeing", R, 'return new Set(hashes).size === 1 ? "agree" : "conflict";', 'return "agree";'),
@@ -57,6 +58,23 @@ MUTATIONS = [
     ("missing signature not noticed", O, "if (given.length !== signatures.length) {", "if (given.length > signatures.length) {"),
     ("signature of another key accepted", O, "if (!isAddressEqual(signer, by)) {", "if (!signer) {"),
     ("fee not covered by the balance", O, "if (balance < gas * fees.maxFeePerGas + request.value) {", "if (balance < request.value) {"),
+    # Account versions
+    ("version of the manifest not enforced", D, "if (versionOf(d) === version) return;", "return;"),
+    ("account of an unknown version accepted", V, 'if (!deployment) return { status: "unknown-implementation", implementation };', 'if (!deployment) return { status: "recognized", version: "1", deployment: known[0] } as AccountIdentity;'),
+    ("changed implementation code accepted", V, "if (!code || keccak256(code) !== deployment.contracts.implementation.codeHash) {", "if (!code) {"),
+    ("version in the signing domain not compared", V, "if (domain[2] !== version)", "if (domain[2] === undefined)"),
+    ("account of another deployment accepted", V, "if (instanceId !== deployment.instanceId)", "if (instanceId === undefined)"),
+    ("account without a key accepted", V, "if (keyEpoch === 0n)", "if (keyEpoch < 0n)"),
+    # From version 1 to version 2
+    ("destination not compared with the owner's choice", A, "if (problems.length > 0) throw", "if (problems.length > 99) throw"),
+    ("old owner key taken along", A, "check(![wanted.signer, wanted.vetoKey, ...wanted.guardians].some((who) => isAddressEqual(who, old)),", "check(true,"),
+    ("batch signed for another nonce", A, "if (context.nonce !== BigInt(batch.nonce)) throw", "if (context.nonce < 0n) throw"),
+    ("batch of another account signed", A, "if (!isAddressEqual(context.account, move.source) || context.instanceId !== move.sourceInstanceId) {", "if (context.instanceId !== move.sourceInstanceId) {"),
+    ("used nonce taken for the batch", A, 'if (!same) return say("superseded"', 'if (logs.length > 99) return say("superseded"'),
+    ("batch counted before it is final", A, 'if (seen.state !== "FINALIZED_SUCCESS") {', 'if (seen.state !== "FINALIZED_SUCCESS" && seen.state !== "AWAITING_FINALITY") {'),
+    ("wrong amounts accepted", A, "if (amounts.length !== 1 || amounts[0] !== BigInt(amount)) {", "if (amounts.length > 99) {"),
+    ("next batch offered while the network is unknown", A, 'return open?.status === "pending" ? open : null;', "return open ?? null;"),
+    ("frozen source accepted", A, 'if (old.freeze !== "none") throw', 'if (old.freeze === null) throw'),
 ]
 WORKERS = 2
 ports = Queue()
@@ -67,7 +85,7 @@ for n in range(WORKERS):
 def copy(work):
     """Only what the tests need. Dependencies are linked, not copied."""
     skip = shutil.ignore_patterns("node_modules", ".next*", "dist", "test-results", ".e2e", "e2e", "public")
-    for item in ("apps/web", "packages/sdk", "scripts", "deployments", "evidence"):
+    for item in ("apps/web", "packages/sdk", "scripts", "deployments", "evidence", "docs"):
         shutil.copytree(ROOT / item, work / item, ignore=skip)
     shutil.copytree(ROOT / "contracts", work / "contracts", ignore=shutil.ignore_patterns("lib", "broadcast"))
     os.symlink(ROOT / "contracts/lib", work / "contracts/lib")

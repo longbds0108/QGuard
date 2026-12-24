@@ -1,0 +1,909 @@
+# Commit de36ddc2eaf3f732dd30eb8dfc322d4a0b789b13, started 2026-12-24T02:00:14Z, finished 2026-12-24T02:24:07Z
+# Darwin arm64, node v24.18.0, forge Version: 1.8.4
+# Contracts, unit and browser tests run on a local chain, not on QMS Testnet.
+#
+# exit  command
+# 0  forge fmt --check
+# 0  FOUNDRY_PROFILE=ci forge test
+# 0  FORGE_SNAPSHOT_CHECK=true forge test --match-test test_gas
+# 0  npm run lint
+# 0  npm run typecheck
+# 0  npm audit --audit-level=high
+# 0  npm test
+# 0  npm run build
+# 0  npx tsx scripts/demo.mts local
+# 0  npx playwright test --reporter=list
+# 0  python3 scripts/mutation-check.py
+
+$ (contracts) forge fmt --check
+
+[exit 0]
+
+$ (contracts) FOUNDRY_PROFILE=ci forge test
+
+Compiling 4 files with Solc 0.8.30
+Solc 0.8.30 finished in 8.91s
+Compiler run successful!
+
+Ran 6 tests for test/unit/Rules.t.sol:RulesTest
+[PASS] test_aFactoryNeedsAValidatorAndAnInstance() (gas: 5929)
+[PASS] test_aSignerIsAnAddress() (gas: 61556)
+[PASS] test_approvalEndsWhenTheCodeChanges() (gas: 349757)
+[PASS] test_approvalIsForTheSignedCodeOnly() (gas: 106365)
+[PASS] test_recoveryChecksTheValidatorAgainWhenItRuns() (gas: 640074)
+[PASS] test_theAccountCannotGuardItself() (gas: 164741)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 25.92ms (9.00ms CPU time)
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/prototype/GasV2.t.sol:GasV2Test
+[PASS] test_gas() (gas: 2749990)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 29.23ms (12.61ms CPU time)
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/prototype-draft/GasV2Draft.t.sol:GasV2DraftTest
+[PASS] test_gas() (gas: 2542075)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 5.11ms (2.15ms CPU time)
+
+Ran 16 tests for test/prototype/AccountV2.t.sol:AccountV2Test
+[PASS] test_aBatchRunsInOrderAndIsNeverEmpty() (gas: 257810)
+[PASS] test_aCallCannotEnterTheAccountAgain() (gas: 795481)
+[PASS] test_aCallCannotTargetTheAccountItself() (gas: 106149)
+[PASS] test_aFailedCallRevertsEverything() (gas: 964099)
+[PASS] test_aSignedCallMovesTokensOnce() (gas: 931996)
+[PASS] test_anotherValidatorWaitsTwoDaysAndKeepsItsCode() (gas: 730509)
+[PASS] test_approvalNamesTheCodeThatWasReviewed() (gas: 315359)
+[PASS] test_dataForAnEmptyAddressIsRefused() (gas: 113052)
+[PASS] test_messagesAreValidForOneEpochAndNotWhileFrozen() (gas: 601978)
+[PASS] test_nobodyClaimsTheImplementationOrABareClone() (gas: 228418)
+[PASS] test_oldEpochAndOldDeadlineAreRefused() (gas: 280743)
+[PASS] test_recoveryInstallsOnlyApprovedCode() (gas: 1052114)
+[PASS] test_rotationNeedsAProofFromTheNewKeyForThisEpoch() (gas: 336599)
+[PASS] test_signaturesBelongToOneAccount() (gas: 612513)
+[PASS] test_theAddressCommitsToTheWholeConfig() (gas: 502654)
+[PASS] test_theFactoryChecksItsParts() (gas: 2282412)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 66.59ms (49.85ms CPU time)
+
+Ran 10 tests for test/unit/Limits.t.sol:LimitsTest
+[PASS] test_copiedCreationChangesNothing() (gas: 1040468060)
+[PASS] test_factoryRejectsBadSetup() (gas: 5920)
+[PASS] test_frozenByGuardiansTheKeyCannotReplaceThem() (gas: 257612)
+[PASS] test_limit_cloneMadeOutsideTheFactoryIsUnusable() (gas: 217923)
+[PASS] test_limit_freezeVotesDoNotExpire() (gas: 194179)
+[PASS] test_limit_keyHolderCanReplaceGuardiansBeforeTheyFreeze() (gas: 329419)
+[PASS] test_limit_keyHolderCanVoidPendingFreezeVotes() (gas: 520962)
+[PASS] test_limit_relayerChoosesTheGas() (gas: 798817)
+[PASS] test_testTokenMintLimit() (gas: 106592)
+[PASS] test_viewsMatchWhatTheAppReads() (gas: 462227)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 65.14ms (63.05ms CPU time)
+
+Ran 5 tests for test/prototype/Findings.t.sol:FindingsDraftTest
+[PASS] test_F3_draft_ownerKeyAloneTakesOverAfter48Hours() (gas: 475805)
+[PASS] test_F4_draft_guardiansAloneTakeOverInTenMinutes() (gas: 1048196)
+[PASS] test_F5_draft_twoOfFourGuardiansUndoTheOtherTwo() (gas: 1211242)
+[PASS] test_F6_draft_copiedOwnerKeyObstructsTheRightfulOwner() (gas: 759796)
+[PASS] test_F7_draft_ownerKeyMayBeAGuardian() (gas: 576502)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 37.24ms (20.99ms CPU time)
+
+Ran 22 tests for test/unit/Account.t.sol:AccountTest
+[PASS] test_ACC01_factoryCreatesConfiguredAccount() (gas: 120616)
+[PASS] test_ACC01_predictedAddressCommitsToTheWholeConfig() (gas: 1040468399)
+[PASS] test_ACC02_cannotReinitialize() (gas: 138064)
+[PASS] test_ACC03_factoryAndDeployerHaveNoPower() (gas: 194903)
+[PASS] test_AUTH01_executesNativeAndErc20() (gas: 1903721)
+[PASS] test_AUTH02_wrongKeyChainAccountOrInstance() (gas: 616203)
+[PASS] test_AUTH03_replay() (gas: 179213)
+[PASS] test_AUTH04_deadline() (gas: 177485)
+[PASS] test_AUTH05_relayerCannotAlterAnything() (gas: 1060820)
+[PASS] test_AUTH06_rotationKeepsAddressAndAssets() (gas: 1048350)
+[PASS] test_AUTH07_oldKeyFailsOnEveryPath() (gas: 1231775)
+[PASS] test_AUTH08_reentrancyIsBlocked() (gas: 1053191)
+[PASS] test_QMS14_signatureDiesWithItsDeployment() (gas: 611977)
+[PASS] test_QMS15_unshippedSchemeCannotBeInstalled() (gas: 522209)
+[PASS] test_batchIsAtomicAndRejectsSelfCalls() (gas: 1177280)
+[PASS] test_erc1271IsBoundToTheAccount() (gas: 536884)
+[PASS] test_extraValidatorWaitsAndExpiresWithTheEpoch() (gas: 963632)
+[PASS] test_failedCallRevertsEverything() (gas: 461131)
+[PASS] test_malformedAndMalleableSignatures() (gas: 286710)
+[PASS] test_rejectsBadCreationConfig() (gas: 777514)
+[PASS] test_rotationNeedsProofFromTheNewKey() (gas: 198518)
+[PASS] test_selfCallRejected() (gas: 104986)
+Suite result: ok. 22 passed; 0 failed; 0 skipped; finished in 110.02ms (83.95ms CPU time)
+
+Ran 2 tests for test/prototype/Findings.t.sol:FindingsFixedTest
+[PASS] test_F5_fixed_aMinorityUndoesNothing() (gas: 1775505)
+[PASS] test_F6_fixed_copiedOwnerKeyCannotObstruct() (gas: 488472)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 11.27ms (1.42ms CPU time)
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/integration/Gas.t.sol:GasTest
+[PASS] test_gas() (gas: 2231737)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 5.77ms (3.70ms CPU time)
+
+Ran 16 tests for test/unit/Recovery.t.sol:RecoveryTest
+[PASS] test_FRZ01_frozenAccountCannotExecute() (gas: 397388)
+[PASS] test_FRZ02_noWayAroundAFreeze() (gas: 418678)
+[PASS] test_FRZ03_whoMayUnfreeze() (gas: 703079)
+[PASS] test_REC01_onlyGuardians() (gas: 387345)
+[PASS] test_REC02_duplicateApprovalDoesNotCount() (gas: 334436)
+[PASS] test_REC03_belowThreshold() (gas: 300838)
+[PASS] test_REC04_beforeDelay() (gas: 473413)
+[PASS] test_REC05_recoveryInstallsTheNewKey() (gas: 621243)
+[PASS] test_REC06_cancelledOrExpired() (gas: 1401030)
+[PASS] test_REC07_guardianChangeVoidsProposalsAndVotes() (gas: 735922)
+[PASS] test_REC08_noReplayAndRotationVoidsProposals() (gas: 1266350)
+[PASS] test_guardiansCanEscalateAnOwnerFreeze() (gas: 378821)
+[PASS] test_limit_freezeDoesNotRevokeAllowances() (gas: 1039840)
+[PASS] test_ownerVetoWorksDuringGuardianFreeze() (gas: 655264)
+[PASS] test_proposalBounds() (gas: 454982)
+[PASS] test_stolenKeyScenario() (gas: 845338)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 33.96ms (20.61ms CPU time)
+
+Ran 4 tests for test/prototype/AuthorizationV2.t.sol:AuthorizationV2Test
+[PASS] test_matrixIsComplete() (gas: 7085216)
+[PASS] test_matrix_guardianFreeze() (gas: 3146)
+[PASS] test_matrix_open() (gas: 3145)
+[PASS] test_matrix_ownerFreeze() (gas: 3144)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.50s (1.48s CPU time)
+
+Ran 3 tests for test/prototype/Findings.t.sol:FindingsDeployedTest
+[PASS] test_F1_deployed_stolenOwnerKeyBlocksRecoveryForever() (gas: 4605120)
+[PASS] test_F2_deployed_ownerKeyReplacesGuardiansAtOnce() (gas: 322347)
+[PASS] test_F5_deployed_twoOfFourGuardiansUndoTheOtherTwo() (gas: 1017646)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 7.26ms (4.97ms CPU time)
+
+Ran 2 tests for test/prototype-draft/RecoveryV2Draft.invariant.t.sol:RecoveryV2InvariantTestDraft
+[PASS]
+RecoveryV2InvariantTestDraft invariants:
+[PASS] invariant_epochCountsKeyChanges
+[PASS] invariant_noAssetsLeaveWithoutASignedCall
+[PASS] invariant_rulesHoldInAnyOrder
+[PASS] invariant_threeSeparateParties
+ RecoveryV2InvariantTestDraft invariants (runs: 64, calls: 4096, reverts: 0)
+
+╭------------------------+------------------------+-------+---------+----------╮
+| Contract               | Selector               | Calls | Reverts | Discards |
++==============================================================================+
+| RecoveryV2HandlerDraft | anyoneApplies          | 283   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | anyoneExecutes         | 294   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | bothKeysReset          | 291   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | guardianApproves       | 283   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | guardianApprovesPolicy | 294   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | guardianProposes       | 302   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | guardianVotes          | 278   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | thiefRotates           | 308   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | thiefSchedules         | 297   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | thiefToggles           | 273   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | thiefVetoes            | 299   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | time                   | 295   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | vetoKeyObjects         | 300   | 0       | 0        |
+|------------------------+------------------------+-------+---------+----------|
+| RecoveryV2HandlerDraft | vetoKeyVetoes          | 299   | 0       | 0        |
+╰------------------------+------------------------+-------+---------+----------╯
+
+[PASS] test_handlerReachesEveryOutcome() (gas: 3068539)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.11s (2.10s CPU time)
+
+Ran 2 tests for test/invariant/Account.invariant.t.sol:AccountInvariantTest
+[PASS]
+AccountInvariantTest invariants:
+[PASS] invariant_assetsOnlyLeaveThroughSignedCalls
+[PASS] invariant_codeAndIdentityAreFixed
+[PASS] invariant_epochMovesOncePerKeyChange
+[PASS] invariant_guardianSetIsAlwaysUsable
+[PASS] invariant_nonceCountsOwnerOperations
+[PASS] invariant_policyIsNeverViolated
+ AccountInvariantTest invariants (runs: 64, calls: 4096, reverts: 0)
+
+╭----------+------------------+-------+---------+----------╮
+| Contract | Selector         | Calls | Reverts | Discards |
++==========================================================+
+| Handler  | approve          | 295   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | approveValidator | 296   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | cancelByGuardian | 296   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | cancelByOwner    | 306   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | changeGuardians  | 294   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | execute          | 282   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | executeBatch     | 281   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | freezeByGuardian | 274   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | freezeByOwner    | 296   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | pass             | 319   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | propose          | 290   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | recover          | 280   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | rotate           | 301   | 0       | 0        |
+|----------+------------------+-------+---------+----------|
+| Handler  | strangerActs     | 286   | 0       | 0        |
+╰----------+------------------+-------+---------+----------╯
+
+[PASS] test_handlerReachesEveryOutcome() (gas: 2897418)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 3.52s (3.50s CPU time)
+
+Ran 5 tests for test/prototype/SingleCompromiseV2.t.sol:SingleCompromiseV2Test
+[PASS] test_exhaustive_guardians() (gas: 3145)
+[PASS] test_exhaustive_guardiansWithoutTheLossPath() (gas: 3144)
+[PASS] test_exhaustive_ownerKey() (gas: 3210)
+[PASS] test_exhaustive_vetoKey() (gas: 3188)
+[PASS] test_theSearchFindsAKnownAttack() (gas: 3187)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 3.84s (3.82s CPU time)
+
+Ran 39 tests for test/prototype-draft/RecoveryV2Draft.t.sol:RecoveryV2TestDraft
+[PASS] testFuzz_hostileGuardiansCanNeitherTakeNorHoldTheAccount(uint8[24]) (runs: 2000, μ: 1924460, ~: 1927674)
+[PASS] testFuzz_stolenOwnerKeyCannotBlockRecovery(uint8[40],uint8) (runs: 2000, μ: 2098526, ~: 1999788)
+[PASS] testFuzz_stolenVetoKeyCannotKeepItself(uint8[8]) (runs: 2000, μ: 933463, ~: 938360)
+[PASS] test_aGuardianCannotHoldTheVetoKey() (gas: 496694)
+[PASS] test_aLateApprovalStillFreezes() (gas: 554396)
+[PASS] test_aResetKeepsTheVetoKeyAndDropsWaitingChanges() (gas: 617246)
+[PASS] test_aResetNeedsBothKeys() (gas: 233676)
+[PASS] test_anotherChangeReplacesTheWaitingOne() (gas: 782877)
+[PASS] test_everyAccountHasAVetoKey() (gas: 303953)
+[PASS] test_guardianFreezeDropsAWaitingChange() (gas: 564465)
+[PASS] test_guardianVotesBelongToOneChange() (gas: 755442)
+[PASS] test_guardiansLiftTheFreezeAfterAVeto() (gas: 908531)
+[PASS] test_limit_guardiansTakeTheAccountIfNobodyVetoes() (gas: 609093)
+[PASS] test_limit_stolenOwnerAndVetoKeysTogetherWin() (gas: 961271)
+[PASS] test_limit_stolenVetoKeyBlocksRecoveryOfALostOwnerKey() (gas: 2150188)
+[PASS] test_limit_thiefCanSpendBeforeTheFreeze() (gas: 257383)
+[PASS] test_limit_thiefReplacesTheGuardiansIfNobodyLooks() (gas: 466147)
+[PASS] test_lostOwnerAndVetoKeysAreRecovered() (gas: 1276172)
+[PASS] test_lostVetoKeyIsReplacedByTheOwnerAlone() (gas: 443151)
+[PASS] test_objectionStopsTheClockButNotTheGuardians() (gas: 776538)
+[PASS] test_oldUnfreezeVotesDoNotOpenANewOwnerFreeze() (gas: 529644)
+[PASS] test_oldVotesExpire() (gas: 431903)
+[PASS] test_oneGuardianAloneChangesNothing() (gas: 3194960)
+[PASS] test_ownerFreezeKeepsGuardianVotes() (gas: 480482)
+[PASS] test_ownerKeyHasNoVeto() (gas: 610905)
+[PASS] test_policyChangeDiesWithTheKeyThatMadeIt() (gas: 444675)
+[PASS] test_policyChangeWaitsAndIsVisible() (gas: 591068)
+[PASS] test_policyChangesNeedTheOwnerKey() (gas: 78305)
+[PASS] test_policyRules() (gas: 380118)
+[PASS] test_reachingTheThresholdFreezes() (gas: 674620)
+[PASS] test_recoveryDropsAWaitingPolicyChange() (gas: 974229)
+[PASS] test_rotatingForeverDoesNotStopGuardians() (gas: 993915)
+[PASS] test_rotationBeforeTheThresholdVoidsTheProposal() (gas: 510914)
+[PASS] test_signaturesDoNotWorkOnTheCurrentVersion() (gas: 15459)
+[PASS] test_strangersApproveNoPolicyChange() (gas: 330843)
+[PASS] test_supportingARecoveryIsAVoteToFreeze() (gas: 787765)
+[PASS] test_theOwnerKeyIsNeverTheVetoKey() (gas: 444384)
+[PASS] test_vetoKeyStopsColludingGuardians() (gas: 672094)
+[PASS] test_votesDoNotCarryOverAfterAnUnfreeze() (gas: 571811)
+Suite result: ok. 39 passed; 0 failed; 0 skipped; finished in 19.32s (21.81s CPU time)
+
+Ran 50 tests for test/prototype/RecoveryV2.t.sol:RecoveryV2Test
+[PASS] testFuzz_aHostileValidatorCannotBlockRecovery(bool) (runs: 2000, μ: 1257584, ~: 1257601)
+[PASS] testFuzz_delayLimits(uint32,uint32) (runs: 2000, μ: 179010, ~: 125462)
+[PASS] testFuzz_expiredProposalsAreDead(uint32,uint32) (runs: 2000, μ: 642567, ~: 642736)
+[PASS] testFuzz_hostileGuardiansCanNeitherTakeNorHoldTheAccount(uint8[32],bool) (runs: 2000, μ: 2204921, ~: 2145307)
+[PASS] testFuzz_oneSignOfLifeStopsGuardiansAlone(bool,uint32) (runs: 2000, μ: 668489, ~: 640558)
+[PASS] testFuzz_ownerKeyAloneNeverChangesThePolicy(uint32) (runs: 2000, μ: 236043, ~: 236043)
+[PASS] testFuzz_stolenOwnerKeyCannotBlockRecovery(uint8[48],uint8) (runs: 2000, μ: 2199313, ~: 2063700)
+[PASS] testFuzz_stolenVetoKeyCannotKeepItself(uint8[12],bool) (runs: 2000, μ: 1086269, ~: 1105570)
+[PASS] test_aLateApprovalStillFreezes() (gas: 571193)
+[PASS] test_accountWithoutTheLossPathNeverLetsGuardiansActAlone() (gas: 1570038)
+[PASS] test_agreementDoesNotCarryOver() (gas: 1227053)
+[PASS] test_confirmationMayComeBeforeTheThreshold() (gas: 797390)
+[PASS] test_copiedOwnerKeyAndLostVetoKeyAreRepaired() (gas: 1313233)
+[PASS] test_delayBoundaries() (gas: 2216612)
+[PASS] test_domain() (gas: 17532)
+[PASS] test_executingOneRecoveryVoidsTheOthers() (gas: 1125624)
+[PASS] test_expiryLimits() (gas: 602802)
+[PASS] test_guardiansWithdrawTheirOwnProposal() (gas: 803798)
+[PASS] test_hostileGuardiansCannotUseTheChangeThatRemovesThem() (gas: 931553)
+[PASS] test_limit_guardiansAndVetoKeyTogetherTakeTheAccount() (gas: 694773)
+[PASS] test_limit_guardiansTakeTheAccountIfNobodyShowsLife() (gas: 627460)
+[PASS] test_limit_rotatedOwnerKeyAndLostVetoKeyLockTheAccount() (gas: 979575)
+[PASS] test_limit_stolenOwnerAndVetoKeysTogetherWin() (gas: 1021220)
+[PASS] test_limit_stolenVetoKeyBlocksRecoveryOfALostOwnerKey() (gas: 2286168)
+[PASS] test_limit_thiefCanSpendBeforeTheFreeze() (gas: 257746)
+[PASS] test_limit_withoutTheLossPathTwoLostKeysLockTheAccount() (gas: 2810283)
+[PASS] test_lostGuardiansAreReplacedByBothKeys() (gas: 217626)
+[PASS] test_lostOwnerAndVetoKeysAreRecoveredByGuardiansAlone() (gas: 1149190)
+[PASS] test_lostVetoKeyIsReplacedByOwnerAndGuardians() (gas: 387508)
+[PASS] test_noAddressActsForTwoParties() (gas: 1797391)
+[PASS] test_nothingTheOwnerKeyDoesLiftsAGuardianFreeze() (gas: 1031038)
+[PASS] test_oldUnfreezeVotesDoNotOpenANewOwnerFreeze() (gas: 530868)
+[PASS] test_oldVotesExpire() (gas: 429611)
+[PASS] test_oneGuardianAloneChangesNothing() (gas: 3161498)
+[PASS] test_oneSignOfLifeCoversEveryProposal() (gas: 1858134)
+[PASS] test_ownerFreezeKeepsGuardianVotes() (gas: 457180)
+[PASS] test_ownerKeyHasNoSayInARecovery() (gas: 925844)
+[PASS] test_policyRules() (gas: 364679)
+[PASS] test_policySignatureCoversEveryField() (gas: 567186)
+[PASS] test_policySignatureEndsWithTheKey() (gas: 244505)
+[PASS] test_repeatingAnAgreementDoesNotMoveTheClock() (gas: 806761)
+[PASS] test_rotatingForeverDoesNotStopGuardians() (gas: 1102883)
+[PASS] test_rotationBeforeTheThresholdVoidsTheProposal() (gas: 542469)
+[PASS] test_signOfLifeNeedsAKeyAndWorksOnce() (gas: 268028)
+[PASS] test_supportingARecoveryIsAVoteToFreeze() (gas: 786401)
+[PASS] test_thresholdIsAMajorityAndNeverEverybody() (gas: 5028606)
+[PASS] test_vetoAfterConfirmingEndsTheProposal() (gas: 1039482)
+[PASS] test_vetoKeyAloneCannotRecover() (gas: 532349)
+[PASS] test_votesDoNotCarryOverAfterAnUnfreeze() (gas: 569516)
+[PASS] test_votesForDifferentChangesDoNotAddUp() (gas: 385561)
+Suite result: ok. 50 passed; 0 failed; 0 skipped; finished in 25.96s (40.52s CPU time)
+
+Ran 12 tests for test/fuzz/Account.fuzz.t.sol:AccountFuzzTest
+[PASS] testFuzz_MIG02_amountsAreExact(uint256,uint256,bool) (runs: 2000, μ: 899760, ~: 900261)
+[PASS] testFuzz_QMS12_unevenBlocks(uint16[12]) (runs: 2000, μ: 771901, ~: 814848)
+[PASS] testFuzz_QMS13_prevrandaoIsIrrelevant(uint256) (runs: 2000, μ: 446721, ~: 446721)
+[PASS] testFuzz_anyChangedFieldIsRefused(address,uint256,bytes,uint8,uint256) (runs: 2000, μ: 91902, ~: 91756)
+[PASS] testFuzz_batchMovesExactlyWhatWasSigned(uint96[4],uint8) (runs: 2000, μ: 259196, ~: 253092)
+[PASS] testFuzz_deadlineBoundary(uint256,uint256) (runs: 2000, μ: 110261, ~: 145595)
+[PASS] testFuzz_epochMustMatch(uint256) (runs: 2000, μ: 76094, ~: 76041)
+[PASS] testFuzz_guardianSetRules(uint8,uint8,uint8) (runs: 2000, μ: 128273, ~: 106273)
+[PASS] testFuzz_nonceMustMatch(uint256) (runs: 2000, μ: 74000, ~: 73947)
+[PASS] testFuzz_onlyTheOwnerKeySigns(uint256,uint96) (runs: 2000, μ: 89276, ~: 89233)
+[PASS] testFuzz_randomSignatureBytes(bytes) (runs: 2000, μ: 77892, ~: 77653)
+[PASS] testFuzz_recoveryDelayBoundary(uint256,uint256) (runs: 2000, μ: 811011, ~: 800275)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 26.79s (35.46s CPU time)
+
+Ran 2 tests for test/prototype/StateMachineV2.t.sol:StateMachineV2Test
+[PASS]
+StateMachineV2Test invariants:
+[PASS] invariant_contractFollowsTheModel
+[PASS] invariant_threeSeparateParties
+ StateMachineV2Test invariants (runs: 64, calls: 4096, reverts: 0)
+
+╭---------------------+-------------------+-------+---------+----------╮
+| Contract            | Selector          | Calls | Reverts | Discards |
++======================================================================+
+| StateMachineHandler | anyoneExecutes    | 315   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | freezeByOwner     | 313   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianApproves  | 344   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianCancels   | 323   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianProposes  | 324   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianVote      | 312   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | ownerSignsChange  | 319   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | rotateOwner       | 287   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | secondPartyAgrees | 335   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | showLife          | 309   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | time              | 323   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | vetoKeyConfirms   | 296   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | vetoKeyRefuses    | 296   | 0       | 0        |
+╰---------------------+-------------------+-------+---------+----------╯
+
+[PASS] test_handlerReachesEveryOutcome() (gas: 3131)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 24.67s (16.86s CPU time)
+
+Ran 19 test suites in 26.80s (108.11s CPU time): 199 tests passed, 0 failed, 0 skipped (199 total tests)
+[exit 0]
+
+$ (contracts) FORGE_SNAPSHOT_CHECK=true forge test --match-test test_gas
+
+No files changed, compilation skipped
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/integration/Gas.t.sol:GasTest
+[PASS] test_gas() (gas: 2231737)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 5.93ms (2.91ms CPU time)
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/prototype-draft/GasV2Draft.t.sol:GasV2DraftTest
+[PASS] test_gas() (gas: 2542075)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 6.05ms (3.02ms CPU time)
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/prototype/GasV2.t.sol:GasV2Test
+[PASS] test_gas() (gas: 2749990)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 6.78ms (3.70ms CPU time)
+
+Ran 3 test suites in 21.40ms (18.76ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+[exit 0]
+
+$ (.) npm run lint
+
+
+> lint
+> npm run lint -w qguard-sdk && npm run lint -w web
+
+
+> qguard-sdk@0.3.0-alpha.0 lint
+> eslint
+
+
+> web@0.1.0 lint
+> eslint
+
+[exit 0]
+
+$ (.) npm run typecheck
+
+
+> typecheck
+> npm run typecheck -w qguard-sdk && npm run typecheck -w web && tsc -p scripts
+
+
+> qguard-sdk@0.3.0-alpha.0 typecheck
+> tsc --noEmit
+
+
+> web@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+[exit 0]
+
+$ (.) npm audit --audit-level=high
+
+found 0 vulnerabilities
+[exit 0]
+
+$ (.) npm test
+
+
+> test
+> npm run test -w web && npm run test -w qguard-sdk
+
+
+> web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/apps/web
+
+
+ Test Files  5 passed (5)
+      Tests  66 passed (66)
+   Start at  09:00:56
+   Duration  31.86s (tests 92%, import 7%, transform 1%)
+
+
+> qguard-sdk@0.3.0-alpha.0 test
+> npm run build && vitest run
+
+
+> qguard-sdk@0.3.0-alpha.0 build
+> node -e "fs.rmSync('dist',{recursive:true,force:true})" && tsc -p tsconfig.build.json
+
+
+ RUN  v5.1.2 <repo>/packages/sdk
+
+
+ Test Files  3 passed (3)
+      Tests  51 passed (51)
+   Start at  09:01:33
+   Duration  49.48s (tests 95%, import 4%)
+
+[exit 0]
+
+$ (.) npm run build
+
+
+> build
+> npm run build -w qguard-sdk && npm run build -w web
+
+
+> qguard-sdk@0.3.0-alpha.0 build
+> node -e "fs.rmSync('dist',{recursive:true,force:true})" && tsc -p tsconfig.build.json
+
+
+> web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 86ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1535ms
+  Running TypeScript ...
+  Finished TypeScript in 6.5s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/15) ...
+  Generating static pages using 7 workers (3/15) 
+  Generating static pages using 7 workers (7/15) 
+  Generating static pages using 7 workers (11/15) 
+✓ Generating static pages using 7 workers (15/15) in 533ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/accounts/[address]
+├ ƒ /api/migrations/plan
+├ ƒ /api/network
+├ ƒ /api/scan/[address]
+├ ƒ /api/transactions/[hash]
+├ ○ /app
+├ ○ /app/account
+├ ○ /app/activity
+├ ○ /app/assets
+├ ○ /app/migration
+├ ○ /app/recovery
+├ ○ /app/scanner
+├ ○ /app/security
+├ ○ /docs
+└ ○ /icon.svg
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+[exit 0]
+
+$ (.) npx tsx scripts/demo.mts local
+
+2026-12-24T02:02:47.048Z  ok: chain, genesis and contract code match the manifest
+2026-12-24T02:02:49.602Z  mint QTA: success, final in block 9, 0x0c66f1700481f562af5d7d6bd49701187cb64ecf2c1f1a097669e97e55b7f9d1
+2026-12-24T02:02:52.737Z  mint QTB: success, final in block 12, 0xc41acb8c109a977e1f0ff5d5295fdcd8e210b68a8709e4806afa19be8a666fc0
+2026-12-24T02:02:55.856Z  approve QTA spender: success, final in block 15, 0x136ef01f5dece248c7272789b03649617a2837486e28a9a4c467b666767b508d
+2026-12-24T02:02:58.671Z  create account: success, final in block 18, 0xe0968bb9c08b5f7003776ef6f4624f5b0c9cebb495fbaadad6e61907dd2eaa03
+2026-12-24T02:02:58.687Z  ok: account exists at the predicted address with the chosen key
+2026-12-24T02:03:01.858Z  migrate QTA: success, final in block 21, 0x3a5f0df420623e735f12b95d3b73b827c11ac771f927767e7f56d8cc8397e6c7
+2026-12-24T02:03:01.875Z  ok: QTA arrived and is verified
+2026-12-24T02:03:04.696Z  migrate QTB: success, final in block 24, 0x9849e3c4451455a3adfaab494cf5d7555af1dfa4cf9b884adb86b925bd4b73ad
+2026-12-24T02:03:04.710Z  ok: QTB arrived and is verified
+2026-12-24T02:03:07.840Z  migrate QMS: success, final in block 27, 0x5004a01482693ecac3c39ca905e61a0707247973d33f67381f436e7fa4de1de2
+2026-12-24T02:03:07.859Z  ok: QMS arrived and is verified
+2026-12-24T02:03:07.964Z  ok: migration report is VERIFIED
+2026-12-24T02:03:07.964Z  ok: report names the approval left on the source
+2026-12-24T02:03:08.003Z  ok: a call signed by key 1 is valid before rotation
+2026-12-24T02:03:10.820Z  rotate key: success, final in block 30, 0x16286eb182551ebd5b0a0c1d22d9411493d60df630e0ae425dd842c20ff5de2e
+2026-12-24T02:03:10.838Z  ok: same address, key 2, epoch 2
+2026-12-24T02:03:10.838Z  ok: balance unchanged by rotation
+2026-12-24T02:03:10.846Z  ok: the signature made before rotation is refused (InvalidNonce)
+2026-12-24T02:03:10.879Z  ok: key 1 is refused everywhere: {"executeSigned":"InvalidSignature","executeBatchSigned":"InvalidSignature","rotateValidator":"InvalidSignature","updateGuardians":"InvalidSignature","setFrozen":"InvalidSignature"}
+2026-12-24T02:03:10.907Z  ok: key 2 is accepted for every operation
+2026-12-24T02:03:13.770Z  execute with new key: success, final in block 33, 0x475e0f2dcb3e21f1b09109831573c27575933ee9127c2135222caadaa4e8dbe6
+2026-12-24T02:03:16.619Z  freeze: success, final in block 36, 0x65d7df77a14db1db9c0b95ef7c1746a7e3c3d20393ea25715f017251eb55f9e4
+2026-12-24T02:03:16.640Z  ok: a transfer is refused while frozen
+2026-12-24T02:03:16.645Z  ok: someone who is not a guardian cannot propose
+2026-12-24T02:03:19.758Z  propose recovery: success, final in block 39, 0xf852a74c5355794e6ea9b3f0d85b1a9c8212adb538e7f773972514573e7cf8ac
+2026-12-24T02:03:19.769Z  ok: one approval is not enough
+2026-12-24T02:03:19.772Z  ok: a guardian cannot approve twice
+2026-12-24T02:03:22.624Z  approve recovery: success, final in block 42, 0x60e498e9f055a9b191f5695ecd237e13470da669dcae5ac7bcdadb152c8d09aa
+2026-12-24T02:03:22.636Z  ok: recovery is refused during the delay
+2026-12-24T02:03:22.636Z  waiting for the 600 second delay (skipped by moving the local clock)
+2026-12-24T02:03:26.675Z  execute recovery: success, final in block 46, 0xf4a0c59d62f4e6ba884757825c33d1f4cdfa9e2437f6b7ecba4c16b042a3f210
+2026-12-24T02:03:26.687Z  ok: same address, key 3, epoch 3
+2026-12-24T02:03:26.691Z  ok: the proposal cannot run twice (ProposalInactive)
+2026-12-24T02:03:26.732Z  ok: key 2 is refused everywhere: {"executeSigned":"AccountFrozen","executeBatchSigned":"AccountFrozen","rotateValidator":"InvalidSignature","updateGuardians":"InvalidSignature","setFrozen":"InvalidSignature"}
+2026-12-24T02:03:29.849Z  unfreeze with recovered key: success, final in block 49, 0xfd1e3994e06f820203392e3b33865efa37668896e79a11520f99f9c91d6dfda2
+2026-12-24T02:03:29.854Z  done: 14 transactions, 0.001494227843097596 QMS in fees, evidence in evidence/local
+[exit 0]
+
+$ (apps/web) npx playwright test --reporter=list
+
+
+Running 102 tests using 2 workers
+
+(node:45603) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45602) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    1 [chromium] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (11.6s)
+  ✓    3 [chromium] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (3.6s)
+  ✓    4 [chromium] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (1.5s)
+  ✓    5 [chromium] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (5.5s)
+  ✓    6 [chromium] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (9.1s)
+  ✓    7 [chromium] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (5.1s)
+  ✓    8 [chromium] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.2s)
+  ✓    9 [chromium] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (3.9s)
+  ✓   10 [chromium] › e2e/app.spec.ts:330:3 › an address typed on /app/scanner before the app has started is not lost (291ms)
+  ✓   11 [chromium] › e2e/app.spec.ts:330:3 › an address typed on /app/account before the app has started is not lost (461ms)
+  ✓   12 [chromium] › e2e/app.spec.ts:342:3 › "Connect wallet" cannot be pressed in vain before the app has started (1.1s)
+  ✓   13 [chromium] › e2e/app.spec.ts:342:3 › "Open menu" cannot be pressed in vain before the app has started (1.1s)
+  ✓   14 [chromium] › e2e/app.spec.ts:357:1 › a dead RPC blocks sending and never shows a zero balance (5.1s)
+  ✓    2 [chromium] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (58.6s)
+  ✓   16 [chromium] › e2e/app.spec.ts:389:1 › navigation: collapsible sidebar, drawer, search and connect dialog (4.1s)
+  ✓   17 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1920 (23.0s)
+  ✓   18 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1440 (20.0s)
+  ✓   15 [chromium] › e2e/app.spec.ts:370:1 › with only a backup endpoint, balances stay readable and sending waits (1.2m)
+  ✓   19 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1024 (20.7s)
+  ✓   20 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 768 (22.2s)
+  ✓   21 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 390 (21.5s)
+  ✓   22 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 375 (18.9s)
+  ✓   23 [chromium] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 320 (17.9s)
+  ✓   24 [chromium] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (1.7s)
+  ✓   25 [chromium] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (4.9s)
+  ✓   27 [chromium] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (3.6s)
+  ✓   26 [chromium] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (8.2s)
+  ✓   28 [chromium] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (11.2s)
+  ✓   29 [chromium] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (12.7s)
+  ✓   30 [chromium] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (10.1s)
+  ✓   31 [chromium] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (8.0s)
+  ✓   32 [chromium] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (866ms)
+  ✓   33 [chromium] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one (997ms)
+  ✓   34 [chromium] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser (10.2s)
+(node:45838) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45839) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   35 [firefox] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (5.4s)
+  ✓   37 [firefox] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (1.5s)
+  ✓   38 [firefox] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (1.4s)
+  ✓   39 [firefox] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (6.8s)
+  ✓   40 [firefox] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (11.8s)
+  ✓   41 [firefox] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (7.0s)
+  ✓   42 [firefox] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (3.5s)
+  ✓   43 [firefox] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (4.4s)
+  ✓   44 [firefox] › e2e/app.spec.ts:330:3 › an address typed on /app/scanner before the app has started is not lost (984ms)
+  ✓   45 [firefox] › e2e/app.spec.ts:330:3 › an address typed on /app/account before the app has started is not lost (1.2s)
+  ✓   46 [firefox] › e2e/app.spec.ts:342:3 › "Connect wallet" cannot be pressed in vain before the app has started (1.8s)
+  ✓   47 [firefox] › e2e/app.spec.ts:342:3 › "Open menu" cannot be pressed in vain before the app has started (1.7s)
+  ✓   48 [firefox] › e2e/app.spec.ts:357:1 › a dead RPC blocks sending and never shows a zero balance (7.4s)
+  ✓   36 [firefox] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (1.2m)
+  ✓   50 [firefox] › e2e/app.spec.ts:389:1 › navigation: collapsible sidebar, drawer, search and connect dialog (4.0s)
+  ✓   51 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1920 (24.7s)
+  ✓   52 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1440 (22.8s)
+  ✓   49 [firefox] › e2e/app.spec.ts:370:1 › with only a backup endpoint, balances stay readable and sending waits (1.3m)
+  ✓   53 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1024 (30.6s)
+  ✓   54 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 768 (38.8s)
+  ✓   55 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 390 (48.5s)
+  ✓   56 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 375 (46.6s)
+  ✓   58 [firefox] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (2.4s)
+  ✓   59 [firefox] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (6.2s)
+  ✓   60 [firefox] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (11.5s)
+  ✓   61 [firefox] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (4.9s)
+  ✓   57 [firefox] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 320 (43.0s)
+  ✓   62 [firefox] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (14.4s)
+  ✓   63 [firefox] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (17.6s)
+  ✓   64 [firefox] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (13.5s)
+  ✓   66 [firefox] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (2.9s)
+  -   67 [firefox] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one
+  -   68 [firefox] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser
+  ✓   65 [firefox] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (16.6s)
+(node:46042) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46043) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   69 [webkit] › e2e/app.spec.ts:186:1 › the landing page leads into the app and the docs (9.3s)
+  ✓   71 [webkit] › e2e/app.spec.ts:195:1 › the source code is one click away on the landing page, in its footer and in the docs (2.3s)
+  ✓   72 [webkit] › e2e/app.spec.ts:207:1 › a wallet on another genesis cannot send (1.8s)
+  ✓   73 [webkit] › e2e/app.spec.ts:220:1 › a wallet on another genesis cannot sign either (6.5s)
+  ✓   74 [webkit] › e2e/app.spec.ts:236:1 › a wallet that picks its own nonce and never answers does not cause a second transfer (12.3s)
+  ✓   75 [webkit] › e2e/app.spec.ts:267:1 › a failed transaction is shown as failed, also once it is final (5.2s)
+  ✓   76 [webkit] › e2e/app.spec.ts:284:1 › a testnet restart while the app is open stops sending (1.6s)
+  ✓   77 [webkit] › e2e/app.spec.ts:308:1 › a rate-limited RPC is named, and nothing reads as zero (4.8s)
+  ✓   78 [webkit] › e2e/app.spec.ts:330:3 › an address typed on /app/scanner before the app has started is not lost (1.0s)
+  ✓   79 [webkit] › e2e/app.spec.ts:330:3 › an address typed on /app/account before the app has started is not lost (718ms)
+  ✓   80 [webkit] › e2e/app.spec.ts:342:3 › "Connect wallet" cannot be pressed in vain before the app has started (1.4s)
+  ✓   81 [webkit] › e2e/app.spec.ts:342:3 › "Open menu" cannot be pressed in vain before the app has started (1.3s)
+  ✓   82 [webkit] › e2e/app.spec.ts:357:1 › a dead RPC blocks sending and never shows a zero balance (7.1s)
+  ✓   70 [webkit] › e2e/app.spec.ts:8:1 › the whole flow: scan, create, migrate, replace key, freeze, recover (1.2m)
+  ✓   84 [webkit] › e2e/app.spec.ts:389:1 › navigation: collapsible sidebar, drawer, search and connect dialog (6.4s)
+  ✓   85 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1920 (21.2s)
+  ✓   86 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1440 (21.1s)
+  ✓   83 [webkit] › e2e/app.spec.ts:370:1 › with only a backup endpoint, balances stay readable and sending waits (1.3m)
+  ✓   87 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 1024 (22.1s)
+  ✓   88 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 768 (22.4s)
+  ✓   89 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 390 (22.8s)
+  ✓   90 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 375 (22.2s)
+  ✓   92 [webkit] › e2e/sessions.spec.ts:39:1 › locking the wallet ends the session, and another account takes over (1.4s)
+  ✓   93 [webkit] › e2e/sessions.spec.ts:56:1 › changing the network in the wallet while a confirmation is open sends nothing there (4.3s)
+  ✓   91 [webkit] › e2e/app.spec.ts:433:3 › every page fits and is accessible: 320 (20.0s)
+  ✓   95 [webkit] › e2e/sessions.spec.ts:92:1 › an allowed wallet comes back without a prompt, a revoked one does not come back (2.0s)
+  ✓   94 [webkit] › e2e/sessions.spec.ts:76:1 › a plan waits for the account it belongs to (9.2s)
+  ✓   96 [webkit] › e2e/sessions.spec.ts:105:1 › browser closed after the wallet sent: the transfer is found and not offered again (12.8s)
+  ✓   97 [webkit] › e2e/sessions.spec.ts:119:1 › browser closed before the wallet sent: asks before a second attempt (16.4s)
+  ✓   98 [webkit] › e2e/sessions.spec.ts:145:1 › sped up in the wallet: the transfer is followed under its new hash (14.3s)
+  ✓  100 [webkit] › e2e/sessions.spec.ts:171:1 › a reload does not bring back an old choice (948ms)
+  ✓  101 [webkit] › e2e/sessions.spec.ts:188:3 › on a phone › without a wallet, the page can be opened in one (652ms)
+  ✓   99 [webkit] › e2e/sessions.spec.ts:157:1 › cancelled in the wallet: nothing is reported as moved (10.6s)
+  ✓  102 [webkit] › e2e/sessions.spec.ts:197:3 › on a phone › a transfer in the wallet's own browser (13.9s)
+
+  2 skipped
+  100 passed (12.6m)
+[exit 0]
+
+$ (.) python3 scripts/mutation-check.py
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+caught           signature not checked
+caught           nonce not checked
+caught           nonce not consumed
+caught           epoch not checked
+caught           deadline not checked
+caught           epoch does not move
+caught           any validator allowed
+caught           approval survives an epoch
+caught           approval has no delay
+caught           implementation can be claimed
+caught           reinitialize allowed
+caught           execute ignores freeze
+caught           batch ignores freeze
+caught           rotate ignores guardian freeze
+caught           ERC-1271 ignores freeze
+caught           self-call allowed
+caught           no possession proof
+caught           owner lifts guardian freeze
+caught           call failure ignored
+caught           instance not signed
+caught           guardian counted twice
+caught           anyone is a guardian
+caught           one guardian can freeze
+caught           freeze votes carry over
+caught           duplicate guardian accepted
+caught           recovery skips delay
+caught           recovery skips threshold
+caught           stale proposal accepted
+caught           closed proposal accepted
+caught           expired proposal accepted
+caught           former guardian still counts
+caught           one guardian can cancel
+caught           batch hides a failed call
+caught           batch amounts not signed
+caught           anyone can initialize a clone
+caught           any signer accepted
+caught           address ignores config
+caught           approved validator may change its code
+caught           other code approved than signed
+caught           rotation to the same key
+caught           data sent to an empty address
+caught           empty batch accepted
+caught           possession proof fits any epoch
+caught           cancelled proposal not signed
+caught           freeze direction not signed
+caught           ERC-1271 signature survives a key change
+caught           validator approved during a guardian freeze
+caught           guardians changed during a guardian freeze
+caught           one guardian is enough
+caught           threshold nobody can reach
+caught           account guards itself
+caught           too few guardians
+caught           recovery delay without limits
+caught           proposal ends before its delay
+caught           proposal without an end
+caught           recovery to an unapproved validator
+caught           recovery to code that changed since
+caught           signer longer than an address
+caught           nested call allowed
+caught           factory without a validator
+caught           v2: signature not checked
+caught           v2: nonce not checked
+caught           v2: nonce not consumed
+caught           v2: epoch not checked
+caught           v2: deadline not checked
+caught           v2: epoch does not move
+caught           v2: any validator allowed
+caught           v2: approval survives an epoch
+caught           v2: approval has no delay
+caught           v2: approved validator may change its code
+caught           v2: implementation can be claimed
+caught           v2: instance not signed
+caught           v2: reinitialize allowed
+caught           v2: anyone can initialize a clone
+caught           v2: execute ignores freeze
+caught           v2: batch ignores freeze
+caught           v2: rotation ignores a guardian freeze
+caught           v2: validator approved during a guardian freeze
+caught           v2: ERC-1271 ignores freeze
+caught           v2: ERC-1271 signature survives a key change
+caught           v2: self-call allowed
+caught           v2: data sent to an empty address
+caught           v2: call failure ignored
+caught           v2: empty batch accepted
+caught           v2: batch amounts not signed
+caught           v2: no possession proof
+caught           v2: possession proof fits any epoch
+caught           v2: rotation to the same key
+caught           v2: other code approved than signed
+caught           v2: owner lifts a guardian freeze
+caught           v2: freeze direction not signed
+caught           v2: nested call allowed
+caught           v2: anyone sends a policy change
+caught           v2: policy change without the owner key
+caught           v2: one guardian applies a policy change
+caught           v2: everybody is taken for the veto key
+caught           v2: the veto key is only a voter
+caught           v2: policy signature never expires
+caught           v2: guardians not signed
+caught           v2: threshold not signed
+caught           v2: veto key not signed
+caught           v2: policy signature works twice
+caught           v2: policy signature survives a key change
+caught           v2: hostile guardians keep their freeze
+caught           v2: a guardian vote on policy lifts the freeze
+caught           v2: a policy change opens the account
+caught           v2: anyone shows a sign of life
+caught           v2: the veto key shows no sign of life
+caught           v2: anyone is a guardian
+caught           v2: former guardian still counts
+caught           v2: anyone is the veto key
+caught           v2: guardian counted twice
+caught           v2: two quorums possible
+caught           v2: exactly half is enough
+caught           v2: threshold needs every guardian
+caught           v2: too many guardians
+caught           v2: no veto key needed
+caught           v2: account may hold the veto key
+caught           v2: account guards itself
+caught           v2: guardian may hold the veto key
+caught           v2: duplicate guardian accepted
+caught           v2: veto key may be the owner key
+caught           v2: guardian may be the owner key
+caught           v2: policy not compared with the owner key
+caught           v2: rotation to another party's key
+caught           v2: recovery to another party's key
+caught           v2: veto key change ignored
+caught           v2: policy version does not move
+caught           v2: one guardian can freeze
+caught           v2: owner toggle voids freeze votes
+caught           v2: unfreeze votes outlive an owner freeze
+caught           v2: freeze votes carry over
+caught           v2: votes never expire
+caught           v2: expired votes still count
+caught           v2: second support reverts
+caught           v2: supporting a recovery is no vote to freeze
+caught           v2: recovery skips delay
+caught           v2: recovery skips the threshold
+caught           v2: due before the threshold
+caught           v2: guardians need no confirmation
+caught           v2: delay counts from the confirmation only
+caught           v2: delay counts from the threshold only
+caught           v2: a sign of life stops nothing
+caught           v2: silence counts from before the threshold
+caught           v2: a sign of life also delays confirmed recoveries
+caught           v2: turning the loss path off opens it
+caught           v2: later approvals restart the clock
+caught           v2: confirming again restarts the clock
+caught           v2: threshold does not freeze
+caught           v2: recovery leaves the guardian freeze
+caught           v2: recovery opens the account at once
+caught           v2: one guardian can cancel
+caught           v2: stale key epoch accepted
+caught           v2: stale guardian set accepted
+caught           v2: closed proposal accepted
+caught           v2: expired proposal accepted
+caught           v2: executed proposal stays open
+caught           v2: proposal ends before its delay
+caught           v2: proposal without an end
+caught           v2: late approval freezes for nothing
+caught           v2: recovery to an unapproved validator
+caught           v2: recovery to code that changed since
+caught           v2: recovery delay without limits
+caught           v2: loss delay may be short
+caught           v2: loss delay without an upper limit
+caught           v2: address ignores config
+caught           v2: factory without a validator
+caught           v2: factory without an instance
+
+168/168 caught
+[exit 0]

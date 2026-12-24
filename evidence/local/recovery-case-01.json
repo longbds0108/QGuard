@@ -3,25 +3,25 @@
     "network": "local anvil with chain ID 19480. Not QMS Testnet.",
     "rpc": "local",
     "chainId": 19480,
-    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
-    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
-    "commit": "24cd9b87cff35f806665397485748a1e8dfcb4b6",
+    "genesisHash": "0xfc5aaead6f4a5f17bde20cbee098f05700d135b83a25113f5926ff2e547d65d3",
+    "instanceId": "0xe4379a252ec067d94e1dc04fbf2e4183d6a74a866a8cae22ff91d7917eec221e",
+    "commit": "de36ddc2eaf3f732dd30eb8dfc322d4a0b789b13",
     "client": "anvil/v1.8.4",
-    "startedAt": "2026-12-23T11:15:02.923Z"
+    "startedAt": "2026-12-24T02:02:47.059Z"
   },
   "note": "The delay was skipped by moving the clock of the local chain. Refusals come from eth_call and were not broadcast.",
-  "account": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
-  "proposalId": "0xa6e3c6db95bd69a06680b641b7524c2bcf9078199a4e459cda00f9cb2c96afc5",
+  "account": "0x1EC0eD8E1949fcBd8236aaf822725b1Da0b06430",
+  "proposalId": "0x298407fd32d33bcd401e2352a3e7740d358bcfe6070b91945cb120c3273049e4",
   "recoveryDelaySeconds": "600",
-  "executeAfter": "1798025136",
+  "executeAfter": "1798078400",
   "transactions": {
-    "freeze": "0x02d87a81600172fd96581eb86022c5d389df402c188ec28b447d8d9064bdba78",
-    "propose": "0xc6ecbbfb52f2576a1a9039162161dccbb2d469b24c18632907db725292967540",
-    "approve": "0xc9da817b7a37dffbae69cbd156fc11598d6e646ef3d4e53e351f413f5975587d",
-    "execute": "0x0e614b76cfde01dc927be61a7098d728c01418b1cc83f2ed4b9d8fbdfa53fa53",
-    "unfreeze": "0x492ab829358edd96e03db96b0d851efce9265ad8b9a15fefb6bb36c914a407e2"
+    "freeze": "0x65d7df77a14db1db9c0b95ef7c1746a7e3c3d20393ea25715f017251eb55f9e4",
+    "propose": "0xf852a74c5355794e6ea9b3f0d85b1a9c8212adb538e7f773972514573e7cf8ac",
+    "approve": "0x60e498e9f055a9b191f5695ecd237e13470da669dcae5ac7bcdadb152c8d09aa",
+    "execute": "0xf4a0c59d62f4e6ba884757825c33d1f4cdfa9e2437f6b7ecba4c16b042a3f210",
+    "unfreeze": "0xfd1e3994e06f820203392e3b33865efa37668896e79a11520f99f9c91d6dfda2"
   },
-  "executedAtChainTime": "1798025141",
+  "executedAtChainTime": "1798078405",
   "refusals": {
     "transferWhileFrozen": "AccountFrozen",
     "proposalByOutsider": "NotGuardian",
@@ -38,20 +38,20 @@
     }
   },
   "final": {
-    "address": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+    "address": "0x1EC0eD8E1949fcBd8236aaf822725b1Da0b06430",
     "blockNumber": "48",
     "validator": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
     "nonce": "3",
     "keyEpoch": "3",
     "guardians": [
-      "0x0A4De19C5Ce5C60D9d4494FAFcC3AD4Cc4565838",
-      "0xC9DC8709E1172904115D862Ec175AbF8b5159047",
-      "0x4cA41dAb7b478f378d30432dd4cBC5d900822FFe"
+      "0x7d4c4e1D3d2C0e554CBf0763f1E33603c727A1F9",
+      "0xab201711A1556353560160293d16e50CE58C6c83",
+      "0xCFa183ba22Eb41F886406c46962F276F7dbFeBc7"
     ],
     "threshold": "2",
     "guardianSetVersion": "1",
     "recoveryDelay": "600",
-    "signer": "0x93b23700Ba8E773bFa194194022937FccD04DE78",
+    "signer": "0x57cb086Bab403CE06B640790cb48a4A1488FEAff",
     "freeze": "owner"
   }
 }

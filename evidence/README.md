@@ -1,6 +1,6 @@
 # Evidence
 
-Files without a version come from the MVP and are kept as they were. Those marked V0.2 name their commit, time and tools in the first lines.
+Files without a version come from the MVP and are kept as they were. Those marked V0.2 or V0.3 name their commit, time and tools in the first lines.
 
 What was run, where, and how to check it. Transactions and test results here come from real runs. Nothing is audited.
 
@@ -18,15 +18,16 @@ What was run, where, and how to check it. Transactions and test results here com
 | [preflight.txt](preflight.txt) | Network checks made before building | QMS Testnet |
 | [test-results.txt](test-results.txt) | Contract, unit and browser test output | Local chain |
 | [test-results-v0.2.txt](test-results-v0.2.txt) | V0.2: the same for contracts, app, SDK, three browser engines and contract mutations | Local chain |
+| [test-results-v0.3.txt](test-results-v0.3.txt) | V0.3: every check of the project again | Local chain |
 | [gas-snapshot.txt](gas-snapshot.txt) | Gas per operation | Local EVM |
 | [benchmark/](benchmark/) | V0.2: reads, the SDK, parallel reads and broken connections, one file per run | QMS Testnet |
 | [block-history.json](block-history.json) | V0.2: time between blocks for every hour of a week, from block headers | QMS Testnet |
-| [sdk/](sdk/) | V0.2: tests of the built package, and the packed SDK in an empty project | Local chain, QMS Testnet for reads |
+| [sdk/](sdk/) | V0.2: tests of the built package. V0.3: the packed SDK in an empty project, and one move from version 1 to version 2 | Local chain, QMS Testnet for reads |
 | [rpc/](rpc/) | V0.2: tests with endpoints that fail | Local chain |
 | [compatibility/](compatibility/) | V0.2: browser tests in three engines with a stand-in wallet | Local chain |
 | [deployment/](deployment/) | V0.2: every page and API of the live site before and after the push, and of the new build | Live site, local build, both reading QMS Testnet |
-| [security/](security/) | V0.2: recovery prototype, scanners, mutation tests | Local |
-| [pq-research/](pq-research/) | V0.2: post-quantum signatures checked by QMS nodes in read-only calls, a search for precompiles, and the prototype's tests | QMS Testnet, local EVM |
+| [security/](security/) | V0.3: [Recovery V2](security/recovery-v2-check.txt) and [contract size](security/contract-size.json). V0.2: the older recovery draft (`recovery-prototype-check.txt`, `slither-recovery-prototype.txt`), scanners, mutation tests | Local |
+| [pq-research/](pq-research/) | Post-quantum signatures: speed on this computer, checks by QMS nodes in read-only calls, and the prototype's tests (all V0.3), and a search for precompiles (V0.2) | Local computer, local EVM, QMS Testnet for calls |
 | [limitations.md](limitations.md) | What this evidence does not show | |
 | [local/](local/) | The same demo on a local chain, for comparison | Local chain |
 

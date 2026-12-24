@@ -159,7 +159,7 @@ This packs the SDK, installs it in an empty project and uses it from there. [The
 | TypeScript | 5.9.3 and 7.1.2, with `NodeNext` and `Bundler` resolution |
 | Node | 20.20 and 24.18, with `import` and `require` |
 | Browsers | Chromium, Firefox and WebKit, reading from QMS Testnet |
-| Size | 434 KB bundled, 138 KB with gzip, viem included |
+| Size | 452 KB bundled, 139 KB with gzip, viem included |
 
 Signing in a real browser wallet is not part of it.
 

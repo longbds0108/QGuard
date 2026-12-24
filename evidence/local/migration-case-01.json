@@ -3,27 +3,27 @@
     "network": "local anvil with chain ID 19480. Not QMS Testnet.",
     "rpc": "local",
     "chainId": 19480,
-    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
-    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
-    "commit": "24cd9b87cff35f806665397485748a1e8dfcb4b6",
+    "genesisHash": "0xfc5aaead6f4a5f17bde20cbee098f05700d135b83a25113f5926ff2e547d65d3",
+    "instanceId": "0xe4379a252ec067d94e1dc04fbf2e4183d6a74a866a8cae22ff91d7917eec221e",
+    "commit": "de36ddc2eaf3f732dd30eb8dfc322d4a0b789b13",
     "client": "anvil/v1.8.4",
-    "startedAt": "2026-12-23T11:15:02.923Z"
+    "startedAt": "2026-12-24T02:02:47.059Z"
   },
   "report": {
     "schemaVersion": "1.1",
     "chainId": 19480,
-    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
-    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
+    "genesisHash": "0xfc5aaead6f4a5f17bde20cbee098f05700d135b83a25113f5926ff2e547d65d3",
+    "instanceId": "0xe4379a252ec067d94e1dc04fbf2e4183d6a74a866a8cae22ff91d7917eec221e",
     "evidenceLevel": "RPC_OBSERVED",
     "dataSource": "http://127.0.0.1:8581",
-    "observedAt": "2026-12-23T11:15:23.155Z",
-    "planId": "0x82220dc3daecd707a3f700465cd08803204c4cd76a53e784a905be0c9d8b6c2e",
-    "source": "0x7fC4eB4225DA81c9250345494691f02421969b00",
-    "destination": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+    "observedAt": "2026-12-24T02:03:07.889Z",
+    "planId": "0xb73752d18afa10695592abfc5df43e07fd1dbbe3374779e66e31854c24419893",
+    "source": "0x72aa906073b264EBA24647eaDaa76A9C33145fe1",
+    "destination": "0x1EC0eD8E1949fcBd8236aaf822725b1Da0b06430",
     "status": "VERIFIED",
     "finalizedBlock": {
       "number": "27",
-      "hash": "0x79c08251ca5a1f549b3dc40c87c57f6865dec69f31a57e74f80af7a7da93b430"
+      "hash": "0x247ac1a996cf0340fa2285cb010497e3fe6afa9a07c820615bf635f1b3d3ecb0"
     },
     "assets": [
       {
@@ -65,8 +65,8 @@
         "verdict": "verified",
         "reason": "Transfer, amount and balance change match.",
         "balances": {
-          "sourceBefore": "79220006432071573",
-          "sourceAfter": "49194021789068761",
+          "sourceBefore": "79219979787573109",
+          "sourceAfter": "49193995144369113",
           "destinationBefore": "0",
           "destinationAfter": "30000000000000000"
         }
@@ -75,40 +75,40 @@
     "transactions": [
       {
         "asset": "QTA",
-        "hash": "0xcc6b05428d1b6a6956278526383a9e22231b63654212532428010028c6fc2f5f",
+        "hash": "0x3a5f0df420623e735f12b95d3b73b827c11ac771f927767e7f56d8cc8397e6c7",
         "blockNumber": "21",
-        "blockHash": "0x52141dae6f1b2059bb8dd594fc6c3512a6b17312e58ffd07b5b4b99b7e2b5283",
+        "blockHash": "0xbd20a662d27837960e1db070ee42f28d445f5b8bba6341b6a295ffac3dd19c64",
         "receiptStatus": "success",
         "canonicalityStatus": "canonical",
         "finality": "FINALIZED_SUCCESS",
-        "feePaidWei": "50140334203596"
+        "feePaidWei": "50140334997207"
       },
       {
         "asset": "QTB",
-        "hash": "0x937041ae2b5818039a0ad388045f5ce22931017a1de605e76ddbaa3d5e539a2a",
+        "hash": "0x9849e3c4451455a3adfaab494cf5d7555af1dfa4cf9b884adb86b925bd4b73ad",
         "blockNumber": "24",
-        "blockHash": "0x1dfc92e4a880b4ddb633e04f00757b5adea8baa9e41f1f4d583f490fd617f203",
+        "blockHash": "0x06a6d124ebfa01744f2a9013aba0094b6143ca5207193713e2708bc036b885a5",
         "receiptStatus": "success",
         "canonicalityStatus": "canonical",
         "finality": "FINALIZED_SUCCESS",
-        "feePaidWei": "54000641195556"
+        "feePaidWei": "54000641761473"
       },
       {
         "asset": "QMS",
-        "hash": "0xc8d685ae2866f0e79a79fdb4ac8a8630621d844baa03016d44cdc7c32fde7314",
+        "hash": "0x5004a01482693ecac3c39ca905e61a0707247973d33f67381f436e7fa4de1de2",
         "blockNumber": "27",
-        "blockHash": "0x79c08251ca5a1f549b3dc40c87c57f6865dec69f31a57e74f80af7a7da93b430",
+        "blockHash": "0x247ac1a996cf0340fa2285cb010497e3fe6afa9a07c820615bf635f1b3d3ecb0",
         "receiptStatus": "success",
         "canonicalityStatus": "canonical",
         "finality": "FINALIZED_SUCCESS",
-        "feePaidWei": "25984643002812"
+        "feePaidWei": "25984643203996"
       }
     ],
     "remainingKnownApprovals": [
       {
         "token": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
         "symbol": "QTA",
-        "spender": "0x109Ea04279D374204B448666d63E6e0952A44eFa",
+        "spender": "0x6Df09a862A78FeaAaad6385260cb413a345FE88C",
         "via": "erc20",
         "amount": "5"
       }
@@ -130,9 +130,9 @@
         },
         {
           "item": "Token approvals",
-          "source": "Approval events on QMSScan, allowances read from the RPC",
+          "source": "Approval events on QMSScan and in recent blocks, allowances read from the RPC",
           "status": "complete",
-          "detail": "1 token and spender pair checked from block 0 to 29. Signed permits that were never submitted cannot be seen."
+          "detail": "1 token and spender pair checked at block 29. Signed permits that were never submitted cannot be seen."
         },
         {
           "item": "Account type",
@@ -167,22 +167,22 @@
       ]
     },
     "missing": [],
-    "generatedAt": "2026-12-23T11:15:23.240Z"
+    "generatedAt": "2026-12-24T02:03:07.964Z"
   },
   "plan": {
     "schemaVersion": "1.1",
-    "id": "0x82220dc3daecd707a3f700465cd08803204c4cd76a53e784a905be0c9d8b6c2e",
-    "createdAt": "2026-12-23T11:15:14.277Z",
+    "id": "0xb73752d18afa10695592abfc5df43e07fd1dbbe3374779e66e31854c24419893",
+    "createdAt": "2026-12-24T02:02:58.688Z",
     "chainId": 19480,
-    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
-    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
-    "source": "0x7fC4eB4225DA81c9250345494691f02421969b00",
-    "destination": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+    "genesisHash": "0xfc5aaead6f4a5f17bde20cbee098f05700d135b83a25113f5926ff2e547d65d3",
+    "instanceId": "0xe4379a252ec067d94e1dc04fbf2e4183d6a74a866a8cae22ff91d7917eec221e",
+    "source": "0x72aa906073b264EBA24647eaDaa76A9C33145fe1",
+    "destination": "0x1EC0eD8E1949fcBd8236aaf822725b1Da0b06430",
     "snapshot": {
       "number": "20",
-      "hash": "0xe9fd00266bc03b97edb7342afae7c0d84dd60862a26cb538dd92936a131b1e7c"
+      "hash": "0xc8c1771015d5cfd7c39662988604f25e925a62003f1d947a7a0effbe8f98dcea"
     },
-    "expiresAt": 1798110914,
+    "expiresAt": 1798164178,
     "steps": [
       {
         "id": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
@@ -195,9 +195,10 @@
         "amount": "100000000000000000000",
         "status": "verified",
         "detail": "Transfer, amount and balance change match.",
-        "txHash": "0xcc6b05428d1b6a6956278526383a9e22231b63654212532428010028c6fc2f5f",
+        "txHash": "0x3a5f0df420623e735f12b95d3b73b827c11ac771f927767e7f56d8cc8397e6c7",
         "nonce": 4,
-        "blockNumber": "21"
+        "blockNumber": "21",
+        "nonceSeen": true
       },
       {
         "id": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
@@ -210,9 +211,10 @@
         "amount": "25500000",
         "status": "verified",
         "detail": "Transfer, amount and balance change match.",
-        "txHash": "0x937041ae2b5818039a0ad388045f5ce22931017a1de605e76ddbaa3d5e539a2a",
+        "txHash": "0x9849e3c4451455a3adfaab494cf5d7555af1dfa4cf9b884adb86b925bd4b73ad",
         "nonce": 5,
-        "blockNumber": "24"
+        "blockNumber": "24",
+        "nonceSeen": true
       },
       {
         "id": "native",
@@ -225,9 +227,10 @@
         "amount": "30000000000000000",
         "status": "verified",
         "detail": "Transfer, amount and balance change match.",
-        "txHash": "0xc8d685ae2866f0e79a79fdb4ac8a8630621d844baa03016d44cdc7c32fde7314",
+        "txHash": "0x5004a01482693ecac3c39ca905e61a0707247973d33f67381f436e7fa4de1de2",
         "nonce": 6,
-        "blockNumber": "27"
+        "blockNumber": "27",
+        "nonceSeen": true
       }
     ]
   }

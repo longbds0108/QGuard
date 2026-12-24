@@ -3,56 +3,56 @@
     "network": "local anvil with chain ID 19480. Not QMS Testnet.",
     "rpc": "local",
     "chainId": 19480,
-    "genesisHash": "0xd4e310c3ac70022eafa05ab65ba724ebdd91c72ece969e159026f8bb9e0f7d65",
-    "instanceId": "0x57489359375fb9feb83b2c28db4548597a33458c9f3660141bd4396a839ed516",
-    "commit": "24cd9b87cff35f806665397485748a1e8dfcb4b6",
+    "genesisHash": "0xfc5aaead6f4a5f17bde20cbee098f05700d135b83a25113f5926ff2e547d65d3",
+    "instanceId": "0xe4379a252ec067d94e1dc04fbf2e4183d6a74a866a8cae22ff91d7917eec221e",
+    "commit": "de36ddc2eaf3f732dd30eb8dfc322d4a0b789b13",
     "client": "anvil/v1.8.4",
-    "startedAt": "2026-12-23T11:15:02.923Z"
+    "startedAt": "2026-12-24T02:02:47.059Z"
   },
   "note": "ECDSA to ECDSA. This shows a key can be replaced, not that the account is quantum-resistant. Refusals come from eth_call and were not broadcast.",
-  "account": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+  "account": "0x1EC0eD8E1949fcBd8236aaf822725b1Da0b06430",
   "before": {
     "state": {
-      "address": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+      "address": "0x1EC0eD8E1949fcBd8236aaf822725b1Da0b06430",
       "blockNumber": "29",
       "validator": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "nonce": "0",
       "keyEpoch": "1",
       "guardians": [
-        "0x0A4De19C5Ce5C60D9d4494FAFcC3AD4Cc4565838",
-        "0xC9DC8709E1172904115D862Ec175AbF8b5159047",
-        "0x4cA41dAb7b478f378d30432dd4cBC5d900822FFe"
+        "0x7d4c4e1D3d2C0e554CBf0763f1E33603c727A1F9",
+        "0xab201711A1556353560160293d16e50CE58C6c83",
+        "0xCFa183ba22Eb41F886406c46962F276F7dbFeBc7"
       ],
       "threshold": "2",
       "guardianSetVersion": "1",
       "recoveryDelay": "600",
-      "signer": "0x6De578a1d40B48b5059b1724bDfe0b0BCD18CD04",
+      "signer": "0x6DfB234aceE6a0731D1b5d28739a27eDFdA32C04",
       "freeze": "none"
     },
     "nativeBalance": "30000000000000000"
   },
   "after": {
     "state": {
-      "address": "0xB72bB1aCDF7777cf013D09cb9C18C62679C2753c",
+      "address": "0x1EC0eD8E1949fcBd8236aaf822725b1Da0b06430",
       "blockNumber": "32",
       "validator": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "nonce": "1",
       "keyEpoch": "2",
       "guardians": [
-        "0x0A4De19C5Ce5C60D9d4494FAFcC3AD4Cc4565838",
-        "0xC9DC8709E1172904115D862Ec175AbF8b5159047",
-        "0x4cA41dAb7b478f378d30432dd4cBC5d900822FFe"
+        "0x7d4c4e1D3d2C0e554CBf0763f1E33603c727A1F9",
+        "0xab201711A1556353560160293d16e50CE58C6c83",
+        "0xCFa183ba22Eb41F886406c46962F276F7dbFeBc7"
       ],
       "threshold": "2",
       "guardianSetVersion": "1",
       "recoveryDelay": "600",
-      "signer": "0x616b7cA1023e8eF4a1c0237B14E5E68608dF8d0B",
+      "signer": "0xcC641B4Dd1774E5e79D576E0358C072Bf58a2031",
       "freeze": "none"
     },
     "nativeBalance": "30000000000000000"
   },
-  "rotationTx": "0xaf4d90a77370d3cf75dda0e5c2a27e1b3db7b4da8230b6db4b31fc8d0b056baa",
-  "newKeyTx": "0x678f6f219ee9c83392e59dd5f7e2d93d21b40560a7bc214fa4815e65320fa958",
+  "rotationTx": "0x16286eb182551ebd5b0a0c1d22d9411493d60df630e0ae425dd842c20ff5de2e",
+  "newKeyTx": "0x475e0f2dcb3e21f1b09109831573c27575933ee9127c2135222caadaa4e8dbe6",
   "signatureFromBeforeRotation": "InvalidNonce",
   "freshSignaturesByOldKey": {
     "executeSigned": "InvalidSignature",

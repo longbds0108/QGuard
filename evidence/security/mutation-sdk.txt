@@ -1,4 +1,4 @@
-# Commit 2eee08f6fa4b15b2f4ad98ab860f57c2177008d4, 2026-12-23T17:15:41Z
+# Commit 3306968884b1f6d4b199da6a6aa50357b4fdc481, 2026-12-24T02:25:43Z
 # Darwin arm64, node v24.18.0, forge Version: 1.8.4. Local chain. Command: python3 scripts/mutation-sdk.py
 
 The tests pass on an unchanged copy.
@@ -25,9 +25,9 @@ caught           replaced block not noticed  <-  test/logic.test.ts > finality >
 caught           reverted reported as success  <-  test/chain.test.ts > migration > MIG-04: a failing second step leaves a partial plan that resumes without repeating
 caught           source and destination may be the same  <-  test/chain.test.ts > migration > MIG-03: refuses amounts the source cannot cover, and unsafe destinations
 caught           gas reserve not kept  <-  test/sdk.test.ts > errors have a code > for input, accounts and keys
-caught           token that takes a fee accepted  <-  test/chain.test.ts > migration > MIG-06: refuses a token that keeps a fee
+caught           token that takes a fee accepted  <-  test/versions.test.ts > moving a version 1 account to version 2 > refuses a token that keeps a fee, and says unknown instead of guessing when the network fails
 caught           token that returns false accepted  <-  test/chain.test.ts > migration > MIG-06: refuses a token that reports a failure, even if the amount arrives
-caught           next step offered while one is open  <-  test/regression.test.ts > a wallet that picks its own nonce > does not call a transfer replaced when another transaction used the suggested nonce
+caught           next step offered while one is open  <-  test/sdk.test.ts > the migration example > waits for a sent transfer that is in no block yet, instead of ending without a result
 caught           first attempt not looked for  <-  test/regression.test.ts > a wallet that picks its own nonce > refuses to send again when the first attempt landed after all
 caught           plan of an earlier deployment accepted  <-  test/chain.test.ts > migration > QMS-05 / QMS-14: asks for a new amount when fees rise, and drops plans from another deployment
 caught           expired plan accepted  <-  test/chain.test.ts > migration > QMS-05 / QMS-14: asks for a new amount when fees rise, and drops plans from another deployment
@@ -42,6 +42,20 @@ caught           reverted transfer accepted  <-  test/verification.test.ts > a t
 caught           missing signature not noticed  <-  test/sdk.test.ts > errors have a code > for input, accounts and keys
 caught           signature of another key accepted  <-  test/sdk.test.ts > an application that only has the SDK > freezes, replaces the key, and recovers with guardians
 caught           fee not covered by the balance  <-  test/sdk.test.ts > errors have a code > for input, accounts and keys
+caught           version of the manifest not enforced  <-  test/versions.test.ts > account versions > never mix: each side refuses the other's accounts and deployments
+caught           account of an unknown version accepted  <-  test/versions.test.ts > account versions > are told apart by the code on chain, not by what an address claims
+caught           changed implementation code accepted  <-  test/versions.test.ts > account versions > are told apart by the code on chain, not by what an address claims
+caught           version in the signing domain not compared  <-  test/versions.test.ts > account versions > are told apart by the code on chain, not by what an address claims
+caught           account of another deployment accepted  <-  test/versions.test.ts > account versions > are told apart by the code on chain, not by what an address claims
+caught           account without a key accepted  <-  test/versions.test.ts > account versions > are told apart by the code on chain, not by what an address claims
+caught           destination not compared with the owner's choice  <-  test/versions.test.ts > moving a version 1 account to version 2 > refuses a destination that is not exactly what the owner chose
+caught           old owner key taken along  <-  test/versions.test.ts > moving a version 1 account to version 2 > refuses a destination that is not exactly what the owner chose
+caught           batch signed for another nonce  <-  test/versions.test.ts > moving a version 1 account to version 2 > refuses a destination that is not exactly what the owner chose
+caught           batch of another account signed  <-  test/versions.test.ts > moving a version 1 account to version 2 > refuses a destination that is not exactly what the owner chose
+caught           used nonce taken for the batch  <-  test/versions.test.ts > moving a version 1 account to version 2 > notices a nonce that went to something else, and plans the rest again
+DID NOT COMPILE  batch counted before it is final  <-  src/account-move.ts(279,12): error TS2367: This comparison appears to be unintentional because the types '"UNKNOWN" | "PENDING" | "NOT_FOUND" | "FINALIZED_REVERTED" | "RECONCILE"' and '"AWAITING_FINALITY"' have no overlap.
+SURVIVED         wrong amounts accepted
+caught           next batch offered while the network is unknown  <-  test/versions.test.ts > moving a version 1 account to version 2 > notices a nonce that went to something else, and plans the rest again
+caught           frozen source accepted  <-  test/versions.test.ts > moving a version 1 account to version 2 > notices a nonce that went to something else, and plans the rest again
 
-39/39 caught
-[exit 0]
+52/54 caught

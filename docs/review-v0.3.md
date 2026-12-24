@@ -2,7 +2,7 @@
 
 State on 2026-12-24, branch `v0.3`. **This is the project's own review, not an independent audit.** It continues the [review of V0.2](review-v0.2.md).
 
-Nothing was deployed or published. The contracts on QMS Testnet, their addresses and the look of the app are unchanged.
+No contract was deployed and the SDK was not published. The contracts on QMS Testnet, their addresses and the look of the app are unchanged, apart from a new logo and favicon.
 
 ## What changed
 
@@ -52,8 +52,8 @@ Before is V0.2 at `58d14be`, after is `de36ddc` ([output](../evidence/test-resul
 | Browser tests, three engines | 100 of 100, 2 skipped | 100 of 100, 2 skipped |
 | **Together** | **314** | **416** |
 | Contract mutations caught | 101 of 101 | 168 of 168, 108 of them for Recovery V2 |
-| SDK mutations caught | 39 of 39 | SDK_MUTATIONS |
-| Tests of the post-quantum prototype | 29 | [35](../evidence/pq-research/tests.txt) |
+| SDK mutations caught | 39 of 39 | [54 of 54](../evidence/security/mutation-sdk.txt), 15 of them for account versions and moving |
+| Tests of the post-quantum prototype | 25 | [35](../evidence/pq-research/tests.txt) |
 | [Packed SDK](../evidence/sdk/package.txt) in an empty project | passed | passed, with two versions of viem and TypeScript, Node 20 and 24, three browsers |
 | Demo on a local chain | passed | passed |
 | Vulnerable dependencies | 0 | 0 |

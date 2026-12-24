@@ -112,7 +112,7 @@ These numbers were made with different compilers, branches and definitions of "o
 
 ### Tests
 
-25 tests of the validator from V0.2 ([output](../evidence/pq-research/tests.txt)), with keys and signatures from OpenSSL, a separate implementation:
+35 tests ([output](../evidence/pq-research/tests.txt)), with keys and signatures from OpenSSL, a separate implementation:
 
 - NIST's own cases for both schemes, 29 in total, give the expected result
 - The account moves from ECDSA to the hybrid key and spends with it
@@ -127,13 +127,13 @@ These numbers were made with different compilers, branches and definitions of "o
 
 | Case | ML-DSA-44 | SLH-DSA-SHA2-128s |
 |---|---:|---:|
-| Both signatures valid: accepted | 5.77 million gas | 1.88 to 2.09 million gas |
+| Both signatures valid: accepted | 5.77 million gas | 1.88 to 2.09 million gas, 1.93 in the last run |
 | One bit of the post-quantum half changed: refused | 5.77 million gas | 1.92 to 1.97 million gas |
 | ECDSA only: refused | 3,565 gas | 3,565 gas |
 | ECDSA half of another key: refused | 11,921 gas | 12,454 gas |
-| Time for the whole call, median of five | 136 ms | 117 ms |
+| Time for the whole call, median of five, last run | 122 ms | 108 ms |
 
-The gas of SLH-DSA depends on the signature, so nine runs are given as a range. The time is mostly the network; the node's own time is not visible.
+The gas of SLH-DSA depends on the signature, so ten runs are given as a range. The last one was on 2026-12-24. The time is mostly the network; the node's own time is not visible.
 
 ### Cost of whole transactions
 

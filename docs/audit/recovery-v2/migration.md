@@ -74,6 +74,7 @@ A move counts as finished only when every batch is `verified`: the transaction i
 | Destination with another veto key or delay, a version 1 account, no account at all | Refused |
 | The old owner key is a guardian of the new account | Refused |
 | A token that keeps a fee | Refused |
+| A token that starts to keep a fee after the plan | `failed`, not counted as moved |
 | Network gone while resuming | `unknown`, nothing offered for sending |
 
 The search for a used nonce was also tried once, read-only, on an account of the demo on QMS Testnet: three nonces found in 4.8 seconds.

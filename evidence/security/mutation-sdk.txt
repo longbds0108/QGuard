@@ -59,3 +59,9 @@ caught           next batch offered while the network is unknown  <-  test/versi
 caught           frozen source accepted  <-  test/versions.test.ts > moving a version 1 account to version 2 > notices a nonce that went to something else, and plans the rest again
 
 52/54 caught
+
+# Afterwards, on 2026-12-24: a test was added for the rule that survived, and the
+# mutation that did not compile was rewritten. Both were run again with the filter:
+
+caught           wrong amounts accepted  <-  test/versions.test.ts > moving a version 1 account to version 2 > does not count a batch in which less arrived than planned
+caught           batch counted before it is final  <-  test/versions.test.ts > moving a version 1 account to version 2 > sends everything in one batch and counts it only when it is final

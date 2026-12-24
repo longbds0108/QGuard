@@ -420,6 +420,28 @@ describe("moving a version 1 account to version 2", () => {
     expect(() => batchOperation(move, move.batches[0], { ...context, account: destination }, owner.address)).toThrow("another account");
   });
 
+  it("does not count a batch in which less arrived than planned", async () => {
+    const { owner, source, plan } = await setting();
+    const deploy = async (name: string, args: unknown[]) => {
+      const { abi, bytecode } = artifact(name);
+      return { abi, address: (await mined(await wallet(owner).deployContract({ abi, bytecode, args }))).contractAddress! };
+    };
+    const { abi, address: token } = await deploy("MockERC20", [18]);
+    await write(owner, token, abi, "mint", [source, 1_000n]);
+    const asset: PlanAsset = { kind: "erc20", token, symbol: "MOCK", decimals: 18 };
+    const { move } = await plan({ assets: [{ asset, amount: "max" }] });
+    // The token starts to keep a fee after the plan was made, as one behind a proxy could.
+    const { address: withFee } = await deploy("FeeToken", []);
+    await chain.client.setCode({ address: token, bytecode: (await reader.getCode({ address: withFee }))! });
+    await send(move, move.batches[0], owner);
+    await finalize();
+    const seen = await resumeAccountMove(reader, move);
+    expect(seen.batches[0]).toMatchObject({ status: "failed" });
+    expect(seen.batches[0].detail).toContain("planned amount of MOCK");
+    expect(isMoveVerified(seen)).toBe(false);
+    expect(nextBatch(seen)).toBeNull();
+  });
+
   it("refuses a token that keeps a fee, and says unknown instead of guessing when the network fails", async () => {
     const { owner, source, plan } = await setting();
     const { abi, bytecode } = artifact("FeeToken");

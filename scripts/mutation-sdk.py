@@ -71,7 +71,7 @@ MUTATIONS = [
     ("batch signed for another nonce", A, "if (context.nonce !== BigInt(batch.nonce)) throw", "if (context.nonce < 0n) throw"),
     ("batch of another account signed", A, "if (!isAddressEqual(context.account, move.source) || context.instanceId !== move.sourceInstanceId) {", "if (context.instanceId !== move.sourceInstanceId) {"),
     ("used nonce taken for the batch", A, 'if (!same) return say("superseded"', 'if (logs.length > 99) return say("superseded"'),
-    ("batch counted before it is final", A, 'if (seen.state !== "FINALIZED_SUCCESS") {', 'if (seen.state !== "FINALIZED_SUCCESS" && seen.state !== "AWAITING_FINALITY") {'),
+    ("batch counted before it is final", A, 'if (seen.state !== "FINALIZED_SUCCESS") {', 'if (!seen.receipt) {'),
     ("wrong amounts accepted", A, "if (amounts.length !== 1 || amounts[0] !== BigInt(amount)) {", "if (amounts.length > 99) {"),
     ("next batch offered while the network is unknown", A, 'return open?.status === "pending" ? open : null;', "return open ?? null;"),
     ("frozen source accepted", A, 'if (old.freeze !== "none") throw', 'if (old.freeze === null) throw'),

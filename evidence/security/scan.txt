@@ -1,10 +1,11 @@
-# Commit fa148376c74e126a613f65410e32020849747fe9, started 2026-12-23T19:00:36Z, finished 2026-12-23T19:02:51Z
+# Gitleaks was run again after its one result, a public address in the test vectors, was added to .gitleaksignore: no leaks found.
+# Commit 89146ef7ee4ab476bc88d79f27ce9ed0422dbbfb, started 2026-12-24T02:42:58Z, finished 2026-12-24T02:48:59Z
 # Darwin arm64. slither 0.11.6, semgrep 1.190.0, gitleaks 8.30.1, osv-scanner version: 2.8.1, Echidna 2.4.0
 # Exit codes other than 0 mean findings, or for Echidna a broken rule.
 # The second Echidna run is on a copy without the recovery delay. It has to fail.
 #
 # exit  command
-# 0  gitleaks git . --no-banner --redact --log-level warn && echo 'No leaks in the whole history.'
+# 1  gitleaks git . --no-banner --redact --log-level warn && echo 'No leaks in the whole history.'
 # 0  npm audit
 # 0  osv-scanner scan source --lockfile package-lock.json
 # 0  semgrep scan --quiet --metrics=off --disable-version-check -j 1 --config p/typescript --config p/react --config p/nextjs --config p/nodejs --config p/security-audit --config p/secrets --config p/smart-contracts --config p/github-actions --exclude contracts/lib --exclude evidence  --exclude-rule solidity.performance.unnecessary-checked-arithmetic-in-loop.unnecessary-checked-arithmetic-in-loop --exclude-rule solidity.performance.non-payable-constructor.non-payable-constructor --exclude-rule solidity.performance.use-nested-if.use-nested-if --exclude-rule solidity.performance.state-variable-read-in-a-loop.state-variable-read-in-a-loop --exclude-rule solidity.performance.array-length-outside-loop.array-length-outside-loop .
@@ -14,8 +15,8 @@
 
 $ (.) gitleaks git . --no-banner --redact --log-level warn && echo 'No leaks in the whole history.'
 
-No leaks in the whole history.
-[exit 0]
+9:43AM WRN leaks found: 1
+[exit 1]
 
 $ (.) npm audit
 
@@ -26,7 +27,7 @@ $ (.) osv-scanner scan source --lockfile package-lock.json
 
 Starting filesystem walk for root: /
 Scanned <repo>/package-lock.json file and found 576 packages
-End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 56.595375ms elapsed, 56.597ms wall time
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 103.019333ms elapsed, 103.019ms wall time
 
 No issues found
 [exit 0]
@@ -112,51 +113,87 @@ INFO:Slither:. analyzed (36 contracts with 102 detectors), 9 result(s) found
 
 $ (<copy>/echidna/contracts) forge build --build-info > /dev/null 2>&1 && echidna . --contract AccountInvariantTest --config echidna.yaml
 
-[2026-12-24 02:01:04.87] Compiling `.`... Done! (11.460245s)
+[2026-12-24 09:43:35.17] Compiling `.`... Done! (19.79077s)
 Analyzing contract: /private<copy>/echidna/contracts/test/invariant/Account.invariant.t.sol:AccountInvariantTest
-[2026-12-24 02:01:17.38] Running slither on `.`... Done! (26.489655s)
-[2026-12-24 02:01:44.01] [Worker 2] Starting FuzzerAgent 2
-[2026-12-24 02:01:44.01] [Worker 1] Starting FuzzerAgent 1
-[2026-12-24 02:01:44.01] [Worker 0] Starting FuzzerAgent 0
-[2026-12-24 02:01:44.44] [Worker 2] New coverage: 18998 instr, 6 contracts, 1 seqs in corpus (executeBatch)
-[2026-12-24 02:01:44.45] [Worker 1] New coverage: 19623 instr, 6 contracts, 2 seqs in corpus (rotate)
-[2026-12-24 02:01:44.45] [Worker 0] New coverage: 19623 instr, 6 contracts, 3 seqs in corpus (invariant_nonceCountsOwnerOperations)
-[2026-12-24 02:01:44.54] [Worker 2] New coverage: 20350 instr, 6 contracts, 4 seqs in corpus (cancelByOwner)
-[2026-12-24 02:01:44.55] [Worker 0] New coverage: 20350 instr, 6 contracts, 5 seqs in corpus (freezeByGuardian)
-[2026-12-24 02:01:44.57] [Worker 1] New coverage: 20350 instr, 6 contracts, 6 seqs in corpus (invariant_policyIsNeverViolated)
-[2026-12-24 02:01:44.78] [Worker 0] New coverage: 20480 instr, 6 contracts, 7 seqs in corpus (invariant_assetsOnlyLeaveThroughSignedCalls)
-[2026-12-24 02:01:44.91] [Worker 2] New coverage: 20531 instr, 6 contracts, 8 seqs in corpus (cancelByGuardian)
-[2026-12-24 02:01:45.17] [Worker 1] New coverage: 20534 instr, 6 contracts, 9 seqs in corpus (approveValidator)
-[2026-12-24 02:01:45.39] [Worker 1] New coverage: 20568 instr, 6 contracts, 10 seqs in corpus (pass)
-[2026-12-24 02:01:45.86] [Worker 1] New coverage: 20616 instr, 6 contracts, 11 seqs in corpus (invariant_policyIsNeverViolated)
-[2026-12-24 02:01:46.03] [Worker 2] New coverage: 20619 instr, 6 contracts, 12 seqs in corpus (invariant_codeAndIdentityAreFixed)
-[2026-12-24 02:01:46.57] [Worker 1] New coverage: 20636 instr, 6 contracts, 13 seqs in corpus (freezeByOwner)
-[2026-12-24 02:01:47.02] [status] tests: 0/6, fuzzing: 4860/100000, values: [], cov: 20636, corpus: 13, gas/s: 16340104825
-[2026-12-24 02:01:47.31] [Worker 2] New coverage: 20683 instr, 6 contracts, 14 seqs in corpus (execute)
-[2026-12-24 02:01:48.50] [Worker 0] New coverage: 20686 instr, 6 contracts, 15 seqs in corpus (invariant_codeAndIdentityAreFixed)
-[2026-12-24 02:01:48.66] [Worker 2] New coverage: 21121 instr, 6 contracts, 16 seqs in corpus (executeBatch)
-[2026-12-24 02:01:50.02] [status] tests: 0/6, fuzzing: 10560/100000, values: [], cov: 21121, corpus: 16, gas/s: 18048797977
-[2026-12-24 02:01:53.02] [status] tests: 0/6, fuzzing: 16320/100000, values: [], cov: 21121, corpus: 16, gas/s: 18405068332
-[2026-12-24 02:01:56.03] [status] tests: 0/6, fuzzing: 22140/100000, values: [], cov: 21121, corpus: 16, gas/s: 18404439428
-[2026-12-24 02:01:59.03] [status] tests: 0/6, fuzzing: 27840/100000, values: [], cov: 21121, corpus: 16, gas/s: 17546329241
-[2026-12-24 02:02:00.34] [Worker 2] New coverage: 21129 instr, 6 contracts, 17 seqs in corpus (invariant_epochMovesOncePerKeyChange)
-[2026-12-24 02:02:02.03] [status] tests: 0/6, fuzzing: 33600/100000, values: [], cov: 21129, corpus: 17, gas/s: 17961599744
-[2026-12-24 02:02:05.03] [status] tests: 0/6, fuzzing: 39480/100000, values: [], cov: 21129, corpus: 17, gas/s: 18147129106
-[2026-12-24 02:02:08.04] [status] tests: 0/6, fuzzing: 45420/100000, values: [], cov: 21129, corpus: 17, gas/s: 17914232838
-[2026-12-24 02:02:11.04] [status] tests: 0/6, fuzzing: 51240/100000, values: [], cov: 21129, corpus: 17, gas/s: 17735628270
-[2026-12-24 02:02:14.04] [status] tests: 0/6, fuzzing: 57120/100000, values: [], cov: 21129, corpus: 17, gas/s: 18250315832
-[2026-12-24 02:02:17.04] [status] tests: 0/6, fuzzing: 63120/100000, values: [], cov: 21129, corpus: 17, gas/s: 18245682282
-[2026-12-24 02:02:20.05] [status] tests: 0/6, fuzzing: 68940/100000, values: [], cov: 21129, corpus: 17, gas/s: 17910855422
-[2026-12-24 02:02:23.05] [status] tests: 0/6, fuzzing: 75060/100000, values: [], cov: 21129, corpus: 17, gas/s: 18465637926
-[2026-12-24 02:02:24.97] [Worker 2] New coverage: 21178 instr, 6 contracts, 18 seqs in corpus (invariant_policyIsNeverViolated)
-[2026-12-24 02:02:26.05] [status] tests: 0/6, fuzzing: 81000/100000, values: [], cov: 21178, corpus: 18, gas/s: 17484236621
-[2026-12-24 02:02:29.06] [status] tests: 0/6, fuzzing: 87180/100000, values: [], cov: 21178, corpus: 18, gas/s: 17309214491
-[2026-12-24 02:02:32.06] [status] tests: 0/6, fuzzing: 93420/100000, values: [], cov: 21178, corpus: 18, gas/s: 17040506847
-[2026-12-24 02:02:35.07] [status] tests: 0/6, fuzzing: 99540/100000, values: [], cov: 21178, corpus: 18, gas/s: 17150697981
-[2026-12-24 02:02:35.17] [Worker 2] Test limit reached. Stopping.
-[2026-12-24 02:02:35.28] [Worker 0] Test limit reached. Stopping.
-[2026-12-24 02:02:35.32] [Worker 1] Test limit reached. Stopping.
-[2026-12-24 02:02:35.32] [status] tests: 0/6, fuzzing: 100080/100000, values: [], cov: 21178, corpus: 18, gas/s: 0
+[2026-12-24 09:44:00.12] Running slither on `.`... WARNING: Running slither failed. Echidna will continue, however fuzzing will likely be less effective.
+
+Done! (120.071657s)
+[2026-12-24 09:46:00.76] [Worker 0] Starting FuzzerAgent 0
+[2026-12-24 09:46:00.76] [Worker 1] Starting FuzzerAgent 1
+[2026-12-24 09:46:00.76] [Worker 2] Starting FuzzerAgent 2
+[2026-12-24 09:46:01.67] [Worker 0] New coverage: 19784 instr, 6 contracts, 1 seqs in corpus (invariant_guardianSetIsAlwaysUsable)
+[2026-12-24 09:46:01.69] [Worker 1] New coverage: 19784 instr, 6 contracts, 2 seqs in corpus (invariant_assetsOnlyLeaveThroughSignedCalls)
+[2026-12-24 09:46:01.88] [Worker 2] New coverage: 19784 instr, 6 contracts, 3 seqs in corpus (invariant_policyIsNeverViolated)
+[2026-12-24 09:46:02.31] [Worker 1] New coverage: 20287 instr, 6 contracts, 4 seqs in corpus (invariant_codeAndIdentityAreFixed)
+[2026-12-24 09:46:02.32] [Worker 0] New coverage: 20287 instr, 6 contracts, 5 seqs in corpus (invariant_assetsOnlyLeaveThroughSignedCalls)
+[2026-12-24 09:46:02.62] [Worker 1] New coverage: 20320 instr, 6 contracts, 6 seqs in corpus (changeGuardians)
+[2026-12-24 09:46:02.86] [Worker 0] New coverage: 20535 instr, 6 contracts, 7 seqs in corpus (approveValidator)
+[2026-12-24 09:46:02.88] [Worker 1] New coverage: 20535 instr, 6 contracts, 8 seqs in corpus (invariant_codeAndIdentityAreFixed)
+[2026-12-24 09:46:03.21] [Worker 0] New coverage: 20557 instr, 6 contracts, 9 seqs in corpus (invariant_epochMovesOncePerKeyChange)
+[2026-12-24 09:46:03.22] [Worker 2] New coverage: 20571 instr, 6 contracts, 10 seqs in corpus (invariant_guardianSetIsAlwaysUsable)
+[2026-12-24 09:46:03.37] [Worker 2] New coverage: 20632 instr, 6 contracts, 11 seqs in corpus (invariant_policyIsNeverViolated)
+[2026-12-24 09:46:03.63] [Worker 2] New coverage: 20635 instr, 6 contracts, 12 seqs in corpus (approve)
+[2026-12-24 09:46:03.76] [status] tests: 0/6, fuzzing: 1260/100000, values: [], cov: 20635, corpus: 12, gas/s: 4508844501
+[2026-12-24 09:46:03.95] [Worker 2] New coverage: 20644 instr, 6 contracts, 13 seqs in corpus (execute)
+[2026-12-24 09:46:04.08] [Worker 0] New coverage: 20658 instr, 6 contracts, 14 seqs in corpus (changeGuardians)
+[2026-12-24 09:46:05.65] [Worker 0] New coverage: 20672 instr, 6 contracts, 15 seqs in corpus (invariant_codeAndIdentityAreFixed)
+[2026-12-24 09:46:06.76] [status] tests: 0/6, fuzzing: 2760/100000, values: [], cov: 20672, corpus: 15, gas/s: 4776860153
+[2026-12-24 09:46:09.77] [status] tests: 0/6, fuzzing: 4440/100000, values: [], cov: 20672, corpus: 15, gas/s: 5816813140
+[2026-12-24 09:46:10.27] [Worker 2] New coverage: 20686 instr, 6 contracts, 16 seqs in corpus (invariant_nonceCountsOwnerOperations)
+[2026-12-24 09:46:12.78] [status] tests: 0/6, fuzzing: 6240/100000, values: [], cov: 20686, corpus: 16, gas/s: 5941519057
+[2026-12-24 09:46:14.23] [Worker 0] New coverage: 21116 instr, 6 contracts, 17 seqs in corpus (freezeByGuardian)
+[2026-12-24 09:46:15.78] [status] tests: 0/6, fuzzing: 8280/100000, values: [], cov: 21116, corpus: 17, gas/s: 7070386676
+[2026-12-24 09:46:18.79] [status] tests: 0/6, fuzzing: 9060/100000, values: [], cov: 21116, corpus: 17, gas/s: 2466549253
+[2026-12-24 09:46:21.82] [status] tests: 0/6, fuzzing: 9600/100000, values: [], cov: 21116, corpus: 17, gas/s: 1734435168
+[2026-12-24 09:46:24.90] [status] tests: 0/6, fuzzing: 9900/100000, values: [], cov: 21116, corpus: 17, gas/s: 918852523
+[2026-12-24 09:46:28.00] [status] tests: 0/6, fuzzing: 10260/100000, values: [], cov: 21116, corpus: 17, gas/s: 1253489745
+[2026-12-24 09:46:31.03] [status] tests: 0/6, fuzzing: 10800/100000, values: [], cov: 21116, corpus: 17, gas/s: 1862819686
+[2026-12-24 09:46:34.05] [status] tests: 0/6, fuzzing: 11160/100000, values: [], cov: 21116, corpus: 17, gas/s: 1212463810
+[2026-12-24 09:46:37.06] [status] tests: 0/6, fuzzing: 11640/100000, values: [], cov: 21116, corpus: 17, gas/s: 1728631625
+[2026-12-24 09:46:40.07] [status] tests: 0/6, fuzzing: 12060/100000, values: [], cov: 21116, corpus: 17, gas/s: 1311598279
+[2026-12-24 09:46:43.08] [status] tests: 0/6, fuzzing: 12660/100000, values: [], cov: 21116, corpus: 17, gas/s: 1847838020
+[2026-12-24 09:46:46.09] [status] tests: 0/6, fuzzing: 15420/100000, values: [], cov: 21116, corpus: 17, gas/s: 9229756361
+[2026-12-24 09:46:49.09] [status] tests: 0/6, fuzzing: 16260/100000, values: [], cov: 21116, corpus: 17, gas/s: 2841676798
+[2026-12-24 09:46:52.11] [status] tests: 0/6, fuzzing: 16800/100000, values: [], cov: 21116, corpus: 17, gas/s: 1826745212
+[2026-12-24 09:46:55.11] [status] tests: 0/6, fuzzing: 17100/100000, values: [], cov: 21116, corpus: 17, gas/s: 1038661114
+[2026-12-24 09:46:58.12] [status] tests: 0/6, fuzzing: 17760/100000, values: [], cov: 21116, corpus: 17, gas/s: 2164463733
+[2026-12-24 09:47:01.12] [status] tests: 0/6, fuzzing: 18540/100000, values: [], cov: 21116, corpus: 17, gas/s: 2665523398
+[2026-12-24 09:47:04.13] [status] tests: 0/6, fuzzing: 19260/100000, values: [], cov: 21116, corpus: 17, gas/s: 2389357898
+[2026-12-24 09:47:07.13] [status] tests: 0/6, fuzzing: 21600/100000, values: [], cov: 21116, corpus: 17, gas/s: 7670000980
+[2026-12-24 09:47:10.14] [status] tests: 0/6, fuzzing: 23580/100000, values: [], cov: 21116, corpus: 17, gas/s: 6540594612
+[2026-12-24 09:47:13.13] [Worker 2] New coverage: 21121 instr, 6 contracts, 18 seqs in corpus (invariant_guardianSetIsAlwaysUsable)
+[2026-12-24 09:47:13.14] [status] tests: 0/6, fuzzing: 25980/100000, values: [], cov: 21121, corpus: 18, gas/s: 7956550504
+[2026-12-24 09:47:16.14] [status] tests: 0/6, fuzzing: 29880/100000, values: [], cov: 21121, corpus: 18, gas/s: 14038085608
+[2026-12-24 09:47:19.15] [status] tests: 0/6, fuzzing: 33720/100000, values: [], cov: 21121, corpus: 18, gas/s: 14031736502
+[2026-12-24 09:47:22.15] [status] tests: 0/6, fuzzing: 37680/100000, values: [], cov: 21121, corpus: 18, gas/s: 14506052224
+[2026-12-24 09:47:25.15] [status] tests: 0/6, fuzzing: 40260/100000, values: [], cov: 21121, corpus: 18, gas/s: 9322352956
+[2026-12-24 09:47:28.15] [status] tests: 0/6, fuzzing: 42360/100000, values: [], cov: 21121, corpus: 18, gas/s: 7806355624
+[2026-12-24 09:47:31.17] [status] tests: 0/6, fuzzing: 44700/100000, values: [], cov: 21121, corpus: 18, gas/s: 8820542155
+[2026-12-24 09:47:34.19] [status] tests: 0/6, fuzzing: 45480/100000, values: [], cov: 21121, corpus: 18, gas/s: 2884020508
+[2026-12-24 09:47:37.19] [status] tests: 0/6, fuzzing: 47580/100000, values: [], cov: 21121, corpus: 18, gas/s: 7751332649
+[2026-12-24 09:47:40.20] [status] tests: 0/6, fuzzing: 50580/100000, values: [], cov: 21121, corpus: 18, gas/s: 10687083871
+[2026-12-24 09:47:43.20] [status] tests: 0/6, fuzzing: 54720/100000, values: [], cov: 21121, corpus: 18, gas/s: 15029167356
+[2026-12-24 09:47:46.21] [status] tests: 0/6, fuzzing: 57840/100000, values: [], cov: 21121, corpus: 18, gas/s: 11119444926
+[2026-12-24 09:47:49.21] [status] tests: 0/6, fuzzing: 61320/100000, values: [], cov: 21121, corpus: 18, gas/s: 12570761856
+[2026-12-24 09:47:52.21] [status] tests: 0/6, fuzzing: 64380/100000, values: [], cov: 21121, corpus: 18, gas/s: 11001983367
+[2026-12-24 09:47:55.22] [status] tests: 0/6, fuzzing: 66540/100000, values: [], cov: 21121, corpus: 18, gas/s: 7761756222
+[2026-12-24 09:47:58.23] [status] tests: 0/6, fuzzing: 68700/100000, values: [], cov: 21121, corpus: 18, gas/s: 7938476180
+[2026-12-24 09:48:01.23] [status] tests: 0/6, fuzzing: 71280/100000, values: [], cov: 21121, corpus: 18, gas/s: 9926680224
+[2026-12-24 09:48:04.23] [status] tests: 0/6, fuzzing: 73980/100000, values: [], cov: 21121, corpus: 18, gas/s: 9891329491
+[2026-12-24 09:48:07.24] [status] tests: 0/6, fuzzing: 76800/100000, values: [], cov: 21121, corpus: 18, gas/s: 9872405734
+[2026-12-24 09:48:10.24] [status] tests: 0/6, fuzzing: 78660/100000, values: [], cov: 21121, corpus: 18, gas/s: 6598271677
+[2026-12-24 09:48:13.25] [status] tests: 0/6, fuzzing: 80580/100000, values: [], cov: 21121, corpus: 18, gas/s: 7048992235
+[2026-12-24 09:48:16.26] [status] tests: 0/6, fuzzing: 81240/100000, values: [], cov: 21121, corpus: 18, gas/s: 2233928514
+[2026-12-24 09:48:19.28] [status] tests: 0/6, fuzzing: 82440/100000, values: [], cov: 21121, corpus: 18, gas/s: 4674373651
+[2026-12-24 09:48:22.29] [status] tests: 0/6, fuzzing: 83520/100000, values: [], cov: 21121, corpus: 18, gas/s: 3724579756
+[2026-12-24 09:48:25.29] [status] tests: 0/6, fuzzing: 87780/100000, values: [], cov: 21121, corpus: 18, gas/s: 15720642018
+[2026-12-24 09:48:28.29] [status] tests: 0/6, fuzzing: 92220/100000, values: [], cov: 21121, corpus: 18, gas/s: 15916104609
+[2026-12-24 09:48:31.30] [status] tests: 0/6, fuzzing: 95460/100000, values: [], cov: 21121, corpus: 18, gas/s: 11662597404
+[2026-12-24 09:48:34.31] [status] tests: 0/6, fuzzing: 99240/100000, values: [], cov: 21121, corpus: 18, gas/s: 13341880192
+[2026-12-24 09:48:34.48] [Worker 2] Test limit reached. Stopping.
+[2026-12-24 09:48:35.35] [Worker 1] Test limit reached. Stopping.
+[2026-12-24 09:48:36.27] [Worker 0] Test limit reached. Stopping.
+[2026-12-24 09:48:36.27] [status] tests: 0/6, fuzzing: 100080/100000, values: [], cov: 21121, corpus: 18, gas/s: 4393513316
 invariant_nonceCountsOwnerOperations(): passing
 invariant_codeAndIdentityAreFixed(): passing
 invariant_guardianSetIsAlwaysUsable(): passing
@@ -164,140 +201,153 @@ invariant_policyIsNeverViolated(): passing
 invariant_assetsOnlyLeaveThroughSignedCalls(): passing
 invariant_epochMovesOncePerKeyChange(): passing
 
-Unique instructions: 21178
+Unique instructions: 21121
 Unique codehashes: 6
 Corpus size: 18
-Seed: 1756777714897280544
+Seed: 5200585123802587333
 Total calls: 100080
 
 [exit 0]
 
 $ (<copy>/broken/contracts) forge build --build-info > /dev/null 2>&1 && echidna . --contract AccountInvariantTest --config echidna.yaml
 
-[2026-12-24 02:01:04.87] Compiling `.`... Done! (11.486619s)
+[2026-12-24 09:43:35.32] Compiling `.`... Done! (19.903232s)
 Analyzing contract: /private<copy>/broken/contracts/test/invariant/Account.invariant.t.sol:AccountInvariantTest
-[2026-12-24 02:01:17.42] Running slither on `.`... Done! (26.412994s)
-[2026-12-24 02:01:44.00] [Worker 1] Starting FuzzerAgent 1
-[2026-12-24 02:01:44.00] [Worker 2] Starting FuzzerAgent 2
-[2026-12-24 02:01:44.00] [Worker 0] Starting FuzzerAgent 0
-[2026-12-24 02:01:44.45] [Worker 1] New coverage: 19420 instr, 6 contracts, 1 seqs in corpus (cancelByGuardian)
-[2026-12-24 02:01:44.45] [Worker 2] New coverage: 19420 instr, 6 contracts, 2 seqs in corpus (pass)
-[2026-12-24 02:01:44.47] [Worker 0] New coverage: 19443 instr, 6 contracts, 3 seqs in corpus (approve)
-[2026-12-24 02:01:44.56] [Worker 0] New coverage: 19555 instr, 6 contracts, 4 seqs in corpus (invariant_assetsOnlyLeaveThroughSignedCalls)
-[2026-12-24 02:01:44.63] [Worker 2] New coverage: 19597 instr, 6 contracts, 5 seqs in corpus (approve)
-[2026-12-24 02:01:44.63] [Worker 0] New coverage: 19597 instr, 6 contracts, 6 seqs in corpus (recover)
-[2026-12-24 02:01:44.79] [Worker 2] New coverage: 19679 instr, 6 contracts, 7 seqs in corpus (invariant_nonceCountsOwnerOperations)
-[2026-12-24 02:01:44.87] [Worker 1] New coverage: 20512 instr, 6 contracts, 8 seqs in corpus (cancelByGuardian)
-[2026-12-24 02:01:44.91] [Worker 2] New coverage: 20543 instr, 6 contracts, 9 seqs in corpus (freezeByOwner)
-[2026-12-24 02:01:44.96] [Worker 1] New coverage: 20543 instr, 6 contracts, 10 seqs in corpus (invariant_codeAndIdentityAreFixed)
-[2026-12-24 02:01:45.15] [Worker 0] New coverage: 20593 instr, 6 contracts, 11 seqs in corpus (invariant_epochMovesOncePerKeyChange)
-[2026-12-24 02:01:45.18] [Worker 2] New coverage: 20593 instr, 6 contracts, 12 seqs in corpus (approve)
-[2026-12-24 02:01:45.22] [Worker 0] Test invariant_policyIsNeverViolated() falsified!
-  Call sequence:
-AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000030000 Time delay: 42 seconds Block delay: 4
-AccountInvariantTest.invariant_codeAndIdentityAreFixed() from: 0x0000000000000000000000000000000000030000 Time delay: 39 seconds Block delay: 2
-Handler.rotate(5183999,115792089237316195423570985008687907853269512405142046611364133178060029731854) from: 0x0000000000000000000000000000000000030000 Time delay: 5 seconds Block delay: 5
-AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000020000 Time delay: 40 seconds Block delay: 1
-Handler.propose(29524440540032198080925028075452413364254004868485989,40123129352439572050401020671678647572825215634213469905412506432308478801809) from: 0x0000000000000000000000000000000000020000 Time delay: 5 seconds Block delay: 5
-AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000030000
-AccountInvariantTest.invariant_codeAndIdentityAreFixed() from: 0x0000000000000000000000000000000000010000 Time delay: 10 seconds Block delay: 4
-Handler.pass(604798) from: 0x0000000000000000000000000000000000010000 Time delay: 35 seconds Block delay: 3
-AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000010000 Time delay: 2 seconds Block delay: 1
-AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000030000 Time delay: 43 seconds Block delay: 3
-Handler.cancelByOwner(115792089237316195423570985008687907853269984665640564039457584007913129635839,58919290863431561759636625899691466102943764795112076543742375781223872451470) from: 0x0000000000000000000000000000000000020000 Time delay: 7 seconds Block delay: 3
-AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000010000
-Handler.freezeByOwner(4093,true) from: 0x0000000000000000000000000000000000030000
-AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000010000 Time delay: 27 seconds Block delay: 5
-AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000010000 Time delay: 5 seconds Block delay: 3
-Handler.cancelByGuardian(93167752457306494620205167944696654913623307128871839816774250749371610301853,57896044618658097711785492504343953926418782139537452191302581570759080747168) from: 0x0000000000000000000000000000000000030000 Time delay: 12 seconds Block delay: 5
-AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000030000 Time delay: 21 seconds Block delay: 2
-AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000010000 Time delay: 12 seconds Block delay: 4
-Handler.strangerActs(0xee35211c4d9126d520bbfeaf3cfee5fe7b86f221,true,115792089237316195423570985008687907853269512405142046611364133178060029731853) from: 0x0000000000000000000000000000000000030000 Time delay: 27 seconds Block delay: 3
-Handler.freezeByOwner(17849755359531963385054342877653061911203480158345297119577758447172575119636,false) from: 0x0000000000000000000000000000000000020000 Time delay: 47 seconds Block delay: 1
-Handler.pass(115792089237316195423570985008687907853269984665640564039457584007913129639932) from: 0x0000000000000000000000000000000000010000 Time delay: 28 seconds Block delay: 3
-Handler.freezeByOwner(115792089237316195423570985008687907852837564279074904382605163141518161494335,false) from: 0x0000000000000000000000000000000000030000
-Handler.strangerActs(0x1fffffffe,false,1801745072) from: 0x0000000000000000000000000000000000030000 Time delay: 25 seconds Block delay: 1
-Handler.approve(0,5000000000000000003) from: 0x0000000000000000000000000000000000030000 Time delay: 10 seconds Block delay: 2
-AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000020000 Time delay: 12 seconds Block delay: 5
-Handler.approve(82843028388922424199390219898808921968700866822319872468670013555201162466513,256) from: 0x0000000000000000000000000000000000010000 Time delay: 45 seconds Block delay: 1
-Handler.approve(14225259984812616828587830869132886651048146658852682045209494993866241374826,3278392024781788344691729429120026006266401445340379745455392174655861838099) from: 0x0000000000000000000000000000000000020000
-Handler.changeGuardians(637,39929142713898475825010731385826118743207096530074970266530843274662363562878) from: 0x0000000000000000000000000000000000030000
-AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000020000 Time delay: 7 seconds Block delay: 1
-Handler.approve(115792089237316195423570985008687907853269984665640564039457584007913129638938,482) from: 0x0000000000000000000000000000000000030000 Time delay: 31 seconds Block delay: 3
-AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000030000 Time delay: 37 seconds Block delay: 5
-Handler.propose(41634875205765222123842911999296605450187574207822145615828663318819064552705,786) from: 0x0000000000000000000000000000000000020000 Time delay: 47 seconds Block delay: 5
-AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000030000 Time delay: 23 seconds Block delay: 3
-AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000020000 Time delay: 54 seconds Block delay: 4
-AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000030000
-Handler.recover(115792089237316195423570985008687907853269984665640564039457584007913129639842) from: 0x0000000000000000000000000000000000010000 Time delay: 5 seconds Block delay: 2
-AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000030000 Time delay: 36 seconds Block delay: 2
-Handler.strangerActs(0x1fffffffe,false,99359061173327262652918530363274430992863408731002347401840280636408584524260) from: 0x0000000000000000000000000000000000030000 Time delay: 21 seconds Block delay: 2
-Handler.rotate(240,98) from: 0x0000000000000000000000000000000000020000 Time delay: 12 seconds Block delay: 1
-Handler.execute(1800170143,254) from: 0x0000000000000000000000000000000000020000 Time delay: 48 seconds Block delay: 5
-Handler.cancelByOwner(2245063649805199035226324503018970382242151509606207048626870099454166691746,61439) from: 0x0000000000000000000000000000000000030000 Time delay: 47 seconds Block delay: 3
-AccountInvariantTest.invariant_codeAndIdentityAreFixed() from: 0x0000000000000000000000000000000000010000 Time delay: 24 seconds Block delay: 3
-Handler.changeGuardians(38258811216552321402068743061447896069010277008213369393418956559850809621523,146094953695057) from: 0x0000000000000000000000000000000000030000 Time delay: 31 seconds Block delay: 2
-AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000010000 Time delay: 10 seconds Block delay: 1
-AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000030000 Time delay: 5 seconds Block delay: 3
-Handler.executeBatch(115792089237316195423570985008687907853269984665640564039457584007913129639931,5184001,872) from: 0x0000000000000000000000000000000000020000
-Handler.propose(12,115792089237316195423570985008687907853269984665640564039452584007913129639935) from: 0x0000000000000000000000000000000000010000 Time delay: 5 seconds Block delay: 3
-Handler.freezeByGuardian(57896044618658097711785492504343953926851202526103111848155002437154048892768,true) from: 0x0000000000000000000000000000000000020000 Time delay: 15 seconds Block delay: 5
-Handler.freezeByOwner(73581196613477742094706851562835369381000366961518190767120169792209456586144,true) from: 0x0000000000000000000000000000000000010000 Time delay: 9 seconds Block delay: 4
-AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000020000 Time delay: 11 seconds Block delay: 1
-AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000030000 Time delay: 14 seconds Block delay: 3
-Handler.rotate(115792089237316195423570985008687907853269984665640564039457584007913129639934,12398745943730422357717851245141841362213550364026571980655860361226485967350) from: 0x0000000000000000000000000000000000020000 Time delay: 11 seconds Block delay: 1
-AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000010000 Time delay: 36 seconds Block delay: 3
-AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000020000 Time delay: 38 seconds Block delay: 1
-AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000030000 Time delay: 36 seconds Block delay: 3
-AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000020000 Time delay: 12 seconds Block delay: 2
-AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000010000
-AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000020000 Time delay: 33 seconds Block delay: 1
-AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000030000 Time delay: 58 seconds Block delay: 3
+[2026-12-24 09:44:00.38] Running slither on `.`... WARNING: Running slither failed. Echidna will continue, however fuzzing will likely be less effective.
 
-[2026-12-24 02:01:45.22] [Worker 0] New coverage: 21200 instr, 6 contracts, 13 seqs in corpus (cancelByOwner)
-[2026-12-24 02:01:45.57] [Worker 1] New coverage: 21202 instr, 6 contracts, 14 seqs in corpus (invariant_codeAndIdentityAreFixed)
-[2026-12-24 02:01:46.66] [Worker 1] New coverage: 21205 instr, 6 contracts, 15 seqs in corpus (invariant_nonceCountsOwnerOperations)
-[2026-12-24 02:01:47.01] [status] tests: 1/6, fuzzing: 3840/100000, values: [], cov: 21205, corpus: 15, shrinking: W0:13/2000(53), gas/s: 12770466143
-[2026-12-24 02:01:48.25] [Worker 2] New coverage: 21214 instr, 6 contracts, 16 seqs in corpus (invariant_guardianSetIsAlwaysUsable)
-[2026-12-24 02:01:48.80] [Worker 1] New coverage: 21217 instr, 6 contracts, 17 seqs in corpus (invariant_assetsOnlyLeaveThroughSignedCalls)
-[2026-12-24 02:01:50.01] [status] tests: 1/6, fuzzing: 7740/100000, values: [], cov: 21217, corpus: 17, shrinking: W0:43/2000(29), gas/s: 12697356156
-[2026-12-24 02:01:51.08] [Worker 1] New coverage: 21225 instr, 6 contracts, 18 seqs in corpus (invariant_codeAndIdentityAreFixed)
-[2026-12-24 02:01:52.02] [Worker 2] New coverage: 21239 instr, 6 contracts, 19 seqs in corpus (approve)
-[2026-12-24 02:01:53.01] [status] tests: 1/6, fuzzing: 11520/100000, values: [], cov: 21239, corpus: 19, shrinking: W0:201/2000(4), gas/s: 12272017110
-[2026-12-24 02:01:54.11] [Worker 1] New coverage: 21253 instr, 6 contracts, 20 seqs in corpus (approve)
-[2026-12-24 02:01:56.01] [status] tests: 1/6, fuzzing: 15240/100000, values: [], cov: 21253, corpus: 20, shrinking: W0:634/2000(4), gas/s: 12096056201
-[2026-12-24 02:01:59.02] [status] tests: 1/6, fuzzing: 18840/100000, values: [], cov: 21253, corpus: 20, shrinking: W0:1073/2000(4), gas/s: 11827105451
-[2026-12-24 02:02:02.02] [status] tests: 1/6, fuzzing: 22500/100000, values: [], cov: 21253, corpus: 20, shrinking: W0:1497/2000(4), gas/s: 11995104388
-[2026-12-24 02:02:05.02] [status] tests: 1/6, fuzzing: 26340/100000, values: [], cov: 21253, corpus: 20, shrinking: W0:1932/2000(4), gas/s: 12484759527
-[2026-12-24 02:02:06.49] [Worker 0] New coverage: 21258 instr, 6 contracts, 21 seqs in corpus (changeGuardians)
-[2026-12-24 02:02:08.03] [status] tests: 1/6, fuzzing: 31740/100000, values: [], cov: 21258, corpus: 21, gas/s: 17259749147
-[2026-12-24 02:02:11.03] [status] tests: 1/6, fuzzing: 37380/100000, values: [], cov: 21258, corpus: 21, gas/s: 18256610869
-[2026-12-24 02:02:14.03] [status] tests: 1/6, fuzzing: 43020/100000, values: [], cov: 21258, corpus: 21, gas/s: 18459822124
-[2026-12-24 02:02:17.03] [status] tests: 1/6, fuzzing: 48660/100000, values: [], cov: 21258, corpus: 21, gas/s: 18304733106
-[2026-12-24 02:02:20.03] [status] tests: 1/6, fuzzing: 54120/100000, values: [], cov: 21258, corpus: 21, gas/s: 18442683019
-[2026-12-24 02:02:23.04] [status] tests: 1/6, fuzzing: 59880/100000, values: [], cov: 21258, corpus: 21, gas/s: 18857880959
-[2026-12-24 02:02:26.04] [status] tests: 1/6, fuzzing: 65520/100000, values: [], cov: 21258, corpus: 21, gas/s: 18774565941
-[2026-12-24 02:02:29.04] [status] tests: 1/6, fuzzing: 71220/100000, values: [], cov: 21258, corpus: 21, gas/s: 18393055571
-[2026-12-24 02:02:32.04] [status] tests: 1/6, fuzzing: 76860/100000, values: [], cov: 21258, corpus: 21, gas/s: 18342098356
-[2026-12-24 02:02:35.06] [status] tests: 1/6, fuzzing: 82440/100000, values: [], cov: 21258, corpus: 21, gas/s: 18228123685
-[2026-12-24 02:02:37.14] [Worker 1] Test limit reached. Stopping.
-[2026-12-24 02:02:37.24] [Worker 2] Test limit reached. Stopping.
-[2026-12-24 02:02:38.06] [status] tests: 1/6, fuzzing: 88140/100000, values: [], cov: 21258, corpus: 21, gas/s: 18810050036
-[2026-12-24 02:02:41.07] [status] tests: 1/6, fuzzing: 90780/100000, values: [], cov: 21258, corpus: 21, gas/s: 8724006315
-[2026-12-24 02:02:44.07] [status] tests: 1/6, fuzzing: 93420/100000, values: [], cov: 21258, corpus: 21, gas/s: 8615474272
-[2026-12-24 02:02:47.07] [status] tests: 1/6, fuzzing: 96120/100000, values: [], cov: 21258, corpus: 21, gas/s: 8852375106
-[2026-12-24 02:02:50.07] [status] tests: 1/6, fuzzing: 98760/100000, values: [], cov: 21258, corpus: 21, gas/s: 8550414359
-[2026-12-24 02:02:51.50] [Worker 0] Test limit reached. Stopping.
-[2026-12-24 02:02:51.50] [status] tests: 1/6, fuzzing: 100080/100000, values: [], cov: 21258, corpus: 21, gas/s: 12752036247
+Done! (119.87137s)
+[2026-12-24 09:46:00.70] [Worker 0] Starting FuzzerAgent 0
+[2026-12-24 09:46:00.70] [Worker 1] Starting FuzzerAgent 1
+[2026-12-24 09:46:00.70] [Worker 2] Starting FuzzerAgent 2
+[2026-12-24 09:46:01.36] [Worker 1] New coverage: 16137 instr, 6 contracts, 1 seqs in corpus (invariant_guardianSetIsAlwaysUsable)
+[2026-12-24 09:46:01.44] [Worker 2] New coverage: 17297 instr, 6 contracts, 2 seqs in corpus (rotate)
+[2026-12-24 09:46:01.66] [Worker 0] New coverage: 17297 instr, 6 contracts, 3 seqs in corpus (execute)
+[2026-12-24 09:46:02.03] [Worker 2] New coverage: 18169 instr, 6 contracts, 4 seqs in corpus (changeGuardians)
+[2026-12-24 09:46:02.17] [Worker 0] New coverage: 19807 instr, 6 contracts, 5 seqs in corpus (freezeByGuardian)
+[2026-12-24 09:46:02.26] [Worker 1] New coverage: 20052 instr, 6 contracts, 6 seqs in corpus (freezeByOwner)
+[2026-12-24 09:46:02.34] [Worker 2] New coverage: 20092 instr, 6 contracts, 7 seqs in corpus (invariant_codeAndIdentityAreFixed)
+[2026-12-24 09:46:02.45] [Worker 1] New coverage: 20106 instr, 6 contracts, 8 seqs in corpus (pass)
+[2026-12-24 09:46:02.68] [Worker 0] New coverage: 20445 instr, 6 contracts, 9 seqs in corpus (freezeByGuardian)
+[2026-12-24 09:46:02.84] [Worker 1] New coverage: 20445 instr, 6 contracts, 10 seqs in corpus (invariant_assetsOnlyLeaveThroughSignedCalls)
+[2026-12-24 09:46:02.99] [Worker 2] New coverage: 20473 instr, 6 contracts, 11 seqs in corpus (invariant_policyIsNeverViolated)
+[2026-12-24 09:46:03.16] [Worker 2] New coverage: 20507 instr, 6 contracts, 12 seqs in corpus (invariant_epochMovesOncePerKeyChange)
+[2026-12-24 09:46:03.20] [Worker 1] Test invariant_policyIsNeverViolated() falsified!
+  Call sequence:
+Handler.strangerActs(0xa329c0648769a73afac7f9381e08fb43dbea72,true,11357651246341809928804370902365424718467470129537160955399961649948292753292) from: 0x0000000000000000000000000000000000030000 Time delay: 59 seconds Block delay: 3
+Handler.executeBatch(480,7276231599486830764752599698,77627716650873965881110106413) from: 0x0000000000000000000000000000000000020000 Time delay: 7 seconds Block delay: 1
+Handler.changeGuardians(95173608524569288103117144856764854997560937741475805765553723043312692684166,1801889656) from: 0x0000000000000000000000000000000000010000
+AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000010000 Time delay: 1 seconds Block delay: 2
+Handler.changeGuardians(68182523632006781108205664358115921345446910570751382899562288869764680787915,1800266544) from: 0x0000000000000000000000000000000000010000 Time delay: 28 seconds Block delay: 1
+Handler.strangerActs(0x1fffffffe,true,115792089237316195423570985008687907853269984665640564039457584007913129639931) from: 0x0000000000000000000000000000000000010000 Time delay: 21 seconds Block delay: 1
+Handler.freezeByGuardian(1801848952,true) from: 0x0000000000000000000000000000000000020000 Time delay: 27 seconds Block delay: 3
+AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000010000 Time delay: 31 seconds Block delay: 2
+Handler.propose(70121870090487120664577406156228583784325816520671764323994185829520414602526,103033227426222160607353960339700673052440965229570967016815041384268234606555) from: 0x0000000000000000000000000000000000020000 Time delay: 11 seconds Block delay: 5
+Handler.approve(4369999,77604938683170742562197055692243598233444129571989271428010099864689003607051) from: 0x0000000000000000000000000000000000030000 Time delay: 55 seconds Block delay: 1
+AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000010000 Time delay: 24 seconds Block delay: 3
+Handler.recover(67567193392543860040688325431596051027625337032794333325713290973641245483283) from: 0x0000000000000000000000000000000000010000 Time delay: 41 seconds Block delay: 3
+AccountInvariantTest.invariant_guardianSetIsAlwaysUsable() from: 0x0000000000000000000000000000000000030000 Time delay: 42 seconds Block delay: 1
+Handler.approveValidator(449) from: 0x0000000000000000000000000000000000010000 Time delay: 12 seconds Block delay: 2
+Handler.cancelByOwner(45026269560406173046436290872213584379547444860519434331213203670091049003179,1800185393) from: 0x0000000000000000000000000000000000020000 Time delay: 41 seconds Block delay: 1
+AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000030000 Time delay: 40 seconds Block delay: 3
+Handler.freezeByGuardian(23580267093388265,true) from: 0x0000000000000000000000000000000000010000 Time delay: 2 seconds Block delay: 2
+AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000030000 Time delay: 5 seconds Block delay: 3
+AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000010000 Time delay: 56 seconds Block delay: 3
+Handler.executeBatch(105533626958386407390272598064286582673393451840585046841574064771371655597337,1524785993,708) from: 0x0000000000000000000000000000000000010000 Time delay: 10 seconds Block delay: 2
+Handler.rotate(1535632502783912067053767360916103043559297408664935916943390448272076500752,6390283860693380266614683388306081333471751822059417257177994161009731299651) from: 0x0000000000000000000000000000000000010000 Time delay: 53 seconds Block delay: 1
+Handler.approve(1801728381,51835597734838650506166960789046004887778372143779034230050306871172332065187) from: 0x0000000000000000000000000000000000030000 Time delay: 33 seconds Block delay: 3
+AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000020000 Time delay: 30 seconds Block delay: 4
+AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000020000 Time delay: 42 seconds Block delay: 3
+AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000030000 Time delay: 55 seconds Block delay: 5
+AccountInvariantTest.invariant_nonceCountsOwnerOperations() from: 0x0000000000000000000000000000000000010000 Time delay: 27 seconds Block delay: 3
+AccountInvariantTest.invariant_codeAndIdentityAreFixed() from: 0x0000000000000000000000000000000000020000 Time delay: 40 seconds Block delay: 3
+Handler.pass(1800424391) from: 0x0000000000000000000000000000000000030000 Time delay: 24 seconds Block delay: 3
+AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000030000 Time delay: 28 seconds Block delay: 3
+Handler.changeGuardians(514264337593464722172,22789240917139627338846973459350562127768530889336187002743550681814181067337) from: 0x0000000000000000000000000000000000030000 Time delay: 27 seconds Block delay: 2
+AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000030000 Time delay: 58 seconds Block delay: 2
+Handler.recover(21860035642333100537343235624537258992352146957677752671727706503326781339797) from: 0x0000000000000000000000000000000000020000 Time delay: 42 seconds Block delay: 1
+AccountInvariantTest.invariant_codeAndIdentityAreFixed() from: 0x0000000000000000000000000000000000020000 Time delay: 12 seconds Block delay: 1
+AccountInvariantTest.invariant_assetsOnlyLeaveThroughSignedCalls() from: 0x0000000000000000000000000000000000030000 Time delay: 20 seconds Block delay: 3
+AccountInvariantTest.invariant_epochMovesOncePerKeyChange() from: 0x0000000000000000000000000000000000020000 Time delay: 58 seconds Block delay: 3
+Handler.freezeByGuardian(115792089237316195423570985008687907853269984665640564039457584007913129639933,true) from: 0x0000000000000000000000000000000000010000 Time delay: 58 seconds Block delay: 3
+AccountInvariantTest.invariant_policyIsNeverViolated() from: 0x0000000000000000000000000000000000010000 Time delay: 10 seconds Block delay: 3
+
+[2026-12-24 09:46:03.26] [Worker 1] New coverage: 21183 instr, 6 contracts, 13 seqs in corpus (invariant_guardianSetIsAlwaysUsable)
+[2026-12-24 09:46:03.32] [Worker 0] New coverage: 21183 instr, 6 contracts, 14 seqs in corpus (invariant_guardianSetIsAlwaysUsable)
+[2026-12-24 09:46:03.70] [status] tests: 1/6, fuzzing: 1500/100000, values: [], cov: 21183, corpus: 14, shrinking: W1:2/2000(37), gas/s: 4671399346
+[2026-12-24 09:46:03.93] [Worker 0] New coverage: 21197 instr, 6 contracts, 15 seqs in corpus (cancelByGuardian)
+[2026-12-24 09:46:04.78] [Worker 2] New coverage: 21200 instr, 6 contracts, 16 seqs in corpus (freezeByOwner)
+[2026-12-24 09:46:06.13] [Worker 0] New coverage: 21247 instr, 6 contracts, 17 seqs in corpus (cancelByGuardian)
+[2026-12-24 09:46:06.71] [status] tests: 1/6, fuzzing: 2400/100000, values: [], cov: 21247, corpus: 17, shrinking: W1:10/2000(36), gas/s: 2700158286
+[2026-12-24 09:46:06.91] [Worker 2] New coverage: 21250 instr, 6 contracts, 18 seqs in corpus (freezeByGuardian)
+[2026-12-24 09:46:09.71] [status] tests: 1/6, fuzzing: 3540/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:20/2000(30), gas/s: 3678763976
+[2026-12-24 09:46:12.72] [status] tests: 1/6, fuzzing: 4740/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:35/2000(21), gas/s: 3763339044
+[2026-12-24 09:46:15.73] [status] tests: 1/6, fuzzing: 6060/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:71/2000(6), gas/s: 4309193314
+[2026-12-24 09:46:18.74] [status] tests: 1/6, fuzzing: 6540/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:120/2000(4), gas/s: 1587131705
+[2026-12-24 09:46:21.75] [status] tests: 1/6, fuzzing: 7020/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:167/2000(4), gas/s: 1525202854
+[2026-12-24 09:46:24.81] [status] tests: 1/6, fuzzing: 7260/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:191/2000(4), gas/s: 698487583
+[2026-12-24 09:46:27.84] [status] tests: 1/6, fuzzing: 7440/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:210/2000(4), gas/s: 605961972
+[2026-12-24 09:46:30.93] [status] tests: 1/6, fuzzing: 7860/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:245/2000(4), gas/s: 1253243895
+[2026-12-24 09:46:33.96] [status] tests: 1/6, fuzzing: 8040/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:269/2000(4), gas/s: 609103811
+[2026-12-24 09:46:36.97] [status] tests: 1/6, fuzzing: 8340/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:299/2000(4), gas/s: 1050137810
+[2026-12-24 09:46:39.97] [status] tests: 1/6, fuzzing: 8580/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:330/2000(4), gas/s: 928548063
+[2026-12-24 09:46:42.98] [status] tests: 1/6, fuzzing: 9000/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:367/2000(4), gas/s: 1358929950
+[2026-12-24 09:46:45.99] [status] tests: 1/6, fuzzing: 10920/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:576/2000(4), gas/s: 6237909947
+[2026-12-24 09:46:49.00] [status] tests: 1/6, fuzzing: 11640/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:650/2000(4), gas/s: 2257526990
+[2026-12-24 09:46:52.01] [status] tests: 1/6, fuzzing: 11940/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:683/2000(4), gas/s: 819961150
+[2026-12-24 09:46:55.01] [status] tests: 1/6, fuzzing: 12300/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:707/2000(4), gas/s: 1063500850
+[2026-12-24 09:46:58.01] [status] tests: 1/6, fuzzing: 12660/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:751/2000(4), gas/s: 1243349524
+[2026-12-24 09:47:01.02] [status] tests: 1/6, fuzzing: 13260/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:812/2000(4), gas/s: 1981767525
+[2026-12-24 09:47:04.03] [status] tests: 1/6, fuzzing: 13620/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:852/2000(4), gas/s: 1098109707
+[2026-12-24 09:47:07.04] [status] tests: 1/6, fuzzing: 15360/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:1034/2000(4), gas/s: 5620421384
+[2026-12-24 09:47:10.04] [status] tests: 1/6, fuzzing: 16800/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:1189/2000(4), gas/s: 4883831648
+[2026-12-24 09:47:13.05] [status] tests: 1/6, fuzzing: 18420/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:1355/2000(4), gas/s: 5067673636
+[2026-12-24 09:47:16.05] [status] tests: 1/6, fuzzing: 21240/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:1664/2000(4), gas/s: 9185306304
+[2026-12-24 09:47:19.05] [status] tests: 1/6, fuzzing: 24060/100000, values: [], cov: 21250, corpus: 18, shrinking: W1:1983/2000(4), gas/s: 9601862598
+[2026-12-24 09:47:22.05] [status] tests: 1/6, fuzzing: 27960/100000, values: [], cov: 21250, corpus: 18, gas/s: 12442379986
+[2026-12-24 09:47:25.06] [status] tests: 1/6, fuzzing: 30780/100000, values: [], cov: 21250, corpus: 18, gas/s: 9098036349
+[2026-12-24 09:47:28.07] [status] tests: 1/6, fuzzing: 33480/100000, values: [], cov: 21250, corpus: 18, gas/s: 8776041995
+[2026-12-24 09:47:31.10] [status] tests: 1/6, fuzzing: 36120/100000, values: [], cov: 21250, corpus: 18, gas/s: 8587062607
+[2026-12-24 09:47:34.12] [status] tests: 1/6, fuzzing: 36960/100000, values: [], cov: 21250, corpus: 18, gas/s: 2771934678
+[2026-12-24 09:47:37.12] [status] tests: 1/6, fuzzing: 39360/100000, values: [], cov: 21250, corpus: 18, gas/s: 7696617636
+[2026-12-24 09:47:40.12] [status] tests: 1/6, fuzzing: 42540/100000, values: [], cov: 21250, corpus: 18, gas/s: 10740302493
+[2026-12-24 09:47:43.13] [status] tests: 1/6, fuzzing: 46980/100000, values: [], cov: 21250, corpus: 18, gas/s: 14140743716
+[2026-12-24 09:47:46.13] [status] tests: 1/6, fuzzing: 49980/100000, values: [], cov: 21250, corpus: 18, gas/s: 9958047836
+[2026-12-24 09:47:49.13] [status] tests: 1/6, fuzzing: 53820/100000, values: [], cov: 21250, corpus: 18, gas/s: 12531829768
+[2026-12-24 09:47:52.14] [status] tests: 1/6, fuzzing: 57060/100000, values: [], cov: 21250, corpus: 18, gas/s: 10850785830
+[2026-12-24 09:47:55.14] [status] tests: 1/6, fuzzing: 59280/100000, values: [], cov: 21250, corpus: 18, gas/s: 6895397178
+[2026-12-24 09:47:58.14] [status] tests: 1/6, fuzzing: 61500/100000, values: [], cov: 21250, corpus: 18, gas/s: 7059672830
+[2026-12-24 09:48:01.16] [status] tests: 1/6, fuzzing: 64500/100000, values: [], cov: 21250, corpus: 18, gas/s: 10150844318
+[2026-12-24 09:48:04.16] [status] tests: 1/6, fuzzing: 67320/100000, values: [], cov: 21250, corpus: 18, gas/s: 8936584927
+[2026-12-24 09:48:07.16] [status] tests: 1/6, fuzzing: 70620/100000, values: [], cov: 21250, corpus: 18, gas/s: 10308220110
+[2026-12-24 09:48:10.17] [status] tests: 1/6, fuzzing: 72360/100000, values: [], cov: 21250, corpus: 18, gas/s: 5725151730
+[2026-12-24 09:48:13.20] [status] tests: 1/6, fuzzing: 74700/100000, values: [], cov: 21250, corpus: 18, gas/s: 7802689784
+[2026-12-24 09:48:16.21] [status] tests: 1/6, fuzzing: 75240/100000, values: [], cov: 21250, corpus: 18, gas/s: 1700759418
+[2026-12-24 09:48:19.21] [status] tests: 1/6, fuzzing: 76860/100000, values: [], cov: 21250, corpus: 18, gas/s: 5364937859
+[2026-12-24 09:48:22.22] [status] tests: 1/6, fuzzing: 77940/100000, values: [], cov: 21250, corpus: 18, gas/s: 3612510731
+[2026-12-24 09:48:25.23] [status] tests: 1/6, fuzzing: 82320/100000, values: [], cov: 21250, corpus: 18, gas/s: 14254235482
+[2026-12-24 09:48:28.23] [status] tests: 1/6, fuzzing: 87060/100000, values: [], cov: 21250, corpus: 18, gas/s: 15487473255
+[2026-12-24 09:48:29.17] [Worker 0] Test limit reached. Stopping.
+[2026-12-24 09:48:29.78] [Worker 2] Test limit reached. Stopping.
+[2026-12-24 09:48:31.23] [status] tests: 1/6, fuzzing: 89040/100000, values: [], cov: 21250, corpus: 18, gas/s: 6641774241
+[2026-12-24 09:48:34.24] [status] tests: 1/6, fuzzing: 89880/100000, values: [], cov: 21250, corpus: 18, gas/s: 2783833898
+[2026-12-24 09:48:37.24] [status] tests: 1/6, fuzzing: 90540/100000, values: [], cov: 21250, corpus: 18, gas/s: 2125356314
+[2026-12-24 09:48:40.24] [status] tests: 1/6, fuzzing: 91800/100000, values: [], cov: 21250, corpus: 18, gas/s: 3940012047
+[2026-12-24 09:48:43.25] [status] tests: 1/6, fuzzing: 93720/100000, values: [], cov: 21250, corpus: 18, gas/s: 6027517749
+[2026-12-24 09:48:46.25] [status] tests: 1/6, fuzzing: 95220/100000, values: [], cov: 21250, corpus: 18, gas/s: 4915368703
+[2026-12-24 09:48:49.25] [status] tests: 1/6, fuzzing: 96720/100000, values: [], cov: 21250, corpus: 18, gas/s: 5057461801
+[2026-12-24 09:48:52.26] [status] tests: 1/6, fuzzing: 97800/100000, values: [], cov: 21250, corpus: 18, gas/s: 3485156080
+[2026-12-24 09:48:55.26] [status] tests: 1/6, fuzzing: 99240/100000, values: [], cov: 21250, corpus: 18, gas/s: 4749863618
+[2026-12-24 09:48:57.01] [Worker 1] Test limit reached. Stopping.
+[2026-12-24 09:48:57.01] [status] tests: 1/6, fuzzing: 100080/100000, values: [], cov: 21250, corpus: 18, gas/s: 3869355787
 invariant_nonceCountsOwnerOperations(): passing
 invariant_codeAndIdentityAreFixed(): passing
 invariant_guardianSetIsAlwaysUsable(): passing
 invariant_policyIsNeverViolated(): failed!💥  
   Reason: ErrorRevert
   Call sequence:
-    Handler.propose(3234,1236950509127698912143439296864)
-    Handler.approve(98160761580230611238595014716992039537311059386042,0)
-    Handler.recover(41618)
+    Handler.propose(265563623398467956641921,6442704865880020777739989)
+    Handler.approve(0,9679051)
+    Handler.recover(0)
     AccountInvariantTest.invariant_policyIsNeverViolated()
 
 Traces: 
@@ -311,10 +361,10 @@ call HEVM::assertFalse(true, «recovered before the delay») (/private<copy>/bro
 invariant_assetsOnlyLeaveThroughSignedCalls(): passing
 invariant_epochMovesOncePerKeyChange(): passing
 
-Unique instructions: 21258
+Unique instructions: 21250
 Unique codehashes: 6
-Corpus size: 21
-Seed: 7065119661619511723
+Corpus size: 18
+Seed: 7309447716591272992
 Total calls: 100080
 
 [exit 1]

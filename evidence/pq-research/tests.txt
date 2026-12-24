@@ -1,42 +1,72 @@
-# Commit 13f7deb03bbc95f2638efc5c8bed5b8e828dabe7, 2026-12-23T15:45:47Z
+# Commit 08799495ccae16d6db636018be16621c0c2a4210, 2026-12-24T01:58:36Z
 # Darwin arm64, node v24.18.0, OpenSSL 3.5.7, forge Version: 1.8.4
 # Local EVM, not QMS Testnet. Command: (research/pq) forge test
-No files changed, compilation skipped
+Compiling 77 files with Solc 0.8.30
+Solc 0.8.30 finished in 45.60s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> vendor/mldsa/MLDSA.sol:193:5:
+    |
+193 |     function verifyInternal(ParamSet set, bytes memory publicKey, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+Warning (2018): Function state mutability can be restricted to pure
+   --> vendor/mldsa/MLDSA.sol:350:5:
+    |
+350 |     function verifyPrecomputedInternal(ParamSet set, bytes memory blob, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
 Ran 1 test for test/HybridValidator.t.sol:ConstructorTest
 [PASS] test_anAlgorithmTheVerifierDoesNotKnowIsRefused() (gas: 1620521)
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.36ms (1.70ms CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.35ms (151.92µs CPU time)
 Ran 2 tests for test/Vectors.t.sol:VectorsTest
 [PASS] test_nistMlDsa44() (gas: 108104612)
 [PASS] test_nistSlhDsaSha2_128s() (gas: 22695035)
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 467.66ms (520.23ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 771.35ms (770.50ms CPU time)
+Ran 3 tests for test/Compare.t.sol:CompareTest
+[PASS] test_compare_ecdsa() (gas: 331512)
+[PASS] test_compare_mldsa44() (gas: 30413714)
+[PASS] test_compare_slhdsa128s() (gas: 15132616)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 1.49s (1.21s CPU time)
+Ran 4 tests for test/Breakdown.t.sol:BreakdownTest
+[PASS] test_hashPrices() (gas: 417569)
+[PASS] test_mldsaParts() (gas: 292776)
+[PASS] test_mldsaWhole() (gas: 12810063)
+[PASS] test_slhdsaParts() (gas: 1921930)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.78s (1.10s CPU time)
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 3 tests for test/Compare.t.sol:HybridOnRecoveryV2Test
+[PASS] test_hybrid_mldsa44() (gas: 19964450)
+[PASS] test_hybrid_slhdsa128s() (gas: 6450248)
+[PASS] test_limit_ecdsaPartiesUndoAHybridKey() (gas: 6459719)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 2.19s (2.65s CPU time)
 Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
   snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
 Ran 11 tests for test/HybridValidator.t.sol:HybridMLDSA44Test
-[PASS] testFuzz_randomBytesAreRefusedAndNeverRevert(bytes,bytes32,bytes) (runs: 64, μ: 23463, ~: 23461)
-[PASS] test_aPostQuantumSignatureIsBoundToItsUse() (gas: 17383701)
-[PASS] test_accountMovesToTheHybridKeyAndSpendsWithIt() (gas: 12124841)
-[PASS] test_brokenEcdsaCannotTakeTheAccountBackToEcdsa() (gas: 6263612)
-[PASS] test_brokenSignaturesAreRefusedAndNeverRevert() (gas: 29605497)
+[PASS] testFuzz_randomBytesAreRefusedAndNeverRevert(bytes,bytes32,bytes) (runs: 64, μ: 23462, ~: 23458)
+[PASS] test_aPostQuantumSignatureIsBoundToItsUse() (gas: 17385402)
+[PASS] test_accountMovesToTheHybridKeyAndSpendsWithIt() (gas: 12121650)
+[PASS] test_brokenEcdsaCannotTakeTheAccountBackToEcdsa() (gas: 6265860)
+[PASS] test_brokenSignaturesAreRefusedAndNeverRevert() (gas: 29598894)
 [PASS] test_configMustNameTheRealKey() (gas: 519947)
-[PASS] test_gas() (gas: 22878561)
-[PASS] test_limit_guardiansCanReplaceTheHybridKeyWithAnEcdsaKey() (gas: 6615049)
-[PASS] test_limit_replacingAHybridKeyNeedsANewApproval() (gas: 12563531)
-[PASS] test_oneHalfIsNeverEnough() (gas: 12904668)
-[PASS] test_theHybridKeyMustProveBothHalvesBeforeItIsInstalled() (gas: 272604)
-Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 1.23s (1.69s CPU time)
+[PASS] test_gas() (gas: 22880297)
+[PASS] test_limit_guardiansCanReplaceTheHybridKeyWithAnEcdsaKey() (gas: 6615022)
+[PASS] test_limit_replacingAHybridKeyNeedsANewApproval() (gas: 12567250)
+[PASS] test_oneHalfIsNeverEnough() (gas: 12907407)
+[PASS] test_theHybridKeyMustProveBothHalvesBeforeItIsInstalled() (gas: 272616)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 2.19s (1.80s CPU time)
 Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
   snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
 Ran 11 tests for test/HybridValidator.t.sol:HybridSLHDSA128sTest
-[PASS] testFuzz_randomBytesAreRefusedAndNeverRevert(bytes,bytes32,bytes) (runs: 64, μ: 23463, ~: 23461)
-[PASS] test_aPostQuantumSignatureIsBoundToItsUse() (gas: 6122176)
-[PASS] test_accountMovesToTheHybridKeyAndSpendsWithIt() (gas: 4664041)
-[PASS] test_brokenEcdsaCannotTakeTheAccountBackToEcdsa() (gas: 2605791)
-[PASS] test_brokenSignaturesAreRefusedAndNeverRevert() (gas: 14149843)
+[PASS] testFuzz_randomBytesAreRefusedAndNeverRevert(bytes,bytes32,bytes) (runs: 64, μ: 23462, ~: 23458)
+[PASS] test_aPostQuantumSignatureIsBoundToItsUse() (gas: 6049271)
+[PASS] test_accountMovesToTheHybridKeyAndSpendsWithIt() (gas: 4620558)
+[PASS] test_brokenEcdsaCannotTakeTheAccountBackToEcdsa() (gas: 2660001)
+[PASS] test_brokenSignaturesAreRefusedAndNeverRevert() (gas: 13534565)
 [PASS] test_configMustNameTheRealKey() (gas: 146020)
-[PASS] test_gas() (gas: 4799090)
-[PASS] test_limit_guardiansCanReplaceTheHybridKeyWithAnEcdsaKey() (gas: 2884567)
-[PASS] test_limit_replacingAHybridKeyNeedsANewApproval() (gas: 4741118)
-[PASS] test_oneHalfIsNeverEnough() (gas: 8360727)
-[PASS] test_theHybridKeyMustProveBothHalvesBeforeItIsInstalled() (gas: 272012)
-Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 1.58s (6.31s CPU time)
-Ran 4 test suites in 1.59s (3.29s CPU time): 25 tests passed, 0 failed, 0 skipped (25 total tests)
+[PASS] test_gas() (gas: 4713781)
+[PASS] test_limit_guardiansCanReplaceTheHybridKeyWithAnEcdsaKey() (gas: 2907667)
+[PASS] test_limit_replacingAHybridKeyNeedsANewApproval() (gas: 4825934)
+[PASS] test_oneHalfIsNeverEnough() (gas: 8234173)
+[PASS] test_theHybridKeyMustProveBothHalvesBeforeItIsInstalled() (gas: 272024)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 2.19s (5.96s CPU time)
+Ran 7 test suites in 2.19s (10.62s CPU time): 35 tests passed, 0 failed, 0 skipped (35 total tests)

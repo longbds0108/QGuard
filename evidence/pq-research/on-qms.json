@@ -4,12 +4,12 @@
     "rpc": "https://rpc.testnet.qms.finance",
     "chainId": 19480,
     "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
-    "block": "202185",
-    "blockHash": "0xc18f4f97bf78575df69da7ade3fbfc37dbac7333cf8b169a233a569099f3757e",
+    "block": "205849",
+    "blockHash": "0xbe400cc9da4166f2fb6ff077384b3a41d91a286558e690ce810e2038a689a1e0",
     "blockGasLimit": "36000000",
-    "commit": "13f7deb",
+    "commit": "0879949-dirty",
     "signer": "OpenSSL 3.5.7 through Node v24.18.0",
-    "at": "2026-12-23T15:45:45.675Z"
+    "at": "2026-12-24T01:59:39.729Z"
   },
   "note": "eth_call with temporary code on QMS nodes. Nothing was deployed and no transaction was sent. Gas is for the validator call alone, without calldata.",
   "results": [
@@ -25,12 +25,12 @@
         {
           "case": "both signatures valid",
           "accepted": true,
-          "gas": 5770023,
+          "gas": 5770641,
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 136,
-            "max": 178
+            "median": 122,
+            "max": 268
           }
         },
         {
@@ -40,19 +40,19 @@
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 114,
-            "max": 141
+            "median": 112,
+            "max": 122
           }
         },
         {
           "case": "post-quantum half with one bit changed",
           "accepted": false,
-          "gas": 5770155,
+          "gas": 5770581,
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 129,
-            "max": 137
+            "median": 119,
+            "max": 122
           }
         },
         {
@@ -62,8 +62,8 @@
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 114,
-            "max": 118
+            "median": 112,
+            "max": 113
           }
         }
       ]
@@ -80,12 +80,12 @@
         {
           "case": "both signatures valid",
           "accepted": true,
-          "gas": 1963948,
+          "gas": 1932773,
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 117,
-            "max": 123
+            "median": 108,
+            "max": 315
           }
         },
         {
@@ -95,19 +95,19 @@
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 110,
-            "max": 113
+            "median": 209,
+            "max": 220
           }
         },
         {
           "case": "post-quantum half with one bit changed",
           "accepted": false,
-          "gas": 1921588,
+          "gas": 1975133,
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 118,
-            "max": 121
+            "median": 100,
+            "max": 220
           }
         },
         {
@@ -117,8 +117,8 @@
           "runs": 5,
           "failed": 0,
           "milliseconds": {
-            "median": 123,
-            "max": 152
+            "median": 95,
+            "max": 108
           }
         }
       ]

@@ -1,0 +1,582 @@
+# Commit 76e4d0900f0084e4845f4957887594ec7377d9ef, started 2026-12-24T01:51:23Z, finished 2026-12-24T01:59:12Z
+# Darwin arm64, forge Version: 1.8.4. Local EVM, not QMS Testnet. Written by the same author as the code.
+# Slither ends with a code other than 0 when it has findings. They need a person.
+#
+# exit  command
+# 0  forge test --match-path 'test/prototype/*'
+# 0  FORGE_SNAPSHOT_CHECK=true forge test --match-path test/prototype/GasV2.t.sol
+# 0  FOUNDRY_FUZZ_RUNS=20000 forge test --match-path 'test/prototype/*' --match-test testFuzz_
+# 0  FOUNDRY_INVARIANT_RUNS=500 FOUNDRY_INVARIANT_DEPTH=200 forge test --match-path test/prototype/StateMachineV2.t.sol -vv
+# 0  DEPTH=5 forge test --match-path test/prototype/SingleCompromiseV2.t.sol -vv
+# 255  slither . --foundry-out-directory out --filter-paths 'lib/|src/modules/|src/QGuard|src/validators/|src/interfaces/|src/demo/'
+# 0  python3 scripts/mutation-check.py v2:
+
+$ forge test --match-path 'test/prototype/*'
+
+Missing dependencies found. Installing now...
+Submodule 'contracts/lib/forge-std' (https://github.com/foundry-rs/forge-std) registered for path 'lib/forge-std'
+Submodule 'contracts/lib/openzeppelin-contracts' (https://github.com/OpenZeppelin/openzeppelin-contracts) registered for path 'lib/openzeppelin-contracts'
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/openzeppelin-contracts' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/OpenZeppelin/openzeppelin-contracts' into submodule path '<repo>/contracts/lib/openzeppelin-contracts' failed
+Failed to clone 'contracts/lib/openzeppelin-contracts'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std' a second time, aborting
+Warning: Your project has missing dependencies that could not be installed.
+Compiling 76 files with Solc 0.8.30
+Solc 0.8.30 finished in 8.66s
+Compiler run successful!
+
+Ran 2 tests for test/prototype/Findings.t.sol:FindingsFixedTest
+[PASS] test_F5_fixed_aMinorityUndoesNothing() (gas: 1775505)
+[PASS] test_F6_fixed_copiedOwnerKeyCannotObstruct() (gas: 488472)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 14.44ms (4.72ms CPU time)
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/prototype/GasV2.t.sol:GasV2Test
+[PASS] test_gas() (gas: 2749990)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 15.88ms (6.22ms CPU time)
+
+Ran 3 tests for test/prototype/Findings.t.sol:FindingsDeployedTest
+[PASS] test_F1_deployed_stolenOwnerKeyBlocksRecoveryForever() (gas: 4605120)
+[PASS] test_F2_deployed_ownerKeyReplacesGuardiansAtOnce() (gas: 322347)
+[PASS] test_F5_deployed_twoOfFourGuardiansUndoTheOtherTwo() (gas: 1017646)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 18.56ms (10.14ms CPU time)
+
+Ran 5 tests for test/prototype/Findings.t.sol:FindingsDraftTest
+[PASS] test_F3_draft_ownerKeyAloneTakesOverAfter48Hours() (gas: 475805)
+[PASS] test_F4_draft_guardiansAloneTakeOverInTenMinutes() (gas: 1048196)
+[PASS] test_F5_draft_twoOfFourGuardiansUndoTheOtherTwo() (gas: 1211242)
+[PASS] test_F6_draft_copiedOwnerKeyObstructsTheRightfulOwner() (gas: 759796)
+[PASS] test_F7_draft_ownerKeyMayBeAGuardian() (gas: 576502)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 158.88ms (6.03ms CPU time)
+
+Ran 4 tests for test/prototype/AuthorizationV2.t.sol:AuthorizationV2Test
+[PASS] test_matrixIsComplete() (gas: 7085216)
+[PASS] test_matrix_guardianFreeze() (gas: 3146)
+[PASS] test_matrix_open() (gas: 3145)
+[PASS] test_matrix_ownerFreeze() (gas: 3144)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 343.35ms (655.45ms CPU time)
+
+Ran 16 tests for test/prototype/AccountV2.t.sol:AccountV2Test
+[PASS] test_aBatchRunsInOrderAndIsNeverEmpty() (gas: 257810)
+[PASS] test_aCallCannotEnterTheAccountAgain() (gas: 795481)
+[PASS] test_aCallCannotTargetTheAccountItself() (gas: 106149)
+[PASS] test_aFailedCallRevertsEverything() (gas: 964099)
+[PASS] test_aSignedCallMovesTokensOnce() (gas: 931996)
+[PASS] test_anotherValidatorWaitsTwoDaysAndKeepsItsCode() (gas: 730509)
+[PASS] test_approvalNamesTheCodeThatWasReviewed() (gas: 315359)
+[PASS] test_dataForAnEmptyAddressIsRefused() (gas: 113052)
+[PASS] test_messagesAreValidForOneEpochAndNotWhileFrozen() (gas: 601978)
+[PASS] test_nobodyClaimsTheImplementationOrABareClone() (gas: 228418)
+[PASS] test_oldEpochAndOldDeadlineAreRefused() (gas: 280743)
+[PASS] test_recoveryInstallsOnlyApprovedCode() (gas: 1052114)
+[PASS] test_rotationNeedsAProofFromTheNewKeyForThisEpoch() (gas: 336599)
+[PASS] test_signaturesBelongToOneAccount() (gas: 612513)
+[PASS] test_theAddressCommitsToTheWholeConfig() (gas: 502654)
+[PASS] test_theFactoryChecksItsParts() (gas: 2282412)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 1.16s (16.10ms CPU time)
+
+Ran 5 tests for test/prototype/SingleCompromiseV2.t.sol:SingleCompromiseV2Test
+[PASS] test_exhaustive_guardians() (gas: 3145)
+[PASS] test_exhaustive_guardiansWithoutTheLossPath() (gas: 3144)
+[PASS] test_exhaustive_ownerKey() (gas: 3210)
+[PASS] test_exhaustive_vetoKey() (gas: 3188)
+[PASS] test_theSearchFindsAKnownAttack() (gas: 3187)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 1.16s (1.82s CPU time)
+
+Ran 50 tests for test/prototype/RecoveryV2.t.sol:RecoveryV2Test
+[PASS] testFuzz_aHostileValidatorCannotBlockRecovery(bool) (runs: 512, μ: 1257584, ~: 1257601)
+[PASS] testFuzz_delayLimits(uint32,uint32) (runs: 512, μ: 181070, ~: 125462)
+[PASS] testFuzz_expiredProposalsAreDead(uint32,uint32) (runs: 512, μ: 642601, ~: 642736)
+[PASS] testFuzz_hostileGuardiansCanNeitherTakeNorHoldTheAccount(uint8[32],bool) (runs: 512, μ: 2226849, ~: 2315314)
+[PASS] testFuzz_oneSignOfLifeStopsGuardiansAlone(bool,uint32) (runs: 512, μ: 666140, ~: 640558)
+[PASS] testFuzz_ownerKeyAloneNeverChangesThePolicy(uint32) (runs: 512, μ: 236043, ~: 236043)
+[PASS] testFuzz_stolenOwnerKeyCannotBlockRecovery(uint8[48],uint8) (runs: 512, μ: 2161378, ~: 2040486)
+[PASS] testFuzz_stolenVetoKeyCannotKeepItself(uint8[12],bool) (runs: 512, μ: 1094391, ~: 1116616)
+[PASS] test_aLateApprovalStillFreezes() (gas: 571193)
+[PASS] test_accountWithoutTheLossPathNeverLetsGuardiansActAlone() (gas: 1570038)
+[PASS] test_agreementDoesNotCarryOver() (gas: 1227053)
+[PASS] test_confirmationMayComeBeforeTheThreshold() (gas: 797390)
+[PASS] test_copiedOwnerKeyAndLostVetoKeyAreRepaired() (gas: 1313233)
+[PASS] test_delayBoundaries() (gas: 2216612)
+[PASS] test_domain() (gas: 17532)
+[PASS] test_executingOneRecoveryVoidsTheOthers() (gas: 1125624)
+[PASS] test_expiryLimits() (gas: 602802)
+[PASS] test_guardiansWithdrawTheirOwnProposal() (gas: 803798)
+[PASS] test_hostileGuardiansCannotUseTheChangeThatRemovesThem() (gas: 931553)
+[PASS] test_limit_guardiansAndVetoKeyTogetherTakeTheAccount() (gas: 694773)
+[PASS] test_limit_guardiansTakeTheAccountIfNobodyShowsLife() (gas: 627460)
+[PASS] test_limit_rotatedOwnerKeyAndLostVetoKeyLockTheAccount() (gas: 979575)
+[PASS] test_limit_stolenOwnerAndVetoKeysTogetherWin() (gas: 1021220)
+[PASS] test_limit_stolenVetoKeyBlocksRecoveryOfALostOwnerKey() (gas: 2286168)
+[PASS] test_limit_thiefCanSpendBeforeTheFreeze() (gas: 257746)
+[PASS] test_limit_withoutTheLossPathTwoLostKeysLockTheAccount() (gas: 2810283)
+[PASS] test_lostGuardiansAreReplacedByBothKeys() (gas: 217626)
+[PASS] test_lostOwnerAndVetoKeysAreRecoveredByGuardiansAlone() (gas: 1149190)
+[PASS] test_lostVetoKeyIsReplacedByOwnerAndGuardians() (gas: 387508)
+[PASS] test_noAddressActsForTwoParties() (gas: 1797391)
+[PASS] test_nothingTheOwnerKeyDoesLiftsAGuardianFreeze() (gas: 1031038)
+[PASS] test_oldUnfreezeVotesDoNotOpenANewOwnerFreeze() (gas: 530868)
+[PASS] test_oldVotesExpire() (gas: 429611)
+[PASS] test_oneGuardianAloneChangesNothing() (gas: 3161498)
+[PASS] test_oneSignOfLifeCoversEveryProposal() (gas: 1858134)
+[PASS] test_ownerFreezeKeepsGuardianVotes() (gas: 457180)
+[PASS] test_ownerKeyHasNoSayInARecovery() (gas: 925844)
+[PASS] test_policyRules() (gas: 364679)
+[PASS] test_policySignatureCoversEveryField() (gas: 567186)
+[PASS] test_policySignatureEndsWithTheKey() (gas: 244505)
+[PASS] test_repeatingAnAgreementDoesNotMoveTheClock() (gas: 806761)
+[PASS] test_rotatingForeverDoesNotStopGuardians() (gas: 1102883)
+[PASS] test_rotationBeforeTheThresholdVoidsTheProposal() (gas: 542469)
+[PASS] test_signOfLifeNeedsAKeyAndWorksOnce() (gas: 268028)
+[PASS] test_supportingARecoveryIsAVoteToFreeze() (gas: 786401)
+[PASS] test_thresholdIsAMajorityAndNeverEverybody() (gas: 5028606)
+[PASS] test_vetoAfterConfirmingEndsTheProposal() (gas: 1039482)
+[PASS] test_vetoKeyAloneCannotRecover() (gas: 532349)
+[PASS] test_votesDoNotCarryOverAfterAnUnfreeze() (gas: 569516)
+[PASS] test_votesForDifferentChangesDoNotAddUp() (gas: 385561)
+Suite result: ok. 50 passed; 0 failed; 0 skipped; finished in 1.29s (3.78s CPU time)
+
+Ran 2 tests for test/prototype/StateMachineV2.t.sol:StateMachineV2Test
+[PASS]
+StateMachineV2Test invariants:
+[PASS] invariant_contractFollowsTheModel
+[PASS] invariant_threeSeparateParties
+ StateMachineV2Test invariants (runs: 64, calls: 4096, reverts: 0)
+
+╭---------------------+-------------------+-------+---------+----------╮
+| Contract            | Selector          | Calls | Reverts | Discards |
++======================================================================+
+| StateMachineHandler | anyoneExecutes    | 307   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | freezeByOwner     | 305   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianApproves  | 301   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianCancels   | 301   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianProposes  | 387   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianVote      | 303   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | ownerSignsChange  | 294   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | rotateOwner       | 312   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | secondPartyAgrees | 300   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | showLife          | 317   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | time              | 327   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | vetoKeyConfirms   | 307   | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | vetoKeyRefuses    | 335   | 0       | 0        |
+╰---------------------+-------------------+-------+---------+----------╯
+
+[PASS] test_handlerReachesEveryOutcome() (gas: 3131)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 3.45s (4.44s CPU time)
+
+Ran 9 test suites in 3.48s (7.62s CPU time): 88 tests passed, 0 failed, 0 skipped (88 total tests)
+[exit 0]
+
+$ FORGE_SNAPSHOT_CHECK=true forge test --match-path test/prototype/GasV2.t.sol
+
+Missing dependencies found. Installing now...
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/openzeppelin-contracts' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/OpenZeppelin/openzeppelin-contracts' into submodule path '<repo>/contracts/lib/openzeppelin-contracts' failed
+Failed to clone 'contracts/lib/openzeppelin-contracts'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std' a second time, aborting
+Warning: Your project has missing dependencies that could not be installed.
+No files changed, compilation skipped
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Ran 1 test for test/prototype/GasV2.t.sol:GasV2Test
+[PASS] test_gas() (gas: 2749990)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.03ms (1.99ms CPU time)
+
+Ran 1 test suite in 5.94ms (3.03ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+[exit 0]
+
+$ FOUNDRY_FUZZ_RUNS=20000 forge test --match-path 'test/prototype/*' --match-test testFuzz_
+
+Missing dependencies found. Installing now...
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/openzeppelin-contracts' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/OpenZeppelin/openzeppelin-contracts' into submodule path '<repo>/contracts/lib/openzeppelin-contracts' failed
+Failed to clone 'contracts/lib/openzeppelin-contracts'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std' a second time, aborting
+Warning: Your project has missing dependencies that could not be installed.
+No files changed, compilation skipped
+
+Ran 8 tests for test/prototype/RecoveryV2.t.sol:RecoveryV2Test
+[PASS] testFuzz_aHostileValidatorCannotBlockRecovery(bool) (runs: 20000, μ: 1257584, ~: 1257601)
+[PASS] testFuzz_delayLimits(uint32,uint32) (runs: 20000, μ: 179048, ~: 125462)
+[PASS] testFuzz_expiredProposalsAreDead(uint32,uint32) (runs: 20000, μ: 642578, ~: 642736)
+[PASS] testFuzz_hostileGuardiansCanNeitherTakeNorHoldTheAccount(uint8[32],bool) (runs: 20000, μ: 2229801, ~: 2181803)
+[PASS] testFuzz_oneSignOfLifeStopsGuardiansAlone(bool,uint32) (runs: 20000, μ: 668424, ~: 640558)
+[PASS] testFuzz_ownerKeyAloneNeverChangesThePolicy(uint32) (runs: 20000, μ: 236043, ~: 236043)
+[PASS] testFuzz_stolenOwnerKeyCannotBlockRecovery(uint8[48],uint8) (runs: 20000, μ: 2113604, ~: 1975509)
+[PASS] testFuzz_stolenVetoKeyCannotKeepItself(uint8[12],bool) (runs: 20000, μ: 1087657, ~: 1084736)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 31.12s (169.61s CPU time)
+
+Ran 1 test suite in 31.12s (31.12s CPU time): 8 tests passed, 0 failed, 0 skipped (8 total tests)
+[exit 0]
+
+$ FOUNDRY_INVARIANT_RUNS=500 FOUNDRY_INVARIANT_DEPTH=200 forge test --match-path test/prototype/StateMachineV2.t.sol -vv
+
+Missing dependencies found. Installing now...
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/openzeppelin-contracts' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/OpenZeppelin/openzeppelin-contracts' into submodule path '<repo>/contracts/lib/openzeppelin-contracts' failed
+Failed to clone 'contracts/lib/openzeppelin-contracts'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std' a second time, aborting
+Warning: Your project has missing dependencies that could not be installed.
+No files changed, compilation skipped
+
+Ran 2 tests for test/prototype/StateMachineV2.t.sol:StateMachineV2Test
+[PASS]
+StateMachineV2Test invariants:
+[PASS] invariant_contractFollowsTheModel
+[PASS] invariant_threeSeparateParties
+ StateMachineV2Test invariants (runs: 500, calls: 100000, reverts: 0)
+
+╭---------------------+-------------------+-------+---------+----------╮
+| Contract            | Selector          | Calls | Reverts | Discards |
++======================================================================+
+| StateMachineHandler | anyoneExecutes    | 7732  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | freezeByOwner     | 7596  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianApproves  | 7697  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianCancels   | 7664  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianProposes  | 7613  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | guardianVote      | 7907  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | ownerSignsChange  | 7615  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | rotateOwner       | 7860  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | secondPartyAgrees | 7787  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | showLife          | 7664  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | time              | 7583  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | vetoKeyConfirms   | 7591  | 0       | 0        |
+|---------------------+-------------------+-------+---------+----------|
+| StateMachineHandler | vetoKeyRefuses    | 7691  | 0       | 0        |
+╰---------------------+-------------------+-------+---------+----------╯
+
+[PASS] test_handlerReachesEveryOutcome() (gas: 3131)
+Logs:
+  outcome 0: 56
+  outcome 1: 63
+  outcome 2: 56
+  outcome 3: 157
+  outcome 4: 276
+  outcome 5: 242
+  outcome 6: 64
+  outcome 7: 19
+  outcome 8: 31
+  outcome 9: 26
+  outcome 10: 3
+  outcome 11: 8
+  outcome 12: 10
+  outcome 13: 8
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 27.78s (35.63s CPU time)
+
+Ran 1 test suite in 27.78s (27.78s CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+[exit 0]
+
+$ DEPTH=5 forge test --match-path test/prototype/SingleCompromiseV2.t.sol -vv
+
+Missing dependencies found. Installing now...
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/openzeppelin-contracts' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/OpenZeppelin/openzeppelin-contracts' into submodule path '<repo>/contracts/lib/openzeppelin-contracts' failed
+Failed to clone 'contracts/lib/openzeppelin-contracts'. Retry scheduled
+fatal: destination path '<repo>/contracts/lib/forge-std' already exists and is not an empty directory.
+fatal: clone of 'https://github.com/foundry-rs/forge-std' into submodule path '<repo>/contracts/lib/forge-std' failed
+Failed to clone 'contracts/lib/forge-std' a second time, aborting
+Warning: Your project has missing dependencies that could not be installed.
+No files changed, compilation skipped
+
+Ran 5 tests for test/prototype/SingleCompromiseV2.t.sol:SingleCompromiseV2Test
+[PASS] test_exhaustive_guardians() (gas: 3145)
+Logs:
+  states checked: 5626
+
+[PASS] test_exhaustive_guardiansWithoutTheLossPath() (gas: 3144)
+Logs:
+  states checked: 5592
+
+[PASS] test_exhaustive_ownerKey() (gas: 3210)
+Logs:
+  states checked: 34668
+
+[PASS] test_exhaustive_vetoKey() (gas: 3188)
+Logs:
+  states checked: 2510
+
+[PASS] test_theSearchFindsAKnownAttack() (gas: 3187)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 39.54s (59.21s CPU time)
+
+Ran 1 test suite in 39.59s (39.54s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+[exit 0]
+
+$ slither . --foundry-out-directory out --filter-paths 'lib/|src/modules/|src/QGuard|src/validators/|src/interfaces/|src/demo/'
+
+'forge clean' running (wd: /private<copy>/copy)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /private<copy>/copy)
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccount._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccount._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccount._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorage._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorage._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorage._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModule._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModule._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModule._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModule._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModule._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModule._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorageV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorageV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for AccountStorageV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModuleV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModuleV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for PolicyModuleV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccountV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccountV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for QGuardAccountV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModuleV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#61-67):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModuleV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#69-71):
+ 'NoneType' object has no attribute 'parameters'
+ERROR:ContractSolcParsing:Impossible to generate IR for RecoveryModuleV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#77-79):
+ 'NoneType' object has no attribute 'parameters'
+INFO:Detectors:
+Detector: uninitialized-state
+RecoveryModuleV2._proposals (src/recovery-v2/RecoveryModuleV2.sol#62) is never initialized. It is used in:
+	- RecoveryModuleV2.recoveryProposal(bytes32) (src/recovery-v2/RecoveryModuleV2.sol#64-66)
+	- RecoveryModuleV2.recoveryExecutableAt(bytes32) (src/recovery-v2/RecoveryModuleV2.sol#78-88)
+	- RecoveryModuleV2.proposeRecovery(address,bytes,uint64) (src/recovery-v2/RecoveryModuleV2.sol#91-124)
+	- RecoveryModuleV2._requireLive(bytes32) (src/recovery-v2/RecoveryModuleV2.sol#191-197)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-state-variables
+INFO:Detectors:
+Detector: calls-loop
+QGuardAccountV2._call(uint256,address,uint256,bytes) (src/recovery-v2/QGuardAccountV2.sol#231-247) has external calls inside a loop: (success,result) = target.call{value: value}(data) (src/recovery-v2/QGuardAccountV2.sol#240)
+	Calls stack containing the loop:
+		QGuardAccountV2.executeBatchSigned(Call[],Auth,bytes)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in AccountFactory.createAccount(AccountConfig,bytes32) (src/AccountFactory.sol#31-36):
+	External calls:
+	- QGuardAccount(address(account)).initialize(config) (src/AccountFactory.sol#34)
+	Event emitted after the call(s):
+	- AccountCreated(account,msg.sender,config.validator,configHash) (src/AccountFactory.sol#35)
+Reentrancy in AccountFactoryV2.createAccount(AccountConfig,bytes32) (src/recovery-v2/AccountFactoryV2.sol#31-36):
+	External calls:
+	- QGuardAccountV2(address(account)).initialize(config) (src/recovery-v2/AccountFactoryV2.sol#34)
+	Event emitted after the call(s):
+	- AccountCreated(account,msg.sender,config.validator,configHash) (src/recovery-v2/AccountFactoryV2.sol#35)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+AccountStorageV2._requireNotExpired(uint256) (src/recovery-v2/AccountStorageV2.sol#82-84) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > deadline (src/recovery-v2/AccountStorageV2.sol#83)
+AccountStorageV2._requireUsableValidator(address,bytes) (src/recovery-v2/AccountStorageV2.sol#92-100) uses timestamp for comparisons
+	Dangerous comparisons:
+	- usable = approval.usableAt != 0 && block.timestamp >= approval.usableAt && approval.epoch == keyEpoch && approval.codeHash == validator_.codehash (src/recovery-v2/AccountStorageV2.sol#95-96)
+PolicyModuleV2._expired(bytes32) (src/recovery-v2/PolicyModuleV2.sol#129-132) uses timestamp for comparisons
+	Dangerous comparisons:
+	- openedAt != 0 && block.timestamp > openedAt + VOTE_WINDOW (src/recovery-v2/PolicyModuleV2.sol#131)
+RecoveryModuleV2.executeRecovery(bytes32) (src/recovery-v2/RecoveryModuleV2.sol#141-155) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < at (src/recovery-v2/RecoveryModuleV2.sol#145)
+RecoveryModuleV2._requireLive(bytes32) (src/recovery-v2/RecoveryModuleV2.sol#191-197) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > proposal.expiry (src/recovery-v2/RecoveryModuleV2.sol#195)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+QGuardAccountV2._call(uint256,address,uint256,bytes) (src/recovery-v2/QGuardAccountV2.sol#231-247) uses assembly
+	- INLINE ASM (src/recovery-v2/QGuardAccountV2.sol#243-245)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in QGuardAccountV2._call(uint256,address,uint256,bytes) (src/recovery-v2/QGuardAccountV2.sol#231-247):
+	- (success,result) = target.call{value: value}(data) (src/recovery-v2/QGuardAccountV2.sol#240)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:. analyzed (42 contracts with 102 detectors), 11 result(s) found
+[exit 255]
+
+$ python3 scripts/mutation-check.py v2:
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  snapshotGasLastCall(string,string): replaced by `snapshotGasLastFrame`
+caught           v2: signature not checked
+caught           v2: nonce not checked
+caught           v2: nonce not consumed
+caught           v2: epoch not checked
+caught           v2: deadline not checked
+caught           v2: epoch does not move
+caught           v2: any validator allowed
+caught           v2: approval survives an epoch
+caught           v2: approval has no delay
+caught           v2: approved validator may change its code
+caught           v2: implementation can be claimed
+caught           v2: instance not signed
+caught           v2: reinitialize allowed
+caught           v2: anyone can initialize a clone
+caught           v2: execute ignores freeze
+caught           v2: batch ignores freeze
+caught           v2: rotation ignores a guardian freeze
+caught           v2: validator approved during a guardian freeze
+caught           v2: ERC-1271 ignores freeze
+caught           v2: ERC-1271 signature survives a key change
+caught           v2: self-call allowed
+caught           v2: data sent to an empty address
+caught           v2: call failure ignored
+caught           v2: empty batch accepted
+caught           v2: batch amounts not signed
+caught           v2: no possession proof
+caught           v2: possession proof fits any epoch
+caught           v2: rotation to the same key
+caught           v2: other code approved than signed
+caught           v2: owner lifts a guardian freeze
+caught           v2: freeze direction not signed
+caught           v2: nested call allowed
+caught           v2: anyone sends a policy change
+caught           v2: policy change without the owner key
+caught           v2: one guardian applies a policy change
+caught           v2: everybody is taken for the veto key
+caught           v2: the veto key is only a voter
+caught           v2: policy signature never expires
+caught           v2: guardians not signed
+caught           v2: threshold not signed
+caught           v2: veto key not signed
+caught           v2: policy signature works twice
+caught           v2: policy signature survives a key change
+caught           v2: hostile guardians keep their freeze
+caught           v2: a guardian vote on policy lifts the freeze
+caught           v2: a policy change opens the account
+caught           v2: anyone shows a sign of life
+caught           v2: the veto key shows no sign of life
+caught           v2: anyone is a guardian
+caught           v2: former guardian still counts
+caught           v2: anyone is the veto key
+caught           v2: guardian counted twice
+caught           v2: two quorums possible
+caught           v2: exactly half is enough
+caught           v2: threshold needs every guardian
+caught           v2: too many guardians
+caught           v2: no veto key needed
+caught           v2: account may hold the veto key
+caught           v2: account guards itself
+caught           v2: guardian may hold the veto key
+caught           v2: duplicate guardian accepted
+caught           v2: veto key may be the owner key
+caught           v2: guardian may be the owner key
+caught           v2: policy not compared with the owner key
+caught           v2: rotation to another party's key
+caught           v2: recovery to another party's key
+caught           v2: veto key change ignored
+caught           v2: policy version does not move
+caught           v2: one guardian can freeze
+caught           v2: owner toggle voids freeze votes
+caught           v2: unfreeze votes outlive an owner freeze
+caught           v2: freeze votes carry over
+caught           v2: votes never expire
+caught           v2: expired votes still count
+caught           v2: second support reverts
+caught           v2: supporting a recovery is no vote to freeze
+caught           v2: recovery skips delay
+caught           v2: recovery skips the threshold
+caught           v2: due before the threshold
+caught           v2: guardians need no confirmation
+caught           v2: delay counts from the confirmation only
+caught           v2: delay counts from the threshold only
+caught           v2: a sign of life stops nothing
+caught           v2: silence counts from before the threshold
+caught           v2: a sign of life also delays confirmed recoveries
+caught           v2: turning the loss path off opens it
+caught           v2: later approvals restart the clock
+caught           v2: confirming again restarts the clock
+caught           v2: threshold does not freeze
+caught           v2: recovery leaves the guardian freeze
+caught           v2: recovery opens the account at once
+caught           v2: one guardian can cancel
+caught           v2: stale key epoch accepted
+caught           v2: stale guardian set accepted
+caught           v2: closed proposal accepted
+caught           v2: expired proposal accepted
+caught           v2: executed proposal stays open
+caught           v2: proposal ends before its delay
+caught           v2: proposal without an end
+caught           v2: late approval freezes for nothing
+caught           v2: recovery to an unapproved validator
+caught           v2: recovery to code that changed since
+caught           v2: recovery delay without limits
+caught           v2: loss delay may be short
+caught           v2: loss delay without an upper limit
+caught           v2: address ignores config
+caught           v2: factory without a validator
+caught           v2: factory without an instance
+
+108/108 caught
+[exit 0]

@@ -1,0 +1,50 @@
+{
+  "kind": "recovery-v2-fork",
+  "createdAt": "2026-12-24T03:43:45.737Z",
+  "commit": "8f5ea8e5a660a746943329eea8408dd934b3d9b9-dirty",
+  "where": "A copy of QMS Testnet on this computer, taken at block 206463. Nothing was sent to QMS Testnet.",
+  "checks": [
+    "network, genesis and the code of all three contracts match the manifest",
+    "the validator is the one of version 1",
+    "the factory was created with exactly the code of this tree",
+    "that transaction made the factory in the manifest",
+    "the instance ID differs from version 1",
+    "the implementation itself is not a usable account",
+    "the new account is what was chosen",
+    "the move from version 1 is verified, nothing is missing",
+    "the old account is empty, the new one holds everything",
+    "the owner key alone cannot change guardians (NotGuardian)",
+    "a stranger cannot start a recovery (NotGuardian)",
+    "owner and veto key together replaced a guardian",
+    "the account froze when guardians agreed",
+    "it cannot be finalized without the veto key (NotScheduled)",
+    "it cannot be finalized before the delay is over (DelayNotElapsed)",
+    "the new key is in force, and the account is still frozen"
+  ],
+  "contracts": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+  "deployment": {
+    "gasUsed": "5079321",
+    "blockGasLimit": "36000000",
+    "maxFeePerGasNow": "100000020",
+    "costAtMostNow": "0.00050793220158642 QMS"
+  },
+  "gas": {
+    "version 1: create account": "399630",
+    "mint QTA": "51235",
+    "transfer QTA": "46671",
+    "mint QTB": "51199",
+    "transfer QTB": "46635",
+    "fund the version 1 account": "25148",
+    "create account": "430887",
+    "move batch 0": "159267",
+    "freeze by owner": "96964",
+    "unfreeze by owner": "62797",
+    "policy: owner and veto key": "145933",
+    "policy: back again": "145921",
+    "recovery: propose": "328039",
+    "recovery: approve and freeze": "147305",
+    "recovery: confirm": "49435",
+    "recovery: execute": "87062",
+    "unfreeze by the new owner": "62797"
+  }
+}

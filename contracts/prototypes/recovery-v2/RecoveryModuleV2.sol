@@ -52,10 +52,6 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
 
     /// @notice Seconds between the agreement of guardians and veto key and execution.
     uint256 public recoveryDelay;
-    /// @notice Seconds without a sign of life before guardians alone may recover. Zero: never.
-    uint256 public lossRecoveryDelay;
-    /// @notice When the owner key or the veto key last showed that it is not lost.
-    uint256 public lastSignOfLife;
     /// @notice Number of proposals ever made; part of each proposal ID.
     uint256 public recoveryNonce;
 
@@ -132,6 +128,8 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         RecoveryProposal storage proposal = _requireLive(proposalId);
         // Confirming again must not restart the delay.
         if (proposal.confirmedAt != 0) revert AlreadyVoted();
+        // Too late to run before the proposal expires. `_approve` checks the other order.
+        if (proposal.approvedAt != 0 && block.timestamp + recoveryDelay >= proposal.expiry) revert InvalidExpiry();
         proposal.confirmedAt = uint64(block.timestamp);
         emit RecoveryConfirmed(proposalId);
         emit RecoveryScheduled(proposalId, recoveryExecutableAt(proposalId));
@@ -161,13 +159,11 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
     }
 
     /// @notice The veto key refuses a proposal, also after confirming it. Works during any freeze.
+    ///         It is a sign of life, so it postpones what guardians could do alone with others.
+    /// @dev Confirming is not counted: it agrees with the guardians and must not make them wait longer.
     function vetoRecovery(bytes32 proposalId) external onlyVetoKey nonReentrant {
+        _showLife();
         _close(proposalId, _requireLive(proposalId));
-    }
-
-    function _signOfLife() internal {
-        lastSignOfLife = block.timestamp;
-        emit SignOfLife(msg.sender);
     }
 
     function _approve(bytes32 proposalId, RecoveryProposal storage proposal) private {
@@ -206,6 +202,6 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
             revert InvalidRecoveryDelay();
         }
         recoveryDelay = delay;
-        lossRecoveryDelay = lossDelay;
+        lossRecoveryDelay = uint64(lossDelay);
     }
 }

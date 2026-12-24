@@ -1,0 +1,41 @@
+Compiling 62 files with Solc 0.8.30
+Solc 0.8.30 finished in 7.88s
+Compiler run successful!
+
+Ran 19 tests for test/prototype/AdversarialV2.t.sol:AdversarialV2Test
+[PASS] testFuzz_confirmingNeverPostpones(uint32) (runs: 512, μ: 618727, ~: 618554)
+[PASS] testFuzz_theVetoKeyDecidesBetweenTwoRecoveries(bool,bool) (runs: 512, μ: 1120403, ~: 1121703)
+[FAIL: every use of the owner key is a sign of life: 1802592000 != 1806480000] test_F8_anOwnerWhoUsesTheAccountIsNotLost() (gas: 5125391)
+[FAIL: call: 0 != 1800086400] test_F8_everyOwnerMessageIsASignOfLife() (gas: 154213)
+[FAIL: next call did not revert as expected] test_F8_refusingOneProposalPostponesTheOthers() (gas: 1008548)
+[FAIL: next call did not revert as expected] test_F9_aConfirmationThatComesTooLateIsRefused() (gas: 570369)
+[PASS] test_aHugeKeyConfigurationDoesNotStopRecovery() (gas: 32034241)
+[PASS] test_aSignOfLifeCannotBeForged() (gas: 1126780)
+[PASS] test_creatingAnAccountFirstChangesNothing() (gas: 1040469955)
+[PASS] test_lossPathToTheSecond() (gas: 669838)
+[FAIL: assertion failed: 585712 !~= 680139 (max delta: 5.0000000000000000%, real delta: 13.8834855816237563%)] test_manyProposalsDoNotMakeARecoveryDearer() (gas: 81020440)
+[PASS] test_noFunctionCanBeEnteredFromACall() (gas: 6557934)
+[PASS] test_noOwnerSignatureWorksOnAnotherChainOrTwice() (gas: 1481483)
+[PASS] test_noTwoSeparateQuorums() (gas: 25758341)
+[PASS] test_policyChangeCannotBeHijacked() (gas: 354240)
+[PASS] test_raceBetweenVetoAndExecution() (gas: 801581)
+[PASS] test_slither_proposalsAreWrittenAndUnknownOnesRefused() (gas: 639711)
+[FAIL: assertion failed: 1800000000 != 0] test_withoutTheLossPathNoClockRuns() (gas: 1107334)
+[PASS] test_wrongOwnerConfigurationsAreRefused() (gas: 584246)
+Suite result: FAILED. 13 passed; 6 failed; 0 skipped; finished in 177.16ms (557.49ms CPU time)
+
+Ran 1 test suite in 202.16ms (177.16ms CPU time): 13 tests passed, 6 failed, 0 skipped (19 total tests)
+
+Failing tests:
+Encountered 6 failing tests in test/prototype/AdversarialV2.t.sol:AdversarialV2Test
+[FAIL: every use of the owner key is a sign of life: 1802592000 != 1806480000] test_F8_anOwnerWhoUsesTheAccountIsNotLost() (gas: 5125391)
+[FAIL: call: 0 != 1800086400] test_F8_everyOwnerMessageIsASignOfLife() (gas: 154213)
+[FAIL: next call did not revert as expected] test_F8_refusingOneProposalPostponesTheOthers() (gas: 1008548)
+[FAIL: next call did not revert as expected] test_F9_aConfirmationThatComesTooLateIsRefused() (gas: 570369)
+[FAIL: assertion failed: 585712 !~= 680139 (max delta: 5.0000000000000000%, real delta: 13.8834855816237563%)] test_manyProposalsDoNotMakeARecoveryDearer() (gas: 81020440)
+[FAIL: assertion failed: 1800000000 != 0] test_withoutTheLossPathNoClockRuns() (gas: 1107334)
+
+Encountered a total of 6 failing tests, 13 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 6 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger

@@ -210,6 +210,7 @@ contract StateMachineHandler is BaseV2 {
             mFreeze = to ? FreezeState.Owner : FreezeState.None;
             (mVotes[0], mOpened[0]) = (0, 0);
             ++mNonce;
+            mLife = block.timestamp;
             ++done[0];
         }
         try this.doFreeze(ownerKeys[key], to) {
@@ -223,6 +224,27 @@ contract StateMachineHandler is BaseV2 {
         setFrozen(key, to);
     }
 
+    function ownerSends(uint256 key, uint256 seed) external {
+        // Rarely, or silence would never last.
+        if (seed % 6 != 0) return;
+        key %= 4;
+        bool expected = key == mOwner && mFreeze == FreezeState.None;
+        if (expected) {
+            ++mNonce;
+            mLife = block.timestamp;
+            ++done[14];
+        }
+        try this.doSend(ownerKeys[key]) {
+            expect(true, expected, "send");
+        } catch {
+            expect(false, expected, "send");
+        }
+    }
+
+    function doSend(uint256 key) external {
+        send(key, recipient, 0);
+    }
+
     function rotateOwner(uint256 key, uint256 to) external {
         if (to % 16 >= 4) return;
         // Mostly the current key, or nothing would ever happen.
@@ -233,6 +255,7 @@ contract StateMachineHandler is BaseV2 {
             mOwner = to;
             ++mEpoch;
             ++mNonce;
+            mLife = block.timestamp;
             ++done[1];
         }
         try this.doRotate(ownerKeys[key], ownerKeys[to]) {
@@ -348,7 +371,8 @@ contract StateMachineHandler is BaseV2 {
         seed /= 2;
         who = who % 3 == 0 ? 1 - mVeto : mVeto;
         ModelProposal storage p = pick(seed);
-        bool expected = who == mVeto && live(p) && p.confirmedAt == 0;
+        bool expected = who == mVeto && live(p) && p.confirmedAt == 0
+            && !(p.approvedAt != 0 && block.timestamp + DELAY >= p.expiry);
         if (expected) {
             p.confirmedAt = block.timestamp;
             ++done[8];
@@ -369,6 +393,7 @@ contract StateMachineHandler is BaseV2 {
         bool expected = who == mVeto && live(p);
         if (expected) {
             p.closed = true;
+            mLife = block.timestamp;
             ++done[9];
         }
         vm.prank(vetoes[who]);
@@ -501,7 +526,7 @@ contract StateMachineV2Test is BaseV2 {
         vm.warp(1_800_000_000);
         handler = new StateMachineHandler();
         targetContract(address(handler));
-        bytes4[] memory selectors = new bytes4[](13);
+        bytes4[] memory selectors = new bytes4[](14);
         selectors[0] = handler.time.selector;
         selectors[1] = handler.freezeByOwner.selector;
         selectors[2] = handler.rotateOwner.selector;
@@ -515,6 +540,7 @@ contract StateMachineV2Test is BaseV2 {
         selectors[10] = handler.anyoneExecutes.selector;
         selectors[11] = handler.ownerSignsChange.selector;
         selectors[12] = handler.secondPartyAgrees.selector;
+        selectors[13] = handler.ownerSends.selector;
         targetSelector(FuzzSelector(address(handler), selectors));
     }
 
@@ -548,7 +574,7 @@ contract StateMachineV2Test is BaseV2 {
             seed = uint256(keccak256(abi.encode(seed)));
             (uint256 a, uint256 b, uint256 c, uint256 d) =
                 (seed >> 8 & 0xffff, seed >> 24 & 0xffff, seed >> 40 & 0xffff, seed >> 56 & 0xffff);
-            uint256 action = seed % 13;
+            uint256 action = seed % 14;
             if (action == 0) handler.time(a);
             if (action == 1) handler.freezeByOwner(a % 2 == 0, b);
             if (action == 2) handler.rotateOwner(b, c);
@@ -562,9 +588,10 @@ contract StateMachineV2Test is BaseV2 {
             if (action == 10) handler.anyoneExecutes(a);
             if (action == 11) handler.ownerSignsChange(a, b, c, d);
             if (action == 12) handler.secondPartyAgrees(a, b);
+            if (action == 13) handler.ownerSends(a, b);
             assertFalse(handler.differs(), handler.why());
         }
-        for (uint256 i; i < 14; ++i) {
+        for (uint256 i; i < 15; ++i) {
             emit log_named_uint(string.concat("outcome ", vm.toString(i)), handler.done(i));
             assertGt(handler.done(i), 0, vm.toString(i));
         }

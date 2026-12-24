@@ -1,0 +1,118 @@
+caught           v2: signature not checked
+caught           v2: nonce not checked
+caught           v2: nonce not consumed
+caught           v2: epoch not checked
+caught           v2: deadline not checked
+caught           v2: epoch does not move
+caught           v2: any validator allowed
+caught           v2: approval survives an epoch
+caught           v2: approval has no delay
+caught           v2: approved validator may change its code
+caught           v2: implementation can be claimed
+caught           v2: instance not signed
+caught           v2: reinitialize allowed
+caught           v2: anyone can initialize a clone
+caught           v2: execute ignores freeze
+caught           v2: batch ignores freeze
+caught           v2: rotation ignores a guardian freeze
+caught           v2: validator approved during a guardian freeze
+caught           v2: ERC-1271 ignores freeze
+caught           v2: ERC-1271 signature survives a key change
+caught           v2: self-call allowed
+caught           v2: data sent to an empty address
+caught           v2: call failure ignored
+caught           v2: empty batch accepted
+caught           v2: batch amounts not signed
+caught           v2: no possession proof
+caught           v2: possession proof fits any epoch
+caught           v2: rotation to the same key
+caught           v2: other code approved than signed
+caught           v2: owner lifts a guardian freeze
+caught           v2: freeze direction not signed
+caught           v2: nested call allowed
+caught           v2: anyone sends a policy change
+caught           v2: policy change without the owner key
+caught           v2: one guardian applies a policy change
+caught           v2: everybody is taken for the veto key
+caught           v2: the veto key is only a voter
+caught           v2: policy signature never expires
+caught           v2: guardians not signed
+caught           v2: threshold not signed
+caught           v2: veto key not signed
+caught           v2: policy signature works twice
+caught           v2: policy signature survives a key change
+caught           v2: hostile guardians keep their freeze
+caught           v2: a guardian vote on policy lifts the freeze
+caught           v2: a policy change opens the account
+caught           v2: anyone shows a sign of life
+caught           v2: veto key's sign of life is not written
+caught           v2: using the owner key is no sign of life
+caught           v2: a sign of life is written without the loss path
+caught           v2: refusing a recovery is no sign of life
+caught           v2: a confirmation postpones
+caught           v2: confirmed too late to run
+caught           v2: confirmed in the last second
+caught           v2: early confirmation refused near the end
+NOT APPLIED      v2: the veto key shows no sign of life
+caught           v2: anyone is a guardian
+caught           v2: former guardian still counts
+caught           v2: anyone is the veto key
+caught           v2: guardian counted twice
+caught           v2: two quorums possible
+caught           v2: exactly half is enough
+caught           v2: threshold needs every guardian
+caught           v2: too many guardians
+caught           v2: no veto key needed
+caught           v2: account may hold the veto key
+caught           v2: account guards itself
+caught           v2: guardian may hold the veto key
+caught           v2: duplicate guardian accepted
+caught           v2: veto key may be the owner key
+caught           v2: guardian may be the owner key
+caught           v2: policy not compared with the owner key
+caught           v2: rotation to another party's key
+caught           v2: recovery to another party's key
+caught           v2: veto key change ignored
+caught           v2: policy version does not move
+caught           v2: one guardian can freeze
+caught           v2: owner toggle voids freeze votes
+caught           v2: unfreeze votes outlive an owner freeze
+caught           v2: freeze votes carry over
+caught           v2: votes never expire
+caught           v2: expired votes still count
+caught           v2: second support reverts
+caught           v2: supporting a recovery is no vote to freeze
+caught           v2: recovery skips delay
+caught           v2: recovery skips the threshold
+caught           v2: due before the threshold
+caught           v2: guardians need no confirmation
+caught           v2: delay counts from the confirmation only
+caught           v2: delay counts from the threshold only
+caught           v2: a sign of life stops nothing
+caught           v2: silence counts from before the threshold
+caught           v2: a sign of life also delays confirmed recoveries
+caught           v2: turning the loss path off opens it
+caught           v2: later approvals restart the clock
+caught           v2: confirming again restarts the clock
+caught           v2: threshold does not freeze
+caught           v2: recovery leaves the guardian freeze
+caught           v2: recovery opens the account at once
+caught           v2: one guardian can cancel
+caught           v2: stale key epoch accepted
+caught           v2: stale guardian set accepted
+caught           v2: closed proposal accepted
+caught           v2: expired proposal accepted
+caught           v2: executed proposal stays open
+caught           v2: proposal ends before its delay
+caught           v2: proposal without an end
+caught           v2: late approval freezes for nothing
+caught           v2: recovery to an unapproved validator
+caught           v2: recovery to code that changed since
+caught           v2: recovery delay without limits
+caught           v2: loss delay may be short
+caught           v2: loss delay without an upper limit
+caught           v2: address ignores config
+caught           v2: factory without a validator
+caught           v2: factory without an instance
+
+115/116 caught

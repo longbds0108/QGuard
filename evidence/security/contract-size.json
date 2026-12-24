@@ -17,11 +17,11 @@
       "factoryCreation": 28024
     },
     "Recovery V2": {
-      "runtime": 20598,
-      "free": 3978,
-      "freePercentOfLimit": 16.2,
-      "creation": 21717,
-      "factoryCreation": 24098
+      "runtime": 20971,
+      "free": 3605,
+      "freePercentOfLimit": 14.7,
+      "creation": 22090,
+      "factoryCreation": 24471
     }
   },
   "settings": [
@@ -30,22 +30,22 @@
       "viaIR": false,
       "runtime": {
         "draft of V0.2": 20671,
-        "Recovery V2": 17655
+        "Recovery V2": 17926
       },
       "gas": {
-        "create account": 451380,
-        "executeSigned: native transfer": 82634,
-        "freeze by owner": 79016,
+        "create account": 451443,
+        "executeSigned: native transfer": 87868,
+        "freeze by owner": 81450,
         "policy: first guardian agrees": 102905,
         "policy: last guardian agrees, veto key replaced": 179284,
         "policy: owner and veto key replace the guardians": 166567,
-        "recovery: approve, schedule and freeze": 150151,
-        "recovery: confirm by the veto key": 52138,
-        "recovery: execute": 90113,
-        "recovery: propose": 328680,
-        "recovery: veto by the veto key": 43237,
-        "rotate key": 81504,
-        "sign of life by the owner key": 76866
+        "recovery: approve, schedule and freeze": 148132,
+        "recovery: confirm by the veto key": 50627,
+        "recovery: execute": 88094,
+        "recovery: propose": 328698,
+        "recovery: veto by the veto key": 45671,
+        "rotate key": 83938,
+        "sign of life by the owner key": 59972
       }
     },
     {
@@ -53,22 +53,22 @@
       "viaIR": false,
       "runtime": {
         "draft of V0.2": 21027,
-        "Recovery V2": 17912
+        "Recovery V2": 18180
       },
       "gas": {
-        "create account": 451100,
-        "executeSigned: native transfer": 82304,
-        "freeze by owner": 77860,
+        "create account": 451151,
+        "executeSigned: native transfer": 87526,
+        "freeze by owner": 80282,
         "policy: first guardian agrees": 102752,
         "policy: last guardian agrees, veto key replaced": 179131,
         "policy: owner and veto key replace the guardians": 166414,
-        "recovery: approve, schedule and freeze": 149878,
-        "recovery: confirm by the veto key": 51475,
-        "recovery: execute": 89598,
-        "recovery: propose": 328286,
-        "recovery: veto by the veto key": 42482,
-        "rotate key": 81223,
-        "sign of life by the owner key": 75887
+        "recovery: approve, schedule and freeze": 147865,
+        "recovery: confirm by the veto key": 49964,
+        "recovery: execute": 87579,
+        "recovery: propose": 328304,
+        "recovery: veto by the veto key": 44904,
+        "rotate key": 83645,
+        "sign of life by the owner key": 58981
       }
     },
     {
@@ -76,22 +76,22 @@
       "viaIR": false,
       "runtime": {
         "draft of V0.2": 22307,
-        "Recovery V2": 19121
+        "Recovery V2": 19395
       },
       "gas": {
-        "create account": 450880,
-        "executeSigned: native transfer": 82261,
-        "freeze by owner": 77812,
+        "create account": 450919,
+        "executeSigned: native transfer": 87453,
+        "freeze by owner": 80204,
         "policy: first guardian agrees": 102606,
         "policy: last guardian agrees, veto key replaced": 178908,
         "policy: owner and veto key replace the guardians": 166245,
-        "recovery: approve, schedule and freeze": 149681,
-        "recovery: confirm by the veto key": 51338,
-        "recovery: execute": 89461,
-        "recovery: propose": 328039,
-        "recovery: veto by the veto key": 42414,
-        "rotate key": 81021,
-        "sign of life by the owner key": 75868
+        "recovery: approve, schedule and freeze": 147641,
+        "recovery: confirm by the veto key": 49779,
+        "recovery: execute": 87418,
+        "recovery: propose": 328045,
+        "recovery: veto by the veto key": 44806,
+        "rotate key": 83413,
+        "sign of life by the owner key": 58932
       }
     },
     {
@@ -99,22 +99,22 @@
       "viaIR": false,
       "runtime": {
         "draft of V0.2": 24428,
-        "Recovery V2": 20598
+        "Recovery V2": 20971
       },
       "gas": {
-        "create account": 450477,
-        "executeSigned: native transfer": 82182,
-        "freeze by owner": 77738,
+        "create account": 450513,
+        "executeSigned: native transfer": 87365,
+        "freeze by owner": 80121,
         "policy: first guardian agrees": 102532,
         "policy: last guardian agrees, veto key replaced": 178815,
         "policy: owner and veto key replace the guardians": 166157,
-        "recovery: approve, schedule and freeze": 149650,
-        "recovery: confirm by the veto key": 51302,
-        "recovery: execute": 89407,
-        "recovery: propose": 328021,
-        "recovery: veto by the veto key": 42393,
-        "rotate key": 80861,
-        "sign of life by the owner key": 75795
+        "recovery: approve, schedule and freeze": 147601,
+        "recovery: confirm by the veto key": 49731,
+        "recovery: execute": 87358,
+        "recovery: propose": 328027,
+        "recovery: veto by the veto key": 44776,
+        "rotate key": 83244,
+        "sign of life by the owner key": 58850
       }
     },
     {
@@ -122,22 +122,22 @@
       "viaIR": false,
       "runtime": {
         "draft of V0.2": 25726,
-        "Recovery V2": 22031
+        "Recovery V2": 22404
       },
       "gas": {
-        "create account": 449819,
-        "executeSigned: native transfer": 82077,
-        "freeze by owner": 77706,
+        "create account": 449855,
+        "executeSigned: native transfer": 87260,
+        "freeze by owner": 80089,
         "policy: first guardian agrees": 102392,
         "policy: last guardian agrees, veto key replaced": 178193,
         "policy: owner and veto key replace the guardians": 165545,
-        "recovery: approve, schedule and freeze": 149640,
-        "recovery: confirm by the veto key": 51288,
-        "recovery: execute": 89295,
-        "recovery: propose": 327862,
-        "recovery: veto by the veto key": 42381,
-        "rotate key": 80577,
-        "sign of life by the owner key": 75753
+        "recovery: approve, schedule and freeze": 147591,
+        "recovery: confirm by the veto key": 49717,
+        "recovery: execute": 87246,
+        "recovery: propose": 327868,
+        "recovery: veto by the veto key": 44764,
+        "rotate key": 82960,
+        "sign of life by the owner key": 58808
       }
     },
     {
@@ -145,22 +145,22 @@
       "viaIR": true,
       "runtime": {
         "draft of V0.2": 17524,
-        "Recovery V2": 14862
+        "Recovery V2": 15057
       },
       "gas": {
-        "create account": 448634,
-        "executeSigned: native transfer": 81734,
-        "freeze by owner": 77890,
+        "create account": 448679,
+        "executeSigned: native transfer": 86837,
+        "freeze by owner": 80193,
         "policy: first guardian agrees": 101925,
         "policy: last guardian agrees, veto key replaced": 177044,
         "policy: owner and veto key replace the guardians": 164355,
-        "recovery: approve, schedule and freeze": 148742,
-        "recovery: confirm by the veto key": 50894,
-        "recovery: execute": 88372,
-        "recovery: propose": 327923,
-        "recovery: veto by the veto key": 42686,
-        "rotate key": 80298,
-        "sign of life by the owner key": 75802
+        "recovery: approve, schedule and freeze": 146684,
+        "recovery: confirm by the veto key": 49097,
+        "recovery: execute": 86308,
+        "recovery: propose": 327941,
+        "recovery: veto by the veto key": 44989,
+        "rotate key": 82601,
+        "sign of life by the owner key": 58800
       }
     },
     {
@@ -168,22 +168,22 @@
       "viaIR": true,
       "runtime": {
         "draft of V0.2": 20716,
-        "Recovery V2": 17695
+        "Recovery V2": 17952
       },
       "gas": {
-        "create account": 447977,
-        "executeSigned: native transfer": 81377,
-        "freeze by owner": 77576,
+        "create account": 447995,
+        "executeSigned: native transfer": 86453,
+        "freeze by owner": 79852,
         "policy: first guardian agrees": 101656,
         "policy: last guardian agrees, veto key replaced": 176628,
         "policy: owner and veto key replace the guardians": 163897,
-        "recovery: approve, schedule and freeze": 148522,
-        "recovery: confirm by the veto key": 50729,
-        "recovery: execute": 88076,
-        "recovery: propose": 327618,
-        "recovery: veto by the veto key": 42566,
-        "rotate key": 79596,
-        "sign of life by the owner key": 75532
+        "recovery: approve, schedule and freeze": 146446,
+        "recovery: confirm by the veto key": 48896,
+        "recovery: execute": 86000,
+        "recovery: propose": 327624,
+        "recovery: veto by the veto key": 44842,
+        "rotate key": 81872,
+        "sign of life by the owner key": 58502
       }
     }
   ],
@@ -317,13 +317,14 @@
       "TransientSlot.tload": 1
     },
     "Recovery V2": {
-      "ABI coding, function table and compiler helpers": 6303,
+      "ABI coding, function table and compiler helpers": 6320,
       "QGuardAccountV2.rotateValidator": 877,
       "PolicyModuleV2._setPolicy": 854,
       "QGuardAccountV2.executeBatchSigned": 799,
-      "RecoveryModuleV2.proposeRecovery": 628,
+      "RecoveryModuleV2.proposeRecovery": 636,
       "QGuardAccountV2.initialize": 566,
       "RecoveryModuleV2.executeRecovery": 532,
+      "RecoveryModuleV2.confirmRecovery": 425,
       "AccountStorageV2._requireUsableValidator": 424,
       "QGuardAccountV2.approvePolicyChange": 405,
       "RecoveryModuleV2._approve": 392,
@@ -331,13 +332,13 @@
       "RecoveryModuleV2.recoveryProposal": 348,
       "QGuardAccountV2.approveValidator": 340,
       "RecoveryModuleV2._requireLive": 338,
-      "AccountStorageV2._authorize": 325,
-      "RecoveryModuleV2.confirmRecovery": 301,
+      "AccountStorageV2._authorize": 331,
+      "RecoveryModuleV2.recoveryExecutableAt": 276,
       "QGuardAccountV2.isValidSignature": 273,
       "QGuardAccountV2.setFrozen": 273,
       "PolicyModuleV2._castFreezeVote": 245,
-      "RecoveryModuleV2.recoveryExecutableAt": 241,
       "QGuardAccountV2.executeSigned": 234,
+      "RecoveryModuleV2._setRecoveryDelays": 206,
       "ReentrancyGuardTransient.nonReentrant": 204,
       "QGuardAccountV2.supportsInterface": 192,
       "PolicyModuleV2._vote": 180,
@@ -346,7 +347,7 @@
       "AccountStorageV2.validatorConfig": 160,
       "AccountStorageV2._setKey": 160,
       "PolicyModuleV2._setFreeze": 156,
-      "RecoveryModuleV2._setRecoveryDelays": 153,
+      "QGuardAccountV2.signOfLife": 149,
       "AccountStorageV2._isCurrentKey": 141,
       "PolicyModuleV2._requireSeparateOwner": 134,
       "EIP712.eip712Domain": 126,
@@ -358,11 +359,11 @@
       "PolicyModuleV2._supportFreeze": 108,
       "EIP712._buildDomainSeparator": 104,
       "RecoveryModuleV2.voteCancelRecovery": 102,
-      "QGuardAccountV2.signOfLife": 102,
       "ReentrancyGuardTransient.REENTRANCY_GUARD_STORAGE": 99,
       "PolicyModuleV2.hasVotedFreeze": 93,
       "QGuardAccountV2._requireNotGuardianFrozen": 84,
       "AccountStorageV2.validatorApprovals": 83,
+      "AccountStorageV2._showLife": 83,
       "PolicyModuleV2.freezeVotes": 80,
       "PolicyModuleV2._freezeBallot": 65,
       "ShortStrings.byteLength": 64,
@@ -372,6 +373,7 @@
       "AccountStorageV2._requireNotExpired": 58,
       "AccountStorageV2.frozen": 57,
       "MessageHashUtils.toTypedDataHash": 57,
+      "RecoveryModuleV2.vetoRecovery": 56,
       "PolicyModuleV2._requireGuardian": 55,
       "ReentrancyGuardTransient._nonReentrantBeforeView": 55,
       "ShortStrings.toString": 55,
@@ -380,9 +382,8 @@
       "RecoveryModuleV2.approveRecovery": 51,
       "AccountStorageV2.ecdsaValidator": 51,
       "AccountStorageV2.factory": 51,
+      "AccountStorageV2.lastSignOfLife": 50,
       "QGuardAccountV2.receive": 48,
-      "RecoveryModuleV2.vetoRecovery": 48,
-      "RecoveryModuleV2._signOfLife": 48,
       "EIP712._EIP712Version": 45,
       "EIP712._EIP712Name": 44,
       "AccountStorageV2.freezeState": 42,
@@ -402,6 +403,7 @@
       "QGuardAccountV2.SET_FROZEN_TYPEHASH": 33,
       "EIP712.TYPE_HASH": 33,
       "PolicyModuleV2.onlyGuardian": 32,
+      "AccountStorageV2.lossRecoveryDelay": 31,
       "PolicyModuleV2._setGuardianFreeze": 27,
       "PolicyModuleV2.VOTE_WINDOW": 26,
       "AccountStorageV2.VALIDATOR_APPROVAL_DELAY": 26,
@@ -409,11 +411,9 @@
       "ReentrancyGuardTransient._nonReentrantBefore": 22,
       "RecoveryModuleV2.recoveryDelay": 21,
       "AccountStorageV2.keyEpoch": 21,
-      "RecoveryModuleV2.lastSignOfLife": 21,
       "PolicyModuleV2.guardianSetVersion": 21,
       "PolicyModuleV2.freezeRound": 21,
       "AccountStorageV2.nonce": 21,
-      "RecoveryModuleV2.lossRecoveryDelay": 21,
       "PolicyModuleV2.guardianRound": 21,
       "PolicyModuleV2.guardianThreshold": 21,
       "RecoveryModuleV2.recoveryNonce": 21,
@@ -421,7 +421,7 @@
       "EIP712._hashTypedDataV4": 14,
       "ReentrancyGuardTransient._nonReentrantAfter": 8,
       "TransientSlot.tstore": 7,
-      "RecoveryModuleV2.MAX_PROPOSAL_LIFETIME": 4,
+      "RecoveryModuleV2.MAX_PROPOSAL_LIFETIME": 5,
       "RecoveryModuleV2.MAX_RECOVERY_DELAY": 4,
       "RecoveryModuleV2.MIN_LOSS_RECOVERY_DELAY": 4,
       "RecoveryModuleV2.MAX_LOSS_RECOVERY_DELAY": 4,

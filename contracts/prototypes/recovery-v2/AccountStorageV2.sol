@@ -50,6 +50,12 @@ abstract contract AccountStorageV2 is IQGuardAccountV2, EIP712, ReentrancyGuardT
 
     mapping(address validator => ValidatorApproval) public validatorApprovals;
 
+    /// @notice Seconds without a sign of life before guardians alone may recover. Zero: never.
+    uint64 public lossRecoveryDelay;
+    /// @notice When the owner key or the veto key last showed that it is not lost.
+    ///         Stays zero while `lossRecoveryDelay` is zero, because nothing depends on it.
+    uint64 public lastSignOfLife;
+
     constructor(bytes32 instanceId_, address ecdsaValidator_) EIP712("QGuardAccount", "2") {
         instanceId = instanceId_;
         ecdsaValidator = ecdsaValidator_;
@@ -77,6 +83,13 @@ abstract contract AccountStorageV2 is IQGuardAccountV2, EIP712, ReentrancyGuardT
         unchecked {
             ++nonce;
         }
+        _showLife();
+    }
+
+    /// @dev Everything the owner key signs with a nonce counts, not only `signOfLife`.
+    ///      An owner who uses the account must not be taken for one who lost the key.
+    function _showLife() internal {
+        if (lossRecoveryDelay != 0) lastSignOfLife = uint64(block.timestamp);
     }
 
     function _requireNotExpired(uint256 deadline) internal view {

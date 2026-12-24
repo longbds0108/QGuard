@@ -190,13 +190,14 @@ contract QGuardAccountV2 is RecoveryModuleV2, IERC1271, IERC165 {
         if (byVetoKey && freezeState == FreezeState.Guardians) _setGuardianFreeze(FreezeState.Owner, REASON_POLICY);
     }
 
-    /// @notice Shows that the owner key or the veto key is not lost. Guardians alone
-    ///         then have to wait another `lossRecoveryDelay`. It does not stop a
+    /// @notice Shows that the owner key or the veto key is not lost, for an owner who has
+    ///         nothing else to sign. Guardians alone then wait another `lossRecoveryDelay`. It does not stop a
     ///         recovery that the veto key confirmed, and works during any freeze.
     /// @param auth Ignored if the veto key sends this itself, like `signature`.
     function signOfLife(Auth calldata auth, bytes calldata signature) external nonReentrant {
-        if (msg.sender != vetoKey) _authorize(auth, abi.encode(SIGN_OF_LIFE_TYPEHASH), signature);
-        _signOfLife();
+        if (msg.sender == vetoKey) _showLife();
+        else _authorize(auth, abi.encode(SIGN_OF_LIFE_TYPEHASH), signature);
+        emit SignOfLife(msg.sender);
     }
 
     /// @notice Owner freeze and unfreeze. Cannot lift a guardian freeze.

@@ -5,6 +5,7 @@ node_modules/
 *.password
 keystore/
 deployments/local.json
+deployments/local-v2.json
 contracts/out/
 contracts/cache/
 contracts/broadcast/

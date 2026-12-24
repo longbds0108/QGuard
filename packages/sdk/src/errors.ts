@@ -21,10 +21,10 @@ const contractMessages: Record<string, string> = {
   ProposalStale: "The key or guardians changed since this proposal was made, so it no longer applies.",
   ProposalInactive: "This proposal was cancelled or already carried out.",
   ProposalExpired: "This proposal expired.",
-  NotScheduled: "This proposal needs more guardian approvals.",
+  NotScheduled: "Somebody still has to agree to this recovery: guardians, or the veto key of a version 2 account.",
   DelayNotElapsed: "The recovery delay has not passed yet.",
-  InvalidExpiry: "The expiry must be later than the recovery delay and within 60 days.",
-  InvalidThreshold: "Use 3 to 7 guardians and a threshold of at least 2.",
+  InvalidExpiry: "This proposal ends before the recovery delay would be over, or lives too long. Propose it again.",
+  InvalidThreshold: "Use 3 to 7 guardians and a threshold of at least 2. In version 2, the threshold is more than half and less than all of them.",
   DuplicateGuardian: "Each guardian must be a different address.",
   InvalidGuardian: "One of the guardian addresses cannot be used.",
   // Recovery V2 only.

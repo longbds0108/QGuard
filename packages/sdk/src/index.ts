@@ -4,16 +4,19 @@ export * from "./chain.ts";
 export * from "./client.ts";
 export * from "./deployment.ts";
 export * from "./errors.ts";
-export * from "./events.ts";
+export { readHistory, accountsCreatedBy, readProposals, type AccountEvent, type AccountHistory, type ProposalStatus, type Proposal } from "./events.ts";
 export * from "./explorer.ts";
 export * from "./finality.ts";
 export * from "./format.ts";
 export * from "./migration.ts";
+export * from "./move-report.ts";
 export * from "./read.ts";
 export * from "./recovery-abi.ts";
 export * from "./recovery-account.ts";
+export * from "./recovery-client.ts";
+export * from "./recovery-history.ts";
 export * as recoveryOperations from "./recovery-operations.ts";
-export type { RecoveryAccountSetup } from "./recovery-operations.ts";
+export { policyProblems, RECOVERY_DEFAULTS, RECOVERY_LIMITS, setupProblems, type RecoveryAccountSetup } from "./recovery-operations.ts";
 export * from "./report.ts";
 export {
   QMS_ENDPOINTS, RpcPool, rpcPoolOf, type EndpointHealth, type EndpointProblem, type RpcEndpoint, type RpcHealth, type RpcLimits,

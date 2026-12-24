@@ -71,3 +71,27 @@ export async function readAccount(
     freeze: freezeStates[freeze],
   };
 }
+
+/**
+ * Whether what an account says about its key, guardians and freeze is final. It
+ * compares the state you have with the one at the newest final block. Works for
+ * both account versions.
+ */
+export async function readStateFinality(reader: Reader, account: Pick<AccountState, "address" | "nonce" | "keyEpoch" | "guardianSetVersion" | "freeze">): Promise<{
+  final: boolean; finalizedBlock: bigint;
+}> {
+  const { number } = await reader.getBlock({ blockTag: "finalized" });
+  const { results } = await readMany(
+    reader, (["nonce", "keyEpoch", "guardianSetVersion", "freezeState"] as const).map((functionName) => ({ address: account.address, abi: accountAbi, functionName })), number,
+  );
+  // An account younger than the final block does not answer there, which means not final. Otherwise the endpoint failed.
+  if (results.some(({ ok }) => !ok) && (await reader.getCode({ address: account.address, blockNumber: number }))) {
+    throw new Error("The account could not be read at the newest final block");
+  }
+  const [nonce, keyEpoch, version, freeze] = results.map((result) => (result.ok ? result.value : null));
+  return {
+    finalizedBlock: number,
+    final: nonce === account.nonce && keyEpoch === account.keyEpoch && version === account.guardianSetVersion
+      && freeze !== null && freezeStates[freeze as number] === account.freeze,
+  };
+}

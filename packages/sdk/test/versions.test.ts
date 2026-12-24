@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  createPublicClient, createWalletClient, custom, encodeAbiParameters, getContractAddress, hashStruct, hashTypedData, http, keccak256, parseEther, parseUnits, recoverAddress, toBytes,
+  createPublicClient, createWalletClient, custom, encodeAbiParameters, hashStruct, hashTypedData, http, keccak256, parseEther, parseUnits, recoverAddress, toBytes,
   type Address, type Hex,
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
@@ -19,19 +19,8 @@ const root = join(import.meta.dirname, "../../..");
 let v2: RecoveryDeployment;
 beforeAll(async () => {
   await open(8585);
-  // The prototype, deployed to the local chain only.
-  const { abi, bytecode } = artifact("AccountFactoryV2", "AccountFactoryV2");
-  const instanceId = keccak256(toBytes("local prototype"));
-  const from = await funded();
-  const receipt = await mined(await wallet(from).deployContract({ abi, bytecode, args: [instanceId, d.contracts.ecdsaValidator.address] }));
-  const factory = receipt.contractAddress!;
-  const implementation = getContractAddress({ from: factory, nonce: 1n });
-  const at = async (address: Address) =>
-    ({ address, codeHash: keccak256((await reader.getCode({ address }))!), txHash: receipt.transactionHash, block: Number(receipt.blockNumber) });
-  v2 = {
-    status: "deployed", accountVersion: "2", chainId: d.chainId, genesisHash: d.genesisHash, instanceId, testTokens: [],
-    contracts: { factory: await at(factory), implementation: await at(implementation), ecdsaValidator: d.contracts.ecdsaValidator },
-  };
+  // The prototype, deployed to the local chain only, by the script that would deploy it to the testnet.
+  v2 = chain.recoveryDeployment;
 });
 afterAll(close);
 
@@ -144,11 +133,11 @@ describe("version 2 accounts", () => {
 
     const freshVeto = await funded();
     let context = await recoveryOperations.signingContext(reader, v2, state);
-    const change = recoveryOperations.changePolicy(context, state, owner.address, { guardians: setup.guardians, threshold: 2n, vetoKey: freshVeto.address });
-    const signature = await owner.signTypedData(change.signatures[0].typedData as never);
-    const request = change.toTransaction([signature]);
+    const change = recoveryOperations.changePolicy(context, state, owner.address, { guardians: setup.guardians, threshold: 2n, vetoKey: freshVeto.address }, generatePrivateKey());
+    const signatures = await Promise.all([owner, freshVeto].map((key, i) => key.signTypedData(change.signatures[i].typedData as never)));
+    const request = change.toTransaction(signatures);
     expect(await refusal(reader.estimateGas({ account: owner.address, ...request }))).toBe("NotGuardian");
-    for (const guardian of guardians.slice(0, 2)) await run(change, guardian, owner);
+    for (const guardian of guardians.slice(0, 2)) await run(change, guardian, owner, freshVeto);
     state = await readRecoveryAccount(reader, v2, address);
     expect(state.vetoKey).toBe(freshVeto.address);
 

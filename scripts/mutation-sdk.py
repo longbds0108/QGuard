@@ -11,6 +11,7 @@ from queue import Queue
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 R, D, T, M, O = "rpc", "deployment", "finality", "migration", "operations"
 V, A = "versions", "account-move"
+H, B, L, C, K = "recovery-history", "move-report", "recovery-operations", "recovery-client", "account"
 MUTATIONS = [
     # Several endpoints
     ("conflicting endpoints reported as agreeing", R, 'return new Set(hashes).size === 1 ? "agree" : "conflict";', 'return "agree";'),
@@ -75,6 +76,36 @@ MUTATIONS = [
     ("wrong amounts accepted", A, "if (amounts.length !== 1 || amounts[0] !== BigInt(amount)) {", "if (amounts.length > 99) {"),
     ("next batch offered while the network is unknown", A, 'return open?.status === "pending" ? open : null;', "return open ?? null;"),
     ("frozen source accepted", A, 'if (old.freeze !== "none") throw', 'if (old.freeze === null) throw'),
+    # Reports and what is final
+    ("unfinished move reported as verified", B, 'isMoveVerified(move) ? "VERIFIED"', 'move.batches.some(({ status }) => status === "verified") ? "VERIFIED"'),
+    ("missing assets left out of the report", B, 'filter(({ status }) => status !== "verified").flatMap', 'filter(({ status }) => status === "failed").flatMap'),
+    ("balance that cannot be read shown as zero", B, "return result.ok ? String(result.value) : null;", 'return result.ok ? String(result.value) : "0";'),
+    ("balances read before they are final", B, 'reader.getBlock({ blockTag: "finalized" })', 'reader.getBlock({ blockTag: "latest" })'),
+    ("new state called final too early", K, 'reader.getBlock({ blockTag: "finalized" })', 'reader.getBlock({ blockTag: "latest" })'),
+    ("freeze not compared for finality", K, "&& freeze !== null && freezeStates[freeze as number] === account.freeze", ""),
+    # Recovery requests, as the chain has them
+    ("recovery shown as ready without its time", H, 'if (executableAt !== never && timestamp >= executableAt) return "ready";', 'if (executableAt !== never) return "ready";'),
+    ("replaced recovery shown as open", H, 'if (p.keyEpoch !== account.keyEpoch || p.guardianSetVersion !== account.guardianSetVersion) return "stale";', ""),
+    ("expired recovery shown as open", H, 'if (timestamp > p.expiry) return "expired";', ""),
+    ("refused recovery shown as open", H, 'if (p.closed) return "cancelled";', ""),
+    ("missing veto key not said", H, 'return p.confirmedAt ? "waiting" : "needs-veto-key";', 'return "waiting";'),
+    ("guardians alone not said", H, "byGuardiansAlone: executableAt !== never && !p.confirmedAt,", "byGuardiansAlone: false,"),
+    ("votes to withdraw taken for approvals", H, "approvedBy: voted(0), withdrawnBy: voted(guardians.length)", "approvedBy: voted(guardians.length), withdrawnBy: voted(0)"),
+    ("change shown without comparing its hash", H, "content.change, content.deadline) === hash;", "content.change, content.deadline) !== null;"),
+    ("change sent through another contract trusted", H, "to && isAddressEqual(to, account.address) ? contentOf(input) : null;", "contentOf(input);"),
+    ("expired change shown as open", H, 'timestamp > content.deadline ? "expired" : "collecting"', '"collecting"'),
+    # What people are asked to sign
+    ("new veto key without a proof", L, "if (!sameAddress(change.vetoKey, account.vetoKey)) {", "if (false) {"),
+    ("bad policy offered for signing", L, 'if (problems.length > 0) throw new QGuardError("INVALID_INPUT", problems.join(" "));', ""),
+    ("two quorums possible", L, "check(threshold * 2n > BigInt(count)", "check(threshold * 2n >= BigInt(count)"),
+    ("veto key may be a guardian", L, "check(!guardians.some((who) => sameAddress(who, vetoKey)),", "check(true,"),
+    ("owner key may be the veto key", L, "check(!sameAddress(signer, vetoKey),", "check(true,"),
+    ("guardians alone on by default", L, "mainnetRecoveryDelay: 48n * 3_600n, lossRecoveryDelay: 0n,", "mainnetRecoveryDelay: 48n * 3_600n, lossRecoveryDelay: 90n * DAY,"),
+    ("only the owner key proves itself", L, "[setup.signer, setup.vetoKey].map((by)", "[setup.signer].map((by)"),
+    ("proposal ends before guardians alone may act", L, "now + lossRecoveryDelay + RECOVERY_LIMITS.proposalLifetime - DAY;", "now + RECOVERY_LIMITS.proposalLifetime - DAY + 0n * lossRecoveryDelay;"),
+    ("guardian accepted as the new owner key", C, "if ([state.vetoKey, ...state.guardians].some((who) => isAddressEqual(who, key))) {", "if (false) {"),
+    ("simulated without checking the signatures", C, "await Promise.all(operation.signatures.map((wanted, i) => operations.requireSigner(wanted, signatures[i])));", ""),
+    ("recovery client on another network", C, "await requireNetwork(reader, deployment);\n        await Promise", "await Promise"),
 ]
 WORKERS = 2
 ports = Queue()

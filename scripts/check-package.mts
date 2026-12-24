@@ -51,6 +51,7 @@ try {
       check(`types, ${label}, Bundler`, () => quiet("--module", "esnext", "--moduleResolution", "bundler")),
       check(`types of the package itself, ${label}`, () => quiet("-p", "strict.json")),
       check(`npm run read, ${label}`, async () => (await run("npm", ["run", "--silent", "read"])).replace(/\s+/g, " ").trim()),
+      check(`npm run version, ${label}`, async () => (await run("npm", ["run", "--silent", "version"])).trim()),
     ]);
   }
   await check("Node 20 imports and reads", async () => {

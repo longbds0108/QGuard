@@ -2,10 +2,10 @@ import { bytesToHex, isAddressEqual, type Address, type Hex } from "viem";
 import { readAccount, type AccountState } from "./account.ts";
 import { createReader, qmsTestnet, type Reader } from "./chain.ts";
 import { checkNetwork, isLive, requireNetwork, requireVersion, testnetDeployment, type Deployment, type LiveDeployment } from "./deployment.ts";
-import { QGuardError, toQGuardError } from "./errors.ts";
+import { QGuardError } from "./errors.ts";
 import { createQmsscan, type Explorer } from "./explorer.ts";
 import { observeTx, readHeads, waitForFinality, type WaitOptions } from "./finality.ts";
-import { checkAddress } from "./format.ts";
+import { address, typedErrors } from "./input.ts";
 import {
   buildPlan, checkTransfer, estimateStep, gasReserve, nextStep, prepareStep, quoteFees, resumePlan,
   type MigrationPlan, type MigrationProgress, type PlanAsset, type TransferCheck,
@@ -24,28 +24,6 @@ export interface QGuardClientOptions {
   /** The QMS Testnet deployment unless you run your own. */
   deployment?: Deployment;
   explorer?: Explorer;
-}
-
-const address = (value: string, name = "address"): Address => {
-  const checked = checkAddress(value);
-  if ("problem" in checked) throw new QGuardError("INVALID_INPUT", `${name} is not a valid address.`);
-  return checked.address;
-};
-
-/** Every method of a group rejects with a QGuardError and nothing else. */
-function typedErrors<T extends Record<string, (...args: never[]) => Promise<unknown>>>(group: T): T {
-  return Object.fromEntries(
-    Object.entries(group).map(([name, run]) => [
-      name,
-      async (...args: never[]) => {
-        try {
-          return await run(...args);
-        } catch (error) {
-          throw toQGuardError(error);
-        }
-      },
-    ]),
-  ) as T;
 }
 
 /** Reads only. It holds no key, and nothing in it can sign or send. */

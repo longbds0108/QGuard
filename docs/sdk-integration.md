@@ -107,13 +107,31 @@ The wallet sends, so the SDK cannot stop an application from sending twice. Thes
 | `not-initialized` | Nobody can use it. Send nothing there. |
 | `mismatch` | The manifest and the chain disagree |
 
-`requireAccount(reader, deployments, address, version)` does the same and throws. Version 2 accounts have `readRecoveryAccount`, `readRecoveryProposal` and the namespace `recoveryOperations`. `createQGuardClient` and `createQGuardActions` work with version 1 only, and answer `UNSUPPORTED_ACCOUNT_VERSION` for a version 2 manifest. A signature for one version means nothing to the other, because the version is part of the signed domain.
+`requireAccount(reader, deployments, address, version)` does the same and throws. `createQGuardClient` and `createQGuardActions` work with version 1 only, and answer `UNSUPPORTED_ACCOUNT_VERSION` for a version 2 manifest. A signature for one version means nothing to the other, because the version is part of the signed domain.
+
+### Version 2 client
+
+`createRecoveryClient({ deployment, legacy, rpcUrl, explorer })` needs the manifest of a version 2 deployment. None is included, because there is none on QMS Testnet.
+
+| Method | Gives |
+|---|---|
+| `checkCompatibility`, `identify`, `getAccount` | Network check, version of an account, its state at one block |
+| `getRecoveryPolicy`, `getGuardians`, `getFreezeVotes` | Who has to agree to what, and who voted |
+| `getHistory` | Typed events, oldest first. `problem` names blocks that could not be searched. |
+| `getRecoveryRequests` | Every recovery with its status: `collecting`, `needs-veto-key`, `waiting`, `ready`, `executed`, `cancelled`, `expired` or `stale` |
+| `getPolicyChanges` | Changes of guardians or veto key that guardians voted on. The content is recovered from the first vote and shown only if it gives the hash on chain. |
+| `buildAccount`, `buildRecoveryRequest`, `buildPolicyChange`, `buildFreeze`, `buildSignOfLife`, `buildKeyRotation` | Unsigned operations. `operation.signatures` says which key signs what. |
+| `simulate` | Checks the signatures, runs the call, returns a transaction for your wallet |
+| `waitForFinality` | The same as for version 1 |
+| `planMove`, `resumeMove`, `buildMoveBatch`, `reportMove` | A move from version 1, from the plan to a report that says `VERIFIED` only if everything arrived |
+
+What guardians and the veto key send themselves (`approveRecovery`, `confirmRecovery`, `vetoRecovery`, `executeRecovery`, `voteCancelRecovery`, `voteFreeze`) is in `recoveryOperations`. `RECOVERY_DEFAULTS` holds the values the project's owner decided: 10 minutes delay on the testnet, guardians alone off, 90 days when turned on. `setupProblems` and `policyProblems` name what the contract would refuse, before anybody signs.
 
 **Moving from version 1 to 2:** `planAccountMove`, `nextBatch`, `batchOperation`, `resumeAccountMove`, `isMoveVerified`. The address changes. See the [strategy](audit/recovery-v2/migration.md).
 
 **Post-quantum validators later.** A validator is not an account version. `describeValidator(reader, deployment, address, records)` compares the code of a validator with records you give it. Only the built-in ECDSA validator is `supported`. A record with the status `research` never is.
 
-**Coming from 0.2.0:** nothing has to change. All exports are still there with the same behaviour, and the tests of 0.2.0 pass unchanged. One error code is new.
+**Coming from 0.2.0 or 0.3.0:** nothing has to change for version 1. For version 2, `recoveryOperations.changePolicy` now needs a random challenge when the veto key changes, because the new key has to prove that somebody holds it.
 
 ## Errors
 

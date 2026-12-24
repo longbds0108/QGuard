@@ -1,7 +1,7 @@
 import { decodeEventLog, pad, toEventSelector, type Address, type Hex } from "viem";
 import { accountAbi, factoryAbi } from "./abi.ts";
 import type { Reader } from "./chain.ts";
-import type { LiveDeployment } from "./deployment.ts";
+import type { LiveDeployment, RecoveryDeployment } from "./deployment.ts";
 import { recentStart, rpcLogs, type Explorer, type RawLog } from "./explorer.ts";
 import { readMany, type ReadCall } from "./read.ts";
 
@@ -9,7 +9,7 @@ import { readMany, type ReadCall } from "./read.ts";
  * Explorer history plus the newest blocks from the RPC, so an event shows up
  * before QMSScan has indexed it.
  */
-async function logsOf(reader: Reader, explorer: Explorer, contract: Address, topics?: { topic0?: Hex; topic2?: Hex }) {
+export async function logsOf(reader: Reader, explorer: Explorer, contract: Address, topics?: { topic0?: Hex; topic2?: Hex }) {
   const latest = await reader.getBlockNumber({ cacheTime: 0 });
   const recentFrom = recentStart(latest);
   const [history, indexed, recent] = await Promise.all([
@@ -62,7 +62,7 @@ export async function readHistory(reader: Reader, explorer: Explorer, account: A
 }
 
 /** Accounts this wallet created through the factory. */
-export async function accountsCreatedBy(reader: Reader, explorer: Explorer, d: LiveDeployment, creator: Address): Promise<Address[]> {
+export async function accountsCreatedBy(reader: Reader, explorer: Explorer, d: LiveDeployment | RecoveryDeployment, creator: Address): Promise<Address[]> {
   const created = factoryAbi.find((item) => item.type === "event" && item.name === "AccountCreated")!;
   const { logs } = await logsOf(reader, explorer, d.contracts.factory.address, {
     topic0: toEventSelector(created as never), topic2: pad(creator.toLowerCase() as Hex),

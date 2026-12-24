@@ -1,0 +1,375 @@
+{
+  "environment": {
+    "network": "QMS Testnet",
+    "rpc": "https://rpc.testnet.qms.finance",
+    "chainId": 19480,
+    "block": "206503",
+    "at": "2026-12-24T03:49:30.958Z",
+    "commit": "dd9c8b5-dirty"
+  },
+  "input": "160 zero bytes",
+  "gasOfAnEmptyAddress": 2713,
+  "somethingAnswersAt": [],
+  "results": [
+    {
+      "address": "0x0000000000000000000000000000000000000002",
+      "block": "206503",
+      "draft": null,
+      "note": "control: SHA-256",
+      "code": "0x",
+      "ok": true,
+      "returned": "0xb393978842a0fa3d3e1470196f098f473f9678e72463cb65ec4ab5581856c2e4",
+      "gas": 455
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000100",
+      "block": "206503",
+      "draft": null,
+      "note": "control: P-256",
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 7113
+    },
+    {
+      "address": "0x0000000000000000000000000000000000dead01",
+      "block": "206503",
+      "draft": null,
+      "note": "control: empty address",
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000012",
+      "block": "206503",
+      "draft": "EIP-8355 ML-DSA-44",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000013",
+      "block": "206503",
+      "draft": "EIP-8355 ML-DSA-65",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000014",
+      "block": "206503",
+      "draft": "EIP-8355 ML-DSA-87",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000015",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000016",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000017",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000018",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000019",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001a",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001b",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001c",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001d",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001e",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000001f",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000020",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000021",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000022",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000023",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000024",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000025",
+      "block": "206503",
+      "draft": "EIP-8051 ML-DSA-65",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000026",
+      "block": "206503",
+      "draft": "EIP-8051 ML-DSA-87",
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000027",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000028",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000029",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002a",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002b",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002c",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002d",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002e",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x000000000000000000000000000000000000002f",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000101",
+      "block": "206502",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000102",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000103",
+      "block": "206503",
+      "draft": null,
+      "note": null,
+      "code": "0x",
+      "ok": true,
+      "returned": "0x",
+      "gas": 2713
+    }
+  ]
+}

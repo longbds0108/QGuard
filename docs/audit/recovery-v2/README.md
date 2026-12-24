@@ -6,16 +6,16 @@
 |---|---|
 | [Authorization matrix](authorization-matrix.md) | Who may do what: deployed contracts, V0.2 draft, Recovery V2 |
 | [Threat model](threat-model.md) | One party compromised, two parties, denial of service, races, downgrade |
-| [Findings](findings.md) | Seven findings with a test that shows each one, and what was done |
+| [Findings](findings.md) | Nine findings with a test that shows each one, and what was done |
 | [Assumptions and limitations](assumptions-and-limitations.md) | What has to be true, and what the design does not do |
 | [Contract size](contract-size.md) | Where the bytes go, compiler settings, gas before and after |
 | [Test results](test-results.md) | Fuzzing, state machine, exhaustive search, mutations, Slither, and how to repeat them |
 | [Test vectors](test-vectors.json) | One signed message of each of the nine types, with hashes and signatures |
-| [From version 1 to version 2](migration.md) | How assets move to a new account |
+| [From version 1 to version 2](../../migration-v1-v2.md) | How assets move to a new account |
 
 ## Scope
 
-[contracts/prototypes/recovery-v2](../../../contracts/prototypes/recovery-v2), 644 lines without comments and blanks. Solidity 0.8.30, EVM version Prague, 10,000 optimizer runs, legacy pipeline.
+[contracts/prototypes/recovery-v2](../../../contracts/prototypes/recovery-v2), 647 lines without comments and blanks, frozen as described in the [audit scope](../../audit-scope.md). Solidity 0.8.30, EVM version Prague, 10,000 optimizer runs, legacy pipeline.
 
 | File | Role |
 |---|---|
@@ -38,7 +38,7 @@ An account has three parties:
 | Veto key | An address: a second wallet, a hardware key or a contract | Sends its own transactions |
 | Guardians | 3 to 7 addresses. The threshold is a majority and less than all | Each sends its own transactions |
 
-The rule behind everything else: **replacing one party takes the active agreement of the other two. Silence is never agreement**, with one exception that an owner can turn off when creating the account.
+The rule behind everything else: **replacing one party takes the active agreement of the other two. Silence is never agreement**, with one exception that an owner can turn on when creating the account.
 
 | Replaced | By | How |
 |---|---|---|
@@ -89,6 +89,5 @@ A policy change, a sign of life, a confirmation and a veto work in every state. 
 
 ## Not ready yet
 
-- The decisions in [recovery-security.md](../../recovery-security.md#decisions-needed) belong to the owner of the project. An audit should start after them, on a fixed commit.
-- The app has no screens for version 2 accounts. Showing a proposal, a sign of life that is due, and a policy change clearly is part of the security.
+- Two of the [open questions](../../recovery-security.md#decisions) would change the code. The owner of the project should answer them before an audit starts.
 - Nothing ran on QMS Testnet.

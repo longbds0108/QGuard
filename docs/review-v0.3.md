@@ -13,7 +13,7 @@ No contract was deployed and the SDK was not published. The contracts on QMS Tes
 | Verification | [State machine, exhaustive search, authorization matrix, mutations](audit/recovery-v2/test-results.md) | Done |
 | Post-quantum | [ML-DSA-44, SLH-DSA-SHA2-128s and ECDSA](post-quantum-research.md#both-schemes-under-the-same-conditions) under the same conditions | Research only |
 | SDK | [Account versions](sdk-integration.md#account-versions), 0.3.0-alpha.0. The API of 0.2.0 is unchanged | Not published |
-| Moving to version 2 | [Strategy](audit/recovery-v2/migration.md), and an implementation tried on a local chain | Not usable before a deployment |
+| Moving to version 2 | [Strategy](migration-v1-v2.md), and an implementation tried on a local chain | Not usable before a deployment |
 | Audit | [Material](audit/recovery-v2/README.md) | Ready to hand over. **No audit was done.** |
 
 ## Open
@@ -59,7 +59,7 @@ Before is V0.2 at `58d14be`, after is `de36ddc` ([output](../evidence/test-resul
 | Demo on a local chain | passed | passed |
 | Vulnerable dependencies | 0 | 0 |
 
-The scanners ran again on the whole project ([output](../evidence/security/scan.txt)). Slither has 9 results on the deployed contracts, all [known and read](independent-audit-scope.md#slither-results). Gitleaks took a public address in the test vectors for a key; it is on the list of exceptions now, and a second run found nothing. Echidna broke no rule, and found the bug planted in a copy.
+The scanners ran again on the whole project ([output](../evidence/security/scan.txt)). Slither has 9 results on the deployed contracts, all [known and read](audit-scope.md#slither-results). Gitleaks took a public address in the test vectors for a key; it is on the list of exceptions now, and a second run found nothing. Echidna broke no rule, and found the bug planted in a copy.
 
 The long runs of Recovery V2 come on top: [results](audit/recovery-v2/test-results.md).
 

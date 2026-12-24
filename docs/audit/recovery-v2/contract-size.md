@@ -8,7 +8,8 @@ Measured by [scripts/contract-size.py](../../../scripts/contract-size.py) with s
 |---|---:|---:|---:|---:|
 | Deployed | 19,805 | 4,771 (19.4%) | 20,952 | 23,351 |
 | V0.2 draft | 24,428 | 148 (0.6%) | 25,582 | 28,024 |
-| **Recovery V2** | **20,598** | **3,978 (16.2%)** | **21,717** | **24,098** |
+| Recovery V2 as of V0.3 | 20,598 | 3,978 (16.2%) | 21,717 | 24,098 |
+| **Recovery V2 as of V0.4** | **20,971** | **3,605 (14.7%)** | **22,090** | **24,471** |
 
 The goal was 10% of free room. It is met with the same compiler settings as the deployed contracts.
 
@@ -36,15 +37,15 @@ The largest functions of Recovery V2 are `rotateValidator` (877), `_setPolicy` (
 
 | Runs | Pipeline | Recovery V2 | V0.2 draft | Create account | Transfer | Rotate key | Execute recovery |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| 1 | Legacy | 17,655 | 20,671 | 451,380 | 82,634 | 81,504 | 90,113 |
-| 200 | Legacy | 17,912 | 21,027 | 451,100 | 82,304 | 81,223 | 89,598 |
-| 1,000 | Legacy | 19,121 | 22,307 | 450,880 | 82,261 | 81,021 | 89,461 |
-| **10,000** | **Legacy** | **20,598** | **24,428** | **450,477** | **82,182** | **80,861** | **89,407** |
-| 1,000,000 | Legacy | 22,031 | 25,726 | 449,819 | 82,077 | 80,577 | 89,295 |
-| 200 | Via IR | 14,862 | 17,524 | 448,634 | 81,734 | 80,298 | 88,372 |
-| 10,000 | Via IR | 17,695 | 20,716 | 447,977 | 81,377 | 79,596 | 88,076 |
+| 1 | Legacy | 17,926 | 20,671 | 451,443 | 87,868 | 83,938 | 88,094 |
+| 200 | Legacy | 18,180 | 21,027 | 451,151 | 87,526 | 83,645 | 87,579 |
+| 1,000 | Legacy | 19,395 | 22,307 | 450,919 | 87,453 | 83,413 | 87,418 |
+| **10,000** | **Legacy** | **20,971** | **24,428** | **450,513** | **87,365** | **83,244** | **87,358** |
+| 1,000,000 | Legacy | 22,404 | 25,726 | 449,855 | 87,260 | 82,960 | 87,246 |
+| 200 | Via IR | 15,057 | 17,524 | 448,679 | 86,837 | 82,601 | 86,308 |
+| 10,000 | Via IR | 17,952 | 20,716 | 447,995 | 86,453 | 81,872 | 86,000 |
 
-**The setting stays at 10,000 runs, legacy.** The IR pipeline gives smaller and cheaper code, but it is another code generator than the one behind the deployed contracts and all earlier results. Gas differs by about 1%. If a later feature needs room, 200 runs free another 2,686 bytes for 122 gas per transfer. An auditor should be told before such a change, because they review one exact bytecode.
+**The setting stays at 10,000 runs, legacy.** The IR pipeline gives smaller and cheaper code, but it is another code generator than the one behind the deployed contracts and all earlier results. Gas differs by about 1%. If a later feature needs room, 200 runs free another 2,791 bytes for 161 gas per transfer. An auditor should be told before such a change, because they review one exact bytecode.
 
 ## Splitting the contract
 
@@ -57,20 +58,20 @@ The largest functions of Recovery V2 are `rotateValidator` (877), `_setPolicy` (
 
 ## Gas before and after
 
-| Operation | Deployed | V0.2 draft | Recovery V2 |
-|---|---:|---:|---:|
-| Create account | 399,294 | 425,343 | 450,477 |
-| Native transfer | 81,830 | 81,859 | 82,182 |
-| Owner freeze | 77,353 | 77,381 | 77,738 |
-| Rotate key | 73,446 | 76,140 | 80,861 |
-| Propose recovery | 246,383 | 324,066 | 328,021 |
-| Last approval, schedules and freezes | 76,824, does not freeze | 147,068 | 149,650 |
-| Confirm by the veto key | – | – | 51,302 |
-| Execute recovery | 68,587 | 85,432 | 89,407 |
-| Veto by the veto key | – | 42,442 | 42,393 |
-| New guardians, by owner and veto key | – | 162,456 | 166,157 |
-| New policy by guardians, first and last vote | – | – | 102,532 and 178,815 |
-| New policy after waiting | – | 238,415 and 129,523 | Not possible any more |
-| Sign of life by the owner key | – | – | 75,795 |
+| Operation | Deployed | V0.2 draft | Recovery V2, V0.3 | Recovery V2, V0.4 |
+|---|---:|---:|---:|---:|
+| Create account | 399,294 | 425,343 | 450,477 | 450,513 |
+| Native transfer | 81,830 | 81,859 | 82,182 | 87,365 |
+| Owner freeze | 77,353 | 77,381 | 77,738 | 80,121 |
+| Rotate key | 73,446 | 76,140 | 80,861 | 83,244 |
+| Propose recovery | 246,383 | 324,066 | 328,021 | 328,027 |
+| Last approval, schedules and freezes | 76,824, does not freeze | 147,068 | 149,650 | 147,601 |
+| Confirm by the veto key | – | – | 51,302 | 49,731 |
+| Execute recovery | 68,587 | 85,432 | 89,407 | 87,358 |
+| Veto by the veto key | – | 42,442 | 42,393 | 44,776 |
+| New guardians, by owner and veto key | – | 162,456 | 166,157 | 166,157 |
+| New policy by guardians, first and last vote | – | – | 102,532 and 178,815 | 102,532 and 178,815 |
+| New policy after waiting | – | 238,415 and 129,523 | Not possible any more | Not possible any more |
+| Sign of life by the owner key | – | – | 75,795 | 58,850 |
 
-An everyday transfer costs 0.4% more than today. Rotation costs 10% more, because the new key is compared with veto key and guardians. A whole recovery with two guardians costs 618,380 gas instead of 391,794.
+These are for an account with the path for lost keys turned on. In V0.4, everything the owner key signs also writes the time of the last sign of life ([F-8](findings.md#f-8)), which adds about 5,000 gas to a transfer: 6.8% more than on the deployed contracts. A whole recovery with two guardians costs 612,717 gas instead of 391,794.

@@ -1,5 +1,7 @@
 # SDK integration
 
+**Alpha, 0.4.0-alpha.0.** Methods can change between versions. Not audited.
+
 `qguard-sdk` is the logic of the QGuard app as a package. The app uses the same source, so there is no second copy that could behave differently. It lives in [packages/sdk](../packages/sdk) and is not published on npm.
 
 It needs `viem` 2.58 or later as a peer dependency, and runs in browsers and Node 20 or later. Start with the [README](../packages/sdk/README.md).
@@ -127,7 +129,7 @@ The wallet sends, so the SDK cannot stop an application from sending twice. Thes
 
 What guardians and the veto key send themselves (`approveRecovery`, `confirmRecovery`, `vetoRecovery`, `executeRecovery`, `voteCancelRecovery`, `voteFreeze`) is in `recoveryOperations`. `RECOVERY_DEFAULTS` holds the values the project's owner decided: 10 minutes delay on the testnet, guardians alone off, 90 days when turned on. `setupProblems` and `policyProblems` name what the contract would refuse, before anybody signs.
 
-**Moving from version 1 to 2:** `planAccountMove`, `nextBatch`, `batchOperation`, `resumeAccountMove`, `isMoveVerified`. The address changes. See the [strategy](audit/recovery-v2/migration.md).
+**Moving from version 1 to 2:** `planAccountMove`, `nextBatch`, `batchOperation`, `resumeAccountMove`, `isMoveVerified`. The address changes. See the [strategy](migration-v1-v2.md).
 
 **Post-quantum validators later.** A validator is not an account version. `describeValidator(reader, deployment, address, records)` compares the code of a validator with records you give it. Only the built-in ECDSA validator is `supported`. A record with the status `research` never is.
 

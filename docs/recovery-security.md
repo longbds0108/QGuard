@@ -1,6 +1,6 @@
 # Guardian recovery: weaknesses and proposed fix
 
-Status on 2026-12-24, V0.3: **the deployed contracts still have the High and the Medium weakness, and one more Medium one was found.** The fix exists only as a prototype in [contracts/prototypes/recovery-v2](../contracts/prototypes/recovery-v2). It is not deployed, nobody independent has reviewed it, and adopting it is the owner's decision.
+Status on 2026-12-24, V0.4: **the deployed contracts still have one High and two Medium weaknesses.** The fix is a prototype in [contracts/prototypes/recovery-v2](../contracts/prototypes/recovery-v2), with pages in the [app](recovery-v2-integration.md). It is not deployed, and nobody independent has reviewed it.
 
 This page explains the choice. The details are in the [material for an audit](audit/recovery-v2/README.md).
 
@@ -8,7 +8,7 @@ This page explains the choice. The details are in the [material for an audit](au
 |---|---|---|---|
 | **High.** A stolen owner key blocks recovery for ever | Open | Solved | Solved |
 | **High.** A stolen owner key takes over guardians and veto key after 48 hours | Can replace the guardians at once | **Had this problem** | Solved |
-| **High.** Guardians alone take the account if the veto key does not look | By design | **Had this problem** | Solved, except after 30 days or more of silence. Can be turned off. |
+| **High.** Guardians alone take the account if the veto key does not look | By design | **Had this problem** | Solved. An owner can allow it after 30 days or more of silence; off by default |
 | **Medium.** The owner key hinders the guardians' freeze and replaces all guardians | Open | Solved in part | Solved |
 | **Medium.** Two of four guardians undo what the other two decide | Open for such settings | **Had this problem** | Solved |
 
@@ -63,7 +63,7 @@ The reason for the rules was a lost veto key: without them, nobody can replace i
 | Owner key, veto key and guardians are different addresses | One theft must not count twice |
 | Freeze votes end after 7 days | An old vote does not count years later |
 
-**One exception, chosen when the account is created.** If both keys are lost, guardians alone can recover after `lossRecoveryDelay`, 30 to 180 days, in which neither key showed a sign of life. With `lossRecoveryDelay = 0` there is no exception.
+**One exception, chosen when the account is created.** If both keys are lost, guardians alone can recover after `lossRecoveryDelay`, 30 to 180 days, in which neither key did anything. With `lossRecoveryDelay = 0` there is no exception.
 
 ### What was considered and rejected
 
@@ -89,13 +89,25 @@ All situations with one and two compromised parties: [threat model](audit/recove
 
 ## Existing accounts
 
-Accounts cannot be upgraded, by design. Adopting this means a new factory, new addresses, and moving the assets: [from version 1 to version 2](audit/recovery-v2/migration.md). Existing accounts keep today's rules.
+Accounts cannot be upgraded, by design. Adopting this means a new factory, new addresses, and moving the assets: [from version 1 to version 2](migration-v1-v2.md). Existing accounts keep today's rules.
 
 What owners of deployed accounts can do today: use three guardians with a threshold of two, keep the owner key out of the guardian set, and agree with the guardians that they freeze first and quickly.
 
-## Decisions needed
+## Decisions
 
-1. **Adopt this design?** It needs an independent audit first, then a deployment and new account addresses.
-2. **Is a mandatory second key acceptable for users?** Making it optional brings the High finding back for every account without one.
-3. **The exception for two lost keys: on or off by default?** The suggestion is on, with 90 days, and a clear choice when creating the account.
-4. **The shortest recovery delay for real value.** The suggestion is 24 to 48 hours.
+Made by the owner of the project on 2026-12-24:
+
+| Question | Decision |
+|---|---|
+| Adopt this design? | Yes, as the next architecture. **Not deployed yet**: that needs an approval of its own |
+| Is a separate veto key mandatory? | Yes |
+| May the owner key alone change the security settings? | No |
+| Guardians alone, when both keys are lost | **Off by default.** A person can turn it on when creating the account, with 90 days suggested |
+| Recovery delay | 10 minutes on the testnet. 48 hours is suggested for a mainnet, which is not planned |
+
+Still open:
+
+1. **Deployment on QMS Testnet**, with the [remaining risks](security-review-v0.4.md#what-remains). See [readiness](deployment-readiness.md).
+2. **Guardians alone can be chosen only when the account is created.** Turning it on or off later needs a new function in the contract, which two parties would have to call. That changes the code to audit, so it should be decided before an audit.
+3. **No delay for a policy change by two parties.** A delay would give the third party time to notice, but also keep an owner from quickly removing hostile guardians.
+4. **An independent audit**, and its budget.

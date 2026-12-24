@@ -11,10 +11,12 @@ Found by the project itself. High can cost an owner the assets or lock them for 
 | [F-5](#f-5) | Medium | Deployed, draft | Two of four guardians undo what the other two decide | Solved | **Open** for such settings |
 | [F-6](#f-6) | Medium | V0.2 draft | A copied owner key keeps the rightful owner from changing the policy | Solved | – |
 | [F-7](#f-7) | Low | Deployed, draft | The owner key may also be a guardian | Solved | **Open**, the app warns |
+| [F-8](#f-8) | Medium | V0.3 prototype | With the path for lost keys on, guardians alone take an account that is in daily use | Solved in V0.4 | Not affected |
+| [F-9](#f-9) | Low | V0.3 prototype | A confirmation that comes too late is recorded | Solved in V0.4 | Not affected |
 
 "Solved" means: in the prototype, in the project's own tests, while only one party is compromised. The deployed contracts cannot be changed. **Their High and Medium findings stay open until owners can move to a new version.**
 
-Each finding has a test in [Findings.t.sol](../../../contracts/test/prototype/Findings.t.sol). Those named `deployed` or `draft` pass because the weakness is there.
+Each finding has a test in [Findings.t.sol](../../../contracts/test/prototype/Findings.t.sol). Those named `deployed` or `draft` pass because the weakness is there. F-8 and F-9 are in [AdversarialV2.t.sol](../../../contracts/test/prototype/AdversarialV2.t.sol).
 
 ## F-1
 
@@ -79,6 +81,24 @@ Each finding has a test in [Findings.t.sol](../../../contracts/test/prototype/Fi
 - **Fix:** owner key, veto key and guardians have to be different addresses, checked at creation, rotation, recovery and policy change.
 - **Limit:** only addresses can be compared. Two keys on one device look separate.
 - **Regression:** `test_noAddressActsForTwoParties`
+
+## F-8
+
+**An owner who used the account every day could count as lost.** Only the message `signOfLife` moved the clock of `lossRecoveryDelay`. Payments, a freeze or a rotation did not. Guardians at the threshold could agree on a new key, lift the freeze again so that nothing looked wrong, and run the recovery after 30 to 180 days.
+
+- **Needs:** the path for lost keys turned on, a hostile quorum, and an owner who does not look at open recoveries.
+- **Shown by:** `test_F8_anOwnerWhoUsesTheAccountIsNotLost`, which failed before the fix ([output](../../../evidence/v0.4/adversarial-before.txt))
+- **Fix:** every message that uses the owner's nonce is a sign of life, and so is a refusal by the veto key. A confirmation is not: it agrees with the guardians, and must not make them wait.
+- **Price:** a transfer costs 87,365 gas instead of 82,182. An account without the path writes nothing extra.
+- **Remains:** an owner who does nothing at all for the whole time. The path is off unless the owner turns it on.
+- **Regression:** `test_F8_everyOwnerMessageIsASignOfLife`, `test_F8_refusingOneProposalPostponesTheOthers`, `testFuzz_confirmingNeverPostpones`, `test_aSignOfLifeCannotBeForged`
+
+## F-9
+
+**A confirmation could be recorded although the recovery could never run.** If less than `recoveryDelay` was left before the proposal expired, `confirmRecovery` succeeded and announced a time after the expiry. People would have waited for nothing.
+
+- **Shown by:** `test_F9_aConfirmationThatComesTooLateIsRefused`, which failed before the fix
+- **Fix:** it reverts with `InvalidExpiry`. The guardians propose again.
 
 ## Weaknesses in the tests
 

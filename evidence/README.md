@@ -1,6 +1,6 @@
 # Evidence
 
-Files without a version come from the MVP and are kept as they were. Those marked V0.2 or V0.3 name their commit, time and tools in the first lines.
+Files without a version come from the MVP and are kept as they were. Those marked V0.2, V0.3 or V0.4 name their commit, time and tools in the first lines.
 
 What was run, where, and how to check it. Transactions and test results here come from real runs. Nothing is audited.
 
@@ -28,8 +28,21 @@ What was run, where, and how to check it. Transactions and test results here com
 | [deployment/](deployment/) | V0.2: every page and API of the live site before and after the push, and of the new build | Live site, local build, both reading QMS Testnet |
 | [security/](security/) | V0.3: [Recovery V2](security/recovery-v2-check.txt) and [contract size](security/contract-size.json). V0.2: the older recovery draft (`recovery-prototype-check.txt`, `slither-recovery-prototype.txt`), scanners, mutation tests | Local |
 | [pq-research/](pq-research/) | Post-quantum signatures: speed on this computer, checks by QMS nodes in read-only calls, and the prototype's tests (all V0.3), and a search for precompiles (V0.2) | Local computer, local EVM, QMS Testnet for calls |
+| [v0.4/](v0.4/) | V0.4: see the [table below](#v04) | |
 | [limitations.md](limitations.md) | What this evidence does not show | |
 | [local/](local/) | The same demo on a local chain, for comparison | Local chain |
+
+### V0.4
+
+Nothing in this folder is a transaction on QMS Testnet.
+
+| File | What it holds | Where it ran |
+|---|---|---|
+| [adversarial-before.txt](v0.4/adversarial-before.txt) | The new attack tests **before** the fixes of F-8 and F-9: 13 passed, 6 failed | Local EVM |
+| [mutation-v2-first.txt](v0.4/mutation-v2-first.txt) | First mutation run of Recovery V2 in V0.4: 115 of 116 caught, one could not be applied | Local EVM |
+| [rehearsal-fork.json](v0.4/rehearsal-fork.json) | Deployment of version 2, move from version 1, freeze and recovery | A copy of QMS Testnet on one computer |
+| [browser-v0.3-new-logo.txt](v0.4/browser-v0.3-new-logo.txt) | Browser tests of V0.3 with the new logo | Local chain |
+| [pq-precompiles.json](v0.4/pq-precompiles.json) | Search for post-quantum precompiles | QMS Testnet, read-only calls |
 
 ## Check it yourself
 

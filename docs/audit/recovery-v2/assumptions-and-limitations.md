@@ -15,7 +15,7 @@
 **By design**
 
 - Two compromised parties win, or lock the account. See the [table](threat-model.md#two-parties).
-- With `lossRecoveryDelay` above zero, guardians alone can take an account in which neither key shows life for that long. Whoever reads "no party may act alone" strictly has to set it to zero, and accepts that two lost keys then lock the account.
+- With `lossRecoveryDelay` above zero, guardians alone can take an account in which neither key does anything for that long. It is zero unless the owner chooses otherwise. Whoever reads "no party may act alone" strictly has to set it to zero, and accepts that two lost keys then lock the account.
 - `recoveryDelay` and `lossRecoveryDelay` are fixed when the account is created.
 - A thief can spend until the guardians freeze. There is no spending limit.
 - Accounts cannot be upgraded. Version 2 means a new address.
@@ -25,11 +25,13 @@
 
 **Not solved yet**
 
-- **The shortest recovery delay is ten minutes**, chosen for a testnet. For real value, 24 to 48 hours is the suggestion.
+- **The shortest recovery delay is ten minutes**, chosen for a testnet. For real value, 48 hours is the suggestion.
 - **No lowest accepted scheme.** Recovery can put an ECDSA key in place of a stronger one.
 - The key inside another validator's configuration cannot be compared with guardians and veto key.
 - A signed policy change cannot be withdrawn alone. It ends with its deadline, a rotation or another change. The SDK signs for one hour unless told otherwise.
-- A confirmation that comes so late that the delay ends after the proposal expires has no effect. The guardians have to propose again.
+- A confirmation is refused if the delay would end after the proposal expires. The guardians have to propose again.
+- `recoveryExecutableAt` returns a time also for a proposal that is closed, expired or stale. The SDK works out the real state.
+- An ERC-721 token sent with `safeTransferFrom` is refused, because the account does not implement `onERC721Received`.
 - Not an ERC-4337 or ERC-7579 account.
 
 **Not tested**

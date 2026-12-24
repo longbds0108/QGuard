@@ -16,6 +16,17 @@ A wallet address is tied to one ECDSA key for good. If that key leaks, or ECDSA 
 - **Verify** each transfer after finality and download the report
 - **Replace** the key, **freeze** the account, and **recover** a lost key through guardians after a delay
 
+**Experimental: Recovery V2.** The deployed contracts have a [known weakness](docs/recovery-security.md): whoever steals the owner key can block recovery for ever. The next version adds a separate veto key, so that replacing any party takes the other two. App, SDK and a move from version 1 are built and tested locally. It is **not deployed and not audited**, so the public site only explains it. See [Recovery V2 in the app](docs/recovery-v2-integration.md).
+
+| | State |
+|---|---|
+| Version 1 on QMS Testnet | Live, with [known limits](docs/limitations.md) |
+| Recovery V2 | EXPERIMENTAL, not deployed |
+| SDK | Alpha, not on npm |
+| Independent audit | NOT AUDITED |
+| Real wallets | [NOT TESTED](docs/real-wallet-testing.md) in a documented way |
+| Post-quantum accounts | Research only, not part of the product |
+
 ## Contracts on QMS Testnet
 
 Chain ID 19480. Full record with code hashes: [deployments/19480.json](deployments/19480.json).
@@ -71,14 +82,15 @@ scripts/verify-contracts.sh
 
 - [Architecture](docs/architecture.md)
 - [Threat model](docs/threat-model.md) and [limitations](docs/limitations.md)
-- [SDK integration](docs/sdk-integration.md)
+- [SDK for developers](docs/sdk-integration.md)
 - [RPC resilience](docs/rpc-resilience.md)
-- [Wallets and browsers](docs/wallet-compatibility.md)
+- [Wallets and browsers](docs/wallet-compatibility.md), and [testing with real wallets](docs/real-wallet-testing.md)
 - [Post-quantum research](docs/post-quantum-research.md)
-- [Guardian recovery: weaknesses and proposed fix](docs/recovery-security.md)
-- [Scope for an independent audit](docs/independent-audit-scope.md), and [material for Recovery V2](docs/audit/recovery-v2/README.md)
+- Recovery V2: [weaknesses and fix](docs/recovery-security.md), [app](docs/recovery-v2-integration.md), [move from version 1](docs/migration-v1-v2.md), [deployment readiness](docs/deployment-readiness.md)
+- [Security review of V0.4](docs/security-review-v0.4.md), [scope for an independent audit](docs/audit-scope.md), and [material for it](docs/audit/recovery-v2/README.md)
 - [Benchmark](docs/benchmark.md)
-- Reviews of [V0.2](docs/review-v0.2.md) and [V0.3](docs/review-v0.3.md)
+- Reviews of [V0.2](docs/review-v0.2.md), [V0.3](docs/review-v0.3.md) and [V0.4](docs/review-v0.4.md)
+- [90-day roadmap](docs/roadmap-90-days.md) and [readiness for the QMS Builder Program](docs/builders-program-readiness.md)
 - [Evidence](evidence/README.md)
 - [Security policy](SECURITY.md)
 

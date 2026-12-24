@@ -17,7 +17,7 @@ The contracts on QMS Testnet were not changed or deployed again. Addresses in [d
 | Post-quantum accounts | [Research](post-quantum-research.md) a prototype that QMS nodes ran in read-only calls, and where its gas goes | **Native support blocked** by QMS. Prototype is research only, never used in a QMS transaction. |
 | Security tools | Slither, Echidna, Semgrep, Gitleaks, OSV-Scanner. [Results](../evidence/security). Slither shows the same kinds of notes for the [recovery prototype](../evidence/security/slither-recovery-prototype.txt) as for the deployed contracts. | Done |
 | Benchmark | [Third testnet demo, reads through the SDK, broken connections](benchmark.md), pace of blocks for every hour of a week | Response times: one day only |
-| Audit | [Scope](independent-audit-scope.md) | Ready. No audit was done. |
+| Audit | [Scope](audit-scope.md) | Ready. No audit was done. |
 
 ## Problems found
 

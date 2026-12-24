@@ -18,7 +18,7 @@
 | **Execute a recovery** | Anyone, after quorum and delay | Anyone, after quorum and delay: **silence of the veto key is enough** | Anyone, after quorum, **confirmation by the veto key** and delay |
 | Execute a recovery without the veto key | Always | Always | Only after 30 to 180 days without a sign of life from either key. Can be turned off. |
 | **Stop a recovery** | **Owner**, or quorum | Veto, or quorum | Veto, or quorum |
-| Postpone a recovery by guardians alone | – | – | Owner, or veto: sign of life |
+| Postpone a recovery by guardians alone | – | – | Any message signed by the owner key, or the veto key by refusing a proposal or by a sign of life |
 | Change delays | Nobody | Nobody | Nobody |
 | Upgrade, admin, pause for all accounts | Does not exist | Does not exist | Does not exist |
 

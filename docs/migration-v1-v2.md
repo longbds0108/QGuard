@@ -1,6 +1,6 @@
 # From version 1 to version 2
 
-**Nobody can migrate today.** Version 2 is not deployed on QMS Testnet. This is the plan and a tested implementation in the SDK, tried on a local chain only.
+State on 2026-12-24, branch `v0.4`. **Nobody can move on QMS Testnet today, because version 2 is not deployed.** The way is built in the SDK and in the app, and was tried on local chains and on a [copy of QMS Testnet](deployment-readiness.md#rehearsal) with the real version 1 contracts.
 
 **The address changes.** A version 1 account is an ERC-1167 clone. Its code points to one implementation for good, and there is no upgrade path. So version 2 is a new account at a new address, and the assets are sent there. Everybody who pays the old address has to learn the new one.
 
@@ -55,7 +55,7 @@ The old account signs batches of transfers with its own `executeBatchSigned`. An
 
 Between two batches, both accounts are complete accounts. What was sent has the new protection, the rest keeps the old one. There is no state in which assets belong to nobody.
 
-If the old key is stolen during the move, guardians of the old account can freeze it, and what has already moved is safe. The rest falls under the [open findings](findings.md) of the deployed contracts.
+If the old key is stolen during the move, guardians of the old account can freeze it, and what has already moved is safe. The rest falls under the [open findings](audit/recovery-v2/findings.md) of the deployed contracts.
 
 ## Done means final
 
@@ -63,11 +63,11 @@ A move counts as finished only when every batch is `verified`: the transaction i
 
 ## Tested
 
-[versions.test.ts](../../../packages/sdk/test/versions.test.ts), against both contracts on a local chain:
+[versions.test.ts](../packages/sdk/test/versions.test.ts), against both contracts on a local chain:
 
 | Case | Result |
 |---|---|
-| Two tokens and all QMS in one batch | Verified after finality, old account empty. Estimated 244,466 gas, used 159,303 ([record](../../../evidence/sdk/v1-to-v2-local.json)) |
+| Two tokens and all QMS in one batch | Verified after finality, old account empty. Estimated 244,466 gas, used 159,303 ([record](../evidence/sdk/v1-to-v2-local.json)) |
 | A batch 700 blocks after the plan, through an endpoint with the limits of the QMS one | Found and verified |
 | Crash after the first of three batches | Sending it again is refused with `InvalidNonce`; the others continue |
 | A freeze used the nonce of a batch | `superseded`; planned again and finished |
@@ -79,9 +79,34 @@ A move counts as finished only when every batch is `verified`: the transaction i
 
 The search for a used nonce was also tried once, read-only, on an account of the demo on QMS Testnet: three nonces found in 4.8 seconds.
 
+## In the app
+
+"Move to V2" leads through twelve steps. Behind each is a check, not only a page.
+
+| # | Step | Goes on only if |
+|---|---|---|
+| 1 | Find version 1 accounts | The account's code is the one in the manifest |
+| 2 | Look at its assets | Balances could be read. What could not is "unknown", never zero |
+| 3 | Look at approvals | They are listed with a warning that they do not move |
+| 4 | Create the version 2 account | It exists and is final |
+| 5 | Check the policy | It is what the owner chose, on chain |
+| 6 | Make a plan | The old owner key has no part in the new account |
+| 7 | Simulate | Every transfer works alone and all work together |
+| 8 | Show fee, assets and warnings | – |
+| 9 | Move in batches | The state was read again right before signing, and the destination is not frozen |
+| 10 | Follow until final | The batch is in the finalized chain |
+| 11 | Compare | The events show the exact amounts. Balances of both accounts are read at a final block |
+| 12 | Report | `VERIFIED` only if nothing is missing. Otherwise it lists what is |
+
+After a reload the page starts with what the chain says, not with what it remembers. If the state is unknown, it offers nothing to send.
+
+**What the wizard warns about:** NFTs, staked positions, approvals, roles, and tokens it cannot read. It does not look for them everywhere, so the report also names what was not checked.
+
+A test ([v2.spec.ts](../apps/web/e2e/v2.spec.ts)) breaks a move on purpose: the wallet sends the batch and never answers, the page is loaded again, and in a second move something else uses up the nonce of a batch. Nothing was sent twice, and the rest could be planned again. The test found one real mistake: after a second plan had finished, a reload showed the first, overtaken one as "not complete". Fixed.
+
 ## Before this can be used
 
-1. An independent audit of version 2, and the owner's decision to deploy it
-2. A deployment manifest with `accountVersion: "2"`, checked by the SDK like the first one
-3. Screens in the app for creating a version 2 account, for the veto key, and for the move
-4. A run on QMS Testnet with test accounts
+1. The owner's approval of a deployment, see [deployment readiness](deployment-readiness.md)
+2. The deployment and its manifest
+3. A run on QMS Testnet with test accounts and a real wallet, see the [plan](real-wallet-testing.md)
+4. For anything of value: an independent audit

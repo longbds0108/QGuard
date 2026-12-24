@@ -1,6 +1,6 @@
 # Post-quantum validator research
 
-State on 2026-12-24, V0.3. Nothing described here is deployed, no post-quantum validator is active, and QGuard accounts still use ECDSA.
+State on 2026-12-24. The measurements are from V0.3; what QMS supports was checked again for V0.4 ([what changed](#checked-again-for-v04)). Nothing described here is deployed, no post-quantum validator is active, and QGuard accounts still use ECDSA.
 
 ## Result
 
@@ -15,6 +15,30 @@ State on 2026-12-24, V0.3. Nothing described here is deployed, no post-quantum v
 | Would the account then be quantum-resistant? | **No.** Guardians still use ECDSA and can replace the key. See [what is missing](#what-is-missing). |
 
 Post-quantum finality is a different thing. QMS finalizers sign blocks with ML-DSA-44 and Ed25519 together. That protects which blocks are final, not who may spend from an account.
+
+## Checked again for V0.4
+
+| Source, read on 2026-12-24 | Says | Compared with V0.3 |
+|---|---|---|
+| [EVM compatibility](https://docs.qms.finance/for-developers/evm-compatibility/) | No way to upgrade an account to post-quantum signatures on QMS Testnet. The chain runs Osaka from genesis | No change |
+| [How QMS works](https://docs.qms.finance/overview/how-qms-works-at-a-glance/) | Finalizers sign with ML-DSA-44 and Ed25519 together | No change |
+| [Releases](https://docs.qms.finance/overview/releases/) | QMS v1 is live. QMS v2 is about the useful-work marketplace, not about accounts | No date for post-quantum accounts |
+| QMS nodes, 33 addresses asked by read-only call at block 206,503 | [Nothing answers](../evidence/v0.4/pq-precompiles.json) | No change |
+| EIP-8051, EIP-8052, EIP-8355 | All three have the status Draft | No change |
+
+What each number on this page rests on:
+
+| Level | State |
+|---|---|
+| Local benchmark | Done |
+| `eth_call` on QMS nodes | Done, read-only |
+| Transaction on QMS Testnet | **None** |
+| Support in the QMS protocol for accounts | **None** |
+| Independently audited implementation for the EVM | **None found** |
+
+The research validator is not part of the app, the SDK or any deployment. No page offers it, and `describeValidator` never calls a validator with the status `research` supported.
+
+**Recovery V2 and post-quantum keys.** The version of V0.4 changes nothing about [what is missing](#what-is-missing): guardians and veto key are ordinary addresses, and together they may install an ECDSA key in place of a hybrid one.
 
 ## What QMS offers
 

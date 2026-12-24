@@ -1,8 +1,55 @@
 # Scope for an independent audit
 
-**No independent audit has been done.** This page is for whoever does one. It says what to look at, what the project already checked, and what it knows to be weak.
+State on 2026-12-24. **Status: NOT AUDITED.** This page is for whoever does the first independent audit. It says what to look at, what the project already checked, and what it knows to be weak.
 
-## In scope
+| | Who | What it is worth |
+|---|---|---|
+| Internal review | The author of the code, see [security review](security-review-v0.4.md) and [findings](audit/recovery-v2/findings.md) | Finds mistakes. Proves nothing to others |
+| Independent audit | Nobody so far | – |
+
+## What to audit first
+
+**Recovery V2.** It is meant to replace version 1, whose known weaknesses cannot be fixed.
+
+| | |
+|---|---|
+| Code | [contracts/prototypes/recovery-v2](../contracts/prototypes/recovery-v2), 647 lines without comments and blanks |
+| Frozen at | Commit `bb0976fbc1a2529ec8a4884fdf0a2d804f4db478` |
+| Git tree of that folder | `8adbdc79842c259ddb6e0c9e00bdb3c9f2f9bd2f` |
+| Compiler | solc 0.8.30, EVM version Prague, 10,000 optimizer runs, legacy pipeline |
+| Runtime code | 20,971 bytes, 14.7% below the limit |
+
+Later commits may change tests, SDK, app and documents. This prints the same hash as long as the contracts are untouched:
+
+```bash
+git rev-parse HEAD:contracts/prototypes/recovery-v2
+```
+
+| Topic | Document |
+|---|---|
+| Architecture, states, questions | [Overview](audit/recovery-v2/README.md) |
+| Who may do what | [Authorization matrix](audit/recovery-v2/authorization-matrix.md) |
+| Attackers and two-party cases | [Threat model](audit/recovery-v2/threat-model.md) |
+| Known weaknesses | [Findings](audit/recovery-v2/findings.md) |
+| Trust, cryptography, limitations | [Assumptions and limitations](audit/recovery-v2/assumptions-and-limitations.md) |
+| Tests, and how to repeat them | [Test results](audit/recovery-v2/test-results.md) |
+| Signed messages with hashes | [Test vectors](audit/recovery-v2/test-vectors.json) |
+| Deployment | [Deployment readiness](deployment-readiness.md) |
+
+### Rules of Recovery V2 that must hold
+
+1. Replacing the owner key, the guardians or the veto key takes an action by both other parties. The only exceptions: the owner key replaces itself, and the path of rule 6.
+2. Assets leave only through a call signed by the current owner key, for this account, chain, deployment, nonce and key epoch, before its deadline.
+3. A frozen account sends nothing and signs nothing. The owner key alone cannot lift a guardian freeze.
+4. Once guardians at the threshold froze the account and the veto key confirmed, the owner key can neither stop nor delay that recovery.
+5. A recovery runs once, not before `recoveryDelay`, and only for the key and policy it was made under.
+6. Guardians alone can recover only if `lossRecoveryDelay` is not zero, and neither key did anything for that long.
+7. There are 3 to 7 different guardians. The threshold is more than half and less than all. No address holds two parts.
+8. Nobody can initialize an account twice, or the implementation at all.
+
+Rules 1 to 5 and 7 are checked after random actions in [StateMachineV2.t.sol](../contracts/test/prototype/StateMachineV2.t.sol) and exhaustively for one compromised party in [SingleCompromiseV2.t.sol](../contracts/test/prototype/SingleCompromiseV2.t.sol).
+
+## Second: version 1
 
 Solidity 0.8.30, EVM version Prague, 10,000 optimizer runs. Lines without comments and blanks:
 
@@ -16,11 +63,11 @@ Solidity 0.8.30, EVM version Prague, 10,000 optimizer runs. Lines without commen
 | [validators/ECDSAValidator.sol](../contracts/src/validators/ECDSAValidator.sol) | 21 | Checks the key's signature |
 | Interfaces | 63 | |
 
-These are the files at the deployment commit `a9ec96ff2a22c2aaeb844823c4d6d1c331fc6f1f`. They have not changed since. If the [recovery change](recovery-security.md) is adopted first, audit [Recovery V2](audit/recovery-v2/README.md) instead. It has its own scope, threat model, findings and test vectors.
+These are the files at the deployment commit `a9ec96ff2a22c2aaeb844823c4d6d1c331fc6f1f`. They have not changed since. Their weaknesses are known and cannot be fixed in place.
 
-Second priority, about 1,200 lines of TypeScript in [packages/sdk/src](../packages/sdk/src): `migration.ts`, `rpc.ts`, `finality.ts`, `deployment.ts` and `operations.ts` decide whether something may be signed, sent again or called final.
+Third, the TypeScript in [packages/sdk/src](../packages/sdk/src): `migration.ts`, `account-move.ts`, `rpc.ts`, `finality.ts`, `deployment.ts`, `versions.ts` and the `operations` files decide whether something may be signed, sent again or called final.
 
-Out of scope: `TestToken.sol`, the landing page, and [research/pq](../research/pq).
+Out of scope: `TestToken.sol`, the landing page, `recovery-v2-draft`, and [research/pq](../research/pq).
 
 ## Deployed contracts
 
@@ -45,7 +92,7 @@ No contract has an owner, an administrator or an upgrade path.
 
 `package-lock.json` fixes all others.
 
-## Rules that must hold
+## Rules of version 1 that must hold
 
 1. Assets leave only through a call signed by the current key, for this account, chain, deployment, nonce and key epoch, before its deadline.
 2. The key changes only when the current key signs and the new key proves itself, or when enough guardians approve and the delay passes.
@@ -109,6 +156,7 @@ Slither could not analyze the three functions of OpenZeppelin's `ReentrancyGuard
 ```bash
 git clone --recurse-submodules <repository> && cd QGuard
 scripts/reproduce.sh --e2e
+scripts/recovery-check.sh result.txt
 python3 scripts/mutation-check.py
 python3 scripts/mutation-sdk.py
 ```

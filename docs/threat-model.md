@@ -33,7 +33,7 @@
 
 ## What remains
 
-- **High: a stolen key can veto recovery.** The current key may always cancel. Guardians can freeze the account to stop spending, but a thief can keep cancelling. Letting guardians override the key would let them take the account instead. [The proposed fix](recovery-security.md) adds a separate veto key, and replacing one of the three parties takes the other two. It is a prototype, not deployed, with a [threat model of its own](audit/recovery-v2/threat-model.md).
+- **High: a stolen key can veto recovery.** The current key may always cancel. Guardians can freeze the account to stop spending, but a thief can keep cancelling. Letting guardians override the key would let them take the account instead. [The proposed fix](recovery-security.md) adds a separate veto key, and replacing one of the three parties takes the other two. It is built into the app and SDK as an experimental feature, but not deployed, with a [threat model of its own](audit/recovery-v2/threat-model.md).
 - **Medium: a stolen key can hinder a freeze until enough guardians have voted.** It can freeze and unfreeze the account, which voids waiting votes, or replace the guardians. Once guardians have frozen the account, it can do neither. Guardians should agree first and vote close together. Tests: `test_limit_keyHolderCanVoidPendingFreezeVotes`, `test_limit_keyHolderCanReplaceGuardiansBeforeTheyFreeze`.
 - **Medium: two of four guardians can undo what the other two decide**, because the contract allows a threshold of half the guardians. Three guardians with a threshold of two do not have the problem. Test: `test_F5_deployed_twoOfFourGuardiansUndoTheOtherTwo`.
 - **A freeze vote does not expire** until the round ends, so an old vote still counts. Test: `test_limit_freezeVotesDoNotExpire`.
@@ -47,4 +47,4 @@
 - **Guardians and the key use ECDSA**, so a quantum attacker who can break ECDSA breaks all of it. A post-quantum validator alone would not change that: guardians could still put an ECDSA key back. See the [research](post-quantum-research.md#what-is-missing).
 - **The app trusts its RPC endpoints** for reads. It compares their final blocks, but not every balance, and two of the three endpoints have the same operator. Reports say `RPC_OBSERVED` for that reason.
 - **The website could be replaced.** Wallets show what is signed; compare it with the app.
-- **No independent audit.** The project's own reviews ([MVP](review.md), [V0.2](review-v0.2.md), [V0.3](review-v0.3.md)) are not one. The [scope for one](independent-audit-scope.md) is ready.
+- **No independent audit.** The project's own reviews ([MVP](review.md), [V0.2](review-v0.2.md), [V0.3](review-v0.3.md), [V0.4](review-v0.4.md)) are not one. The [scope for one](audit-scope.md) is ready.

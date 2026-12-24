@@ -46,9 +46,10 @@ The two "locked" rows are the price of F-3 and F-4. Rules that recover without t
 
 | Attack | Defence | Test |
 |---|---|---|
-| **Guardian collusion** | They need the veto key. Alone only after 30 days or more in which neither key shows life; the owner can turn this off | `test_limit_guardiansTakeTheAccountIfNobodyShowsLife`, `test_accountWithoutTheLossPathNeverLetsGuardiansActAlone` |
+| **Guardian collusion** | They need the veto key. Alone only if the owner turned that path on, and only after 30 days or more in which neither key did anything | `test_limit_guardiansTakeTheAccountIfNobodyShowsLife`, `test_F8_anOwnerWhoUsesTheAccountIsNotLost`, `test_accountWithoutTheLossPathNeverLetsGuardiansActAlone` |
 | **Recovery denial of service** by the owner key: rotating, freezing, using up nonces, showing life | Supporting a recovery is also a vote to freeze, and those votes survive everything the owner key does. After the freeze it cannot rotate. A sign of life does not affect a confirmed recovery. | `test_rotatingForeverDoesNotStopGuardians`, `test_supportingARecoveryIsAVoteToFreeze` |
-| … by a guardian who opens many proposals | Proposals are independent; a call handles one | `test_oneGuardianAloneChangesNothing` |
+| … by a guardian who opens many proposals | Proposals are independent; a call handles one | `test_oneGuardianAloneChangesNothing`, `test_manyProposalsDoNotMakeARecoveryDearer` |
+| … by a key with a huge configuration that is dear to replace | Writing it costs more than three times what clearing it does | `test_aHugeKeyConfigurationDoesNotStopRecovery` |
 | … by a guardian who does not take part | The threshold is less than all | `test_thresholdIsAMajorityAndNeverEverybody` |
 | … by a hostile validator that reverts or burns gas | No recovery step asks the current validator | `testFuzz_aHostileValidatorCannotBlockRecovery` |
 | **Malicious configuration change** | Two parties, and the signature covers every field and the version of the policy it replaces | `test_policySignatureCoversEveryField`, `test_policySignatureEndsWithTheKey` |
@@ -68,5 +69,5 @@ Rules in a contract cannot replace these:
 
 - The veto key has to be kept apart from the owner key: other device, other seed phrase, other place.
 - Someone has to notice a theft and tell the guardians. Until they freeze, the thief can spend.
-- With the path for lost keys turned on, one of the two keys has to show life at least once per `lossRecoveryDelay` when guardians have approved a proposal. Somebody has to watch for that.
+- With the path for lost keys turned on, one of the two keys has to do something at least once per `lossRecoveryDelay`. Using the account is enough. For a savings account that nobody touches, somebody has to remember it.
 - Guardians and the holder of the veto key have to check the new key's address with the owner, over a channel the thief does not control.

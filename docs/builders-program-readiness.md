@@ -1,35 +1,69 @@
-# Builder application notes
+# Readiness for the QMS Builder Program
 
-Draft for the QMS Builder Program. Items marked **To fill in** need the applicant.
+State on 2026-12-24. The [program page](https://qms.finance/builders-program) says that Cohort 2 is live and applications are open. It names no deadline. Lines marked **To fill in** need the applicant. Nothing on this page is an estimate of users or traction.
 
-## Summary
+## Against what the program asks for
 
-**Problem.** A wallet cannot change its key. Moving to a post-quantum key later means moving every asset. Before that, people need to know what a wallet exposes, what will not move, and whether each transfer really became final.
+The page lists what strong applications show:
 
-**Who it is for.** Wallet users and teams on QMS that want a replaceable key before post-quantum keys arrive, and wallet or dApp developers who need that flow in their product.
-
-**Why QMS.** QMS plans a gradual move from ECDSA to post-quantum accounts through smart accounts. QGuard builds the account and migration part of that path on the current testnet. It does not claim any post-quantum protection today.
-
-**Status.** Contracts, app, tests and testnet evidence are public. See [evidence](../evidence/README.md).
-
-- Demo video: **To fill in**
-- Live app: https://qguard-zeta.vercel.app
-- Team and track record, with links: **To fill in**
-- User or builder feedback, with permission to quote: **To fill in**
-
-## 90-day roadmap
-
-| Days | Deliverable | Accepted when |
+| Asked for | State | What there is, and what is missing |
 |---|---|---|
-| 1–30 | Demo video, tests with real wallets, Safari and phones | A person outside the team completes a migration from the README alone |
-| 31–60 | TypeScript SDK and one trial integration with a wallet or dApp | The integration is public and uses the SDK |
-| 61–90 | Hardening, external contract review, post-quantum validator interface agreed with QMS | Review findings are public and closed or explained |
+| Shipping evidence | **Ready** | [Live app](https://qguard-zeta.vercel.app), [five verified contracts](../README.md#contracts-on-qms-testnet), [three demo runs with transactions](../evidence/README.md) on QMS Testnet |
+| A clear reason for QMS | **Ready** | [Below](#why-qms) |
+| A team we can verify | **To fill in** | Names, roles, links to earlier work |
+| A 90-day plan | **Ready** | [Roadmap](roadmap-90-days.md) |
+| Real users | **Missing** | Nobody outside the project has used it in a documented way. No numbers are claimed. [How to change that](#user-testing) |
 
-A post-quantum validator is only started once QMS publishes a scheme with test vectors, an official verifier or precompile, and a chain it runs on.
+"Repos, demos and testnet deployments speak louder than pitch decks", says the page. The repository and the deployment are public. A demo video does not exist.
 
-## Business hypothesis
+**Assessment.** The application can be sent once the team part is filled in. The weakest point is the missing users: five short tests by people outside the project would help more than another feature.
 
-Not validated. The core SDK stays open source. Possible paid work: hosted history and reports, and integration support for teams. Nothing is charged on testnet.
+## Product
+
+QGuard moves assets from a regular wallet to a smart account whose key can be replaced. It shows what a wallet exposes, moves what can be moved, and proves that each transfer became final.
+
+**Problem.** A wallet address is tied to one ECDSA key for good. If the key leaks, or ECDSA is broken one day, everything has to move. Before that, people need to know what they have, what will not move, and whether each transfer arrived.
+
+**For whom.** Wallet users and teams on QMS who want a replaceable key before post-quantum keys arrive, and wallet or dApp developers who need this flow. This is a hypothesis: it has not been confirmed in interviews.
+
+## Why QMS
+
+- QMS already finalizes blocks with post-quantum signatures, while accounts still use ECDSA. The [documentation](https://docs.qms.finance/overview/why-qms/) plans to upgrade them later, and the [white paper](https://docs.qms.finance/assets/QMSWhitePaper.pdf), section 6.3, describes smart accounts as one way. QGuard builds the account and migration part of that way.
+- Finality is an own layer on QMS. QGuard waits for it before it calls a transfer verified.
+- It runs on the network as it is: chain ID and genesis are checked, fees in QMS, limits of the public RPC, QMSScan.
+
+QGuard gives **no post-quantum protection today**, and this has to stay in every text about it.
+
+## Evidence for reviewers
+
+| Question | Where |
+|---|---|
+| How is it built? | [Architecture](architecture.md), [SDK](sdk-integration.md) |
+| Does it run? | [Transactions, reports, tests](../evidence/README.md) |
+| What is weak? | [Limitations](limitations.md), [findings](audit/recovery-v2/findings.md) |
+| What is new in V0.4? | [Review](review-v0.4.md) |
+| How to report a problem? | [Security policy](../SECURITY.md) |
+| What about post-quantum? | [Research](post-quantum-research.md), kept apart from the product |
+
+## What an application must not say
+
+Audited, production-ready, quantum-resistant, users or volume without a source, or a partnership with QMS. Recovery V2 is a prototype that is not deployed.
+
+## User testing
+
+For five people who did not build it. One session of 30 minutes each, on QMS Testnet, with a new wallet.
+
+- [ ] The person starts from the README or the site, without help
+- [ ] Gets test QMS, connects, scans their own address
+- [ ] Says in their own words what the scan found
+- [ ] Creates an account and moves one token
+- [ ] Says what would happen if they lost the key
+- [ ] Notes: where they stopped, what they asked, what they misunderstood
+- [ ] They agree in writing before anything is quoted. No address or name is published without that
+
+| Date | Person, as agreed | Finished | Where they stopped | May be quoted |
+|---|---|---|---|---|
+| | | | | |
 
 ## Questions for the QMS team
 
@@ -40,6 +74,12 @@ Not validated. The core SDK stays open source. Possible paid work: hosted histor
 5. Is there a finality proof format an app can check without trusting an RPC?
 6. What are the QMSScan rate limits and history guarantees?
 7. Is there a registry or schedule for testnet restarts?
+
+## To fill in
+
+- Team and track record, with links
+- Feedback from users or builders, with permission
+- Demo video. It was left out of V0.4 on purpose
 
 ## Demo video checklist (2 to 3 minutes)
 

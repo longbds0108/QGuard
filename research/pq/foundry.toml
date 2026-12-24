@@ -22,6 +22,7 @@ remappings = [
   "slhdsa/=vendor/slhdsa/",
   "qguard/=../../contracts/src/",
   "qguard-test/=../../contracts/test/",
+  "qguard-v2/=../../contracts/prototypes/recovery-v2/",
 ]
 
 [fuzz]

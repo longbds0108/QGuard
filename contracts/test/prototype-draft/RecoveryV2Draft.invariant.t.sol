@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
-import {BaseV2} from "./RecoveryV2.t.sol";
-import {QGuardAccountV2} from "../../prototypes/recovery-v2/QGuardAccountV2.sol";
-import {FreezeState} from "../../prototypes/recovery-v2/IQGuardAccountV2.sol";
+import {BaseV2Draft} from "./RecoveryV2Draft.t.sol";
+import {QGuardAccountV2Draft} from "../../prototypes/recovery-v2-draft/QGuardAccountV2Draft.sol";
+import {FreezeState} from "../../prototypes/recovery-v2-draft/IQGuardAccountV2Draft.sol";
 
 /// @dev A thief with the owner key, three guardians and a veto key act in any
 ///      order. Each handler records what the rules allow, and the invariants
 ///      compare that with the account.
-contract RecoveryV2Handler is BaseV2 {
+contract RecoveryV2HandlerDraft is BaseV2Draft {
     uint256 public key;
     bool public violated;
     string public why;
@@ -222,12 +222,12 @@ contract RecoveryV2Handler is BaseV2 {
     }
 }
 
-contract RecoveryV2InvariantTest is BaseV2 {
-    RecoveryV2Handler handler;
+contract RecoveryV2InvariantTestDraft is BaseV2Draft {
+    RecoveryV2HandlerDraft handler;
 
     function setUp() public override {
         vm.warp(1_800_000_000);
-        handler = new RecoveryV2Handler();
+        handler = new RecoveryV2HandlerDraft();
         targetContract(address(handler));
         bytes4[] memory selectors = new bytes4[](14);
         selectors[0] = handler.thiefToggles.selector;
@@ -260,7 +260,7 @@ contract RecoveryV2InvariantTest is BaseV2 {
     }
 
     function invariant_threeSeparateParties() public view {
-        QGuardAccountV2 target = QGuardAccountV2(payable(handler.target()));
+        QGuardAccountV2Draft target = QGuardAccountV2Draft(payable(handler.target()));
         address holder = target.vetoKey();
         assertNotEq(holder, address(0));
         assertFalse(target.isGuardian(holder));

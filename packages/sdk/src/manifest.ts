@@ -3,6 +3,7 @@ import type { Deployment } from "./deployment.ts";
 // Generated from deployments/19480.json by scripts/export-abi.mjs. Do not edit.
 export const manifest: Deployment = {
   "status": "deployed",
+  "accountVersion": "1",
   "chainId": 19480,
   "genesisHash": "0xd6cc3645464c52b28689279443579352b41211474f0ed14b1fb9115b341cc8dc",
   "instanceId": "0x6e2c60bfe0b104156751d68f64fd444a092bfbeb2481d816c20306c09d475b5b",

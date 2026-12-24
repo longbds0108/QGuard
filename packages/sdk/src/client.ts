@@ -1,7 +1,7 @@
 import { bytesToHex, isAddressEqual, type Address, type Hex } from "viem";
 import { readAccount, type AccountState } from "./account.ts";
 import { createReader, qmsTestnet, type Reader } from "./chain.ts";
-import { checkNetwork, isLive, requireNetwork, testnetDeployment, type Deployment, type LiveDeployment } from "./deployment.ts";
+import { checkNetwork, isLive, requireNetwork, requireVersion, testnetDeployment, type Deployment, type LiveDeployment } from "./deployment.ts";
 import { QGuardError, toQGuardError } from "./errors.ts";
 import { createQmsscan, type Explorer } from "./explorer.ts";
 import { observeTx, readHeads, waitForFinality, type WaitOptions } from "./finality.ts";
@@ -55,6 +55,8 @@ export function createQGuardClient(options: QGuardClientOptions = {}) {
   const explorer = options.explorer ?? createQmsscan();
 
   const live = (): LiveDeployment => {
+    // This client speaks V1. A V2 account needs the functions in recovery-account.ts.
+    requireVersion(deployment, "1");
     if (!isLive(deployment)) throw new QGuardError("NOT_DEPLOYED", "QGuard is not deployed on this network.");
     return deployment;
   };
@@ -193,6 +195,7 @@ const PROPOSAL_MARGIN = 7n * 86_400n;
 export function createQGuardActions(client: QGuardClient) {
   const { reader } = client;
   const live = async () => {
+    requireVersion(client.deployment, "1");
     await requireNetwork(reader, client.deployment);
     return client.deployment as LiveDeployment;
   };

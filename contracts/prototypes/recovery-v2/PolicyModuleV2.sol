@@ -6,14 +6,14 @@ import {AccountStorageV2} from "./AccountStorageV2.sol";
 
 /// @title PolicyModuleV2
 /// @notice Guardian set, veto key and freeze state.
-/// @dev PROTOTYPE, not deployed. Differences from src/modules/PolicyModule.sol:
-///      - Guardians and the veto key change only after a delay. A guardian freeze
-///        drops a waiting change, and the veto key can stop it from ripening.
-///      - Two of the three parties (owner key, veto key, guardian threshold) can
-///        always replace the third: owner and guardians a veto key, owner and
-///        veto key the guardians.
+/// @dev PROTOTYPE, not deployed, not audited. Differences from src/modules/PolicyModule.sol:
+///      - The account has three parties: owner key, veto key and guardian threshold.
+///        Guardians and the veto key change only if two parties agree. There is no
+///        delay after which silence counts as agreement.
 ///      - The owner key cannot void guardian votes to freeze.
 ///      - Votes to freeze or unfreeze expire.
+///      - The threshold is a majority, so guardians cannot form two quorums that
+///        undo each other's work.
 /// @dev A freeze stops this account from executing. It cannot stop a spender
 ///      that already holds an ERC-20 allowance from this account.
 abstract contract PolicyModuleV2 is AccountStorageV2 {
@@ -24,49 +24,32 @@ abstract contract PolicyModuleV2 is AccountStorageV2 {
     error AlreadyVoted();
     error FreezeUnchanged();
     error InvalidVetoKey();
-    error NoPolicyChange();
-    error PolicyChangeNotReady(uint256 usableAt);
-    error PolicyChangeObjection();
     error NotVetoKey();
+    /// @notice One address would act for two of the three parties.
+    error PartiesNotSeparate(address who);
 
-    uint256 public constant MIN_GUARDIANS = 3;
-    uint256 public constant MAX_GUARDIANS = 7;
-    uint256 public constant MIN_THRESHOLD = 2;
-
-    /// @notice How long guardians have to stop a change they did not expect.
-    uint256 public constant POLICY_CHANGE_DELAY = 2 days;
+    uint256 internal constant MIN_GUARDIANS = 3;
+    uint256 internal constant MAX_GUARDIANS = 7;
     /// @notice How long votes to freeze or unfreeze count together.
     uint256 public constant VOTE_WINDOW = 7 days;
 
-    struct PolicyChange {
-        address[] guardians;
-        uint256 threshold;
-        address vetoKey;
-        uint64 usableAt;
-        uint64 keyEpoch;
-        /// @dev Only guardian votes can still apply it.
-        bool objected;
-    }
-
-    bytes32 public constant REASON_OWNER = "OWNER";
-    bytes32 public constant REASON_GUARDIANS = "GUARDIANS";
-    bytes32 public constant REASON_RECOVERY = "RECOVERY";
-    bytes32 public constant REASON_RESET = "RESET";
+    bytes32 internal constant REASON_OWNER = "OWNER";
+    bytes32 internal constant REASON_GUARDIANS = "GUARDIANS";
+    bytes32 internal constant REASON_RECOVERY = "RECOVERY";
+    bytes32 internal constant REASON_POLICY = "POLICY";
 
     address[] internal _guardians;
     uint256 public guardianThreshold;
-    /// @notice Moves whenever the set changes, which voids open votes.
+    /// @notice Moves with every change of guardians or veto key, which voids open
+    ///         votes, recoveries and owner signatures over other changes.
     uint256 public guardianSetVersion;
     /// @notice Moves whenever the freeze state changes, which voids votes to unfreeze.
     uint256 public freezeRound;
     /// @notice Moves only when guardians or a recovery change the freeze state,
     ///         so the owner key cannot void votes to freeze.
     uint256 public guardianRound;
-    /// @notice May veto a recovery and object to a policy change. Never zero.
+    /// @notice Confirms or vetoes a recovery and approves policy changes. Never zero.
     address public vetoKey;
-    PolicyChange internal _policyChange;
-    /// @notice Number of policy changes ever scheduled; the ID of the latest one.
-    uint256 public policyChangeId;
 
     mapping(uint256 version => mapping(address => bool)) internal _isGuardian;
     mapping(bytes32 ballot => uint256) internal _votes;
@@ -74,7 +57,7 @@ abstract contract PolicyModuleV2 is AccountStorageV2 {
     mapping(bytes32 ballot => uint256) internal _openedAt;
 
     modifier onlyGuardian() {
-        if (!isGuardian(msg.sender)) revert NotGuardian();
+        _requireGuardian();
         _;
     }
 
@@ -104,41 +87,8 @@ abstract contract PolicyModuleV2 is AccountStorageV2 {
         return !_expired(ballot) && _voted[ballot][guardian];
     }
 
-    function policyChange() external view returns (PolicyChange memory) {
-        return _policyChange;
-    }
-
-    function policyChangeApprovals() external view returns (uint256) {
-        return _votes[_policyBallot()];
-    }
-
-    /// @notice Applies a scheduled change once the delay has passed. Anyone may call.
-    /// @dev Needs no freeze check: a guardian freeze drops the change, and none
-    ///      can be scheduled until it is lifted.
-    function applyPolicyChange() external nonReentrant {
-        PolicyChange storage change = _requirePolicyChange();
-        if (change.objected) revert PolicyChangeObjection();
-        if (block.timestamp < change.usableAt) revert PolicyChangeNotReady(change.usableAt);
-        _applyPolicy();
-    }
-
-    /// @notice The veto key stops a change from applying by time alone.
-    /// @dev It does not end the change: a stolen veto key must not be able to
-    ///      prevent its own replacement.
-    function objectToPolicyChange() external onlyVetoKey nonReentrant {
-        _requirePolicyChange().objected = true;
-        emit PolicyChangeObjected(policyChangeId);
-    }
-
-    /// @notice Guardian vote for a change the owner key signed. At the threshold
-    ///         it applies at once, also against an objection.
-    /// @param id Names the change, so that a vote cannot land on another one.
-    function approvePolicyChange(uint256 id) external onlyGuardian nonReentrant {
-        _requirePolicyChange();
-        if (id != policyChangeId) revert NoPolicyChange();
-        uint256 votes = _vote(_policyBallot());
-        emit PolicyChangeApproved(id, msg.sender);
-        if (votes >= guardianThreshold) _applyPolicy();
+    function policyChangeApprovals(bytes32 changeHash) external view returns (uint256) {
+        return _votes[changeHash];
     }
 
     /// @notice Guardian vote to freeze, or to lift any freeze. Takes effect at
@@ -181,6 +131,10 @@ abstract contract PolicyModuleV2 is AccountStorageV2 {
         return openedAt != 0 && block.timestamp > openedAt + VOTE_WINDOW;
     }
 
+    function _requireGuardian() internal view {
+        if (!isGuardian(msg.sender)) revert NotGuardian();
+    }
+
     /// @dev Counts the caller once per ballot.
     function _vote(bytes32 ballot) internal returns (uint256) {
         if (_voted[ballot][msg.sender]) revert AlreadyVoted();
@@ -194,46 +148,29 @@ abstract contract PolicyModuleV2 is AccountStorageV2 {
         emit FreezeChanged(state != FreezeState.None, reasonCode);
     }
 
-    /// @dev A freeze change made by guardians or a recovery, never by the owner key.
+    /// @dev A freeze change made by guardians, a recovery or two parties, never by
+    ///      the owner key alone.
     function _setGuardianFreeze(FreezeState state, bytes32 reasonCode) internal {
         ++guardianRound;
-        if (state == FreezeState.Guardians) _dropPolicyChange();
         _setFreeze(state, reasonCode);
     }
 
-    function _policyBallot() private view returns (bytes32) {
-        return keccak256(abi.encode("POLICY", policyChangeId, guardianSetVersion));
-    }
-
-    function _requirePolicyChange() private view returns (PolicyChange storage change) {
-        change = _policyChange;
-        if (change.usableAt == 0 || change.keyEpoch != keyEpoch) revert NoPolicyChange();
-    }
-
-    function _applyPolicy() private {
-        PolicyChange memory change = _policyChange;
-        delete _policyChange;
-        _setPolicy(change.guardians, change.threshold, change.vetoKey);
-    }
-
-    function _schedulePolicyChange(address[] memory guardians_, uint256 threshold, address vetoKey_) internal {
-        _checkPolicy(guardians_, threshold, vetoKey_);
-        uint256 usableAt = block.timestamp + POLICY_CHANGE_DELAY;
-        _policyChange = PolicyChange(guardians_, threshold, vetoKey_, uint64(usableAt), uint64(keyEpoch), false);
-        emit PolicyChangeScheduled(++policyChangeId, guardians_, threshold, vetoKey_, usableAt);
-    }
-
-    function _dropPolicyChange() internal {
-        if (_policyChange.usableAt == 0) return;
-        delete _policyChange;
-        emit PolicyChangeDropped(policyChangeId);
-    }
-
-    function _setPolicy(address[] memory guardians_, uint256 threshold, address vetoKey_) internal {
-        _checkPolicy(guardians_, threshold, vetoKey_);
+    /// @dev At most seven guardians, so comparing every pair is cheap.
+    function _setPolicy(address[] calldata guardians_, uint256 threshold, address vetoKey_) internal {
+        uint256 count = guardians_.length;
+        // A majority, and never all of them: one guardian may be lost or refuse
+        // without blocking a recovery.
+        if (count < MIN_GUARDIANS || count > MAX_GUARDIANS || threshold * 2 <= count || threshold >= count) {
+            revert InvalidThreshold();
+        }
+        if (vetoKey_ == address(0) || vetoKey_ == address(this)) revert InvalidVetoKey();
         uint256 version = ++guardianSetVersion;
-        for (uint256 i; i < guardians_.length; ++i) {
-            _isGuardian[version][guardians_[i]] = true;
+        for (uint256 i; i < count; ++i) {
+            address guardian = guardians_[i];
+            if (guardian == address(0) || guardian == address(this)) revert InvalidGuardian(guardian);
+            if (guardian == vetoKey_) revert PartiesNotSeparate(guardian);
+            if (_isGuardian[version][guardian]) revert DuplicateGuardian(guardian);
+            _isGuardian[version][guardian] = true;
         }
         _guardians = guardians_;
         guardianThreshold = threshold;
@@ -242,30 +179,15 @@ abstract contract PolicyModuleV2 is AccountStorageV2 {
             vetoKey = vetoKey_;
             emit VetoKeyChanged(vetoKey_);
         }
+        _requireSeparateOwner(validator, validatorConfig);
     }
 
-    /// @dev At most seven guardians, so comparing every pair is cheap.
-    function _checkPolicy(address[] memory guardians_, uint256 threshold, address vetoKey_) private view {
-        uint256 count = guardians_.length;
-        if (count < MIN_GUARDIANS || count > MAX_GUARDIANS) revert InvalidThreshold();
-        // One guardian may be lost or refuse without blocking a recovery.
-        if (threshold < MIN_THRESHOLD || threshold >= count) revert InvalidThreshold();
-        if (vetoKey_ == address(0) || vetoKey_ == address(this)) revert InvalidVetoKey();
-        _requireNotVetoKey(validator, validatorConfig, vetoKey_);
-        for (uint256 i; i < count; ++i) {
-            address guardian = guardians_[i];
-            if (guardian == address(0) || guardian == address(this)) revert InvalidGuardian(guardian);
-            // The three parties have to be different, or one theft counts twice.
-            if (guardian == vetoKey_) revert InvalidVetoKey();
-            for (uint256 j; j < i; ++j) {
-                if (guardians_[j] == guardian) revert DuplicateGuardian(guardian);
-            }
-        }
-    }
-
-    /// @dev Only addresses can be compared. Two keys on one device, or from one
-    ///      seed phrase, look independent from here.
-    function _requireNotVetoKey(address validator_, bytes memory config, address vetoKey_) internal view {
-        if (validator_ == ecdsaValidator && abi.decode(config, (address)) == vetoKey_) revert InvalidVetoKey();
+    /// @dev One theft must not count for two parties. Only addresses can be compared:
+    ///      two keys on one device, or from one seed phrase, look independent from here,
+    ///      and so does a key inside another validator's config.
+    function _requireSeparateOwner(address validator_, bytes memory config) internal view {
+        if (validator_ != ecdsaValidator) return;
+        address signer = abi.decode(config, (address));
+        if (signer == vetoKey || isGuardian(signer)) revert PartiesNotSeparate(signer);
     }
 }

@@ -1,5 +1,6 @@
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, decodeErrorResult, type Hex } from "viem";
 import { accountAbi } from "./abi.ts";
+import { accountAbiV2 } from "./recovery-abi.ts";
 import { EndpointError } from "./rpc.ts";
 
 const contractMessages: Record<string, string> = {
@@ -26,6 +27,11 @@ const contractMessages: Record<string, string> = {
   InvalidThreshold: "Use 3 to 7 guardians and a threshold of at least 2.",
   DuplicateGuardian: "Each guardian must be a different address.",
   InvalidGuardian: "One of the guardian addresses cannot be used.",
+  // Recovery V2 only.
+  NotVetoKey: "The connected wallet does not hold the account's veto key.",
+  InvalidVetoKey: "This address cannot be the veto key.",
+  PartiesNotSeparate: "The owner key, the veto key and the guardians must all be different.",
+  InvalidRecoveryDelay: "One of the recovery delays is outside the allowed range.",
 };
 
 export type QGuardErrorCode =
@@ -39,6 +45,7 @@ export type QGuardErrorCode =
   | "RPC_READ_ONLY" // only a backup answers, so nothing should be sent
   | "RPC_CONFLICT" // endpoints disagree about a final block
   | "NOT_A_QGUARD_ACCOUNT"
+  | "UNSUPPORTED_ACCOUNT_VERSION" // a function for one contract version was given another
   | "UNSUPPORTED_VALIDATOR"
   | "PLAN_REJECTED"
   | "WRONG_SIGNER"
@@ -124,9 +131,13 @@ function contractErrorName(error: unknown): string | null {
   if (reverted instanceof ContractFunctionRevertedError && reverted.data) return reverted.data.errorName;
   const withData = error.walk((e) => typeof (e as { data?: unknown }).data === "string") as { data?: Hex } | null;
   if (!withData?.data || withData.data.length < 10) return null;
-  try {
-    return decodeErrorResult({ abi: accountAbi, data: withData.data }).errorName;
-  } catch {
-    return null;
+  // Errors with the same name have the same meaning in both versions, so the order does not matter.
+  for (const abi of [accountAbi, accountAbiV2]) {
+    try {
+      return decodeErrorResult({ abi, data: withData.data }).errorName;
+    } catch {
+      // Not an error of this version.
+    }
   }
+  return null;
 }

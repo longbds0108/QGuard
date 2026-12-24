@@ -1,7 +1,7 @@
 import { decodeAbiParameters, type Address, type Hex } from "viem";
 import { accountAbi } from "./abi.ts";
 import type { Reader } from "./chain.ts";
-import type { LiveDeployment } from "./deployment.ts";
+import { requireVersion, type LiveDeployment } from "./deployment.ts";
 import { readMany } from "./read.ts";
 
 export type FreezeState = "none" | "owner" | "guardians";
@@ -31,6 +31,7 @@ export const cloneCode = (implementation: Address): Hex =>
  * the factory may initialize one, nothing sent there could ever leave again.
  */
 export async function isQGuardAccount(reader: Reader, d: LiveDeployment, address: Address) {
+  requireVersion(d, "1");
   const code = await reader.getCode({ address });
   return code?.toLowerCase() === cloneCode(d.contracts.implementation.address) && isInitialized(reader, address);
 }

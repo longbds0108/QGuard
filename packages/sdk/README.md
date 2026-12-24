@@ -8,7 +8,7 @@ Not on npm yet. To try it, build a package from the repository:
 
 ```bash
 npm pack -w qguard-sdk        # in the repository
-npm install ./qguard-sdk-0.2.0.tgz viem
+npm install ./qguard-sdk-0.3.0-alpha.0.tgz viem
 ```
 
 ## Read

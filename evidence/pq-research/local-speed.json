@@ -1,0 +1,102 @@
+{
+  "environment": {
+    "computer": "Apple M1",
+    "cores": 8,
+    "node": "v24.18.0",
+    "openssl": "3.5.7",
+    "commit": "362e3ca-dirty",
+    "at": "2026-12-24T01:48:42.535Z"
+  },
+  "note": "Local computer only, one thread, a 32-byte message. Nothing here ran on a blockchain.",
+  "results": [
+    {
+      "algorithm": "ecdsa-secp256k1",
+      "publicKeyBytes": 64,
+      "signatureBytes": 64,
+      "keyGeneration": {
+        "runs": 500,
+        "medianMs": 0.226,
+        "p95Ms": 0.266
+      },
+      "signing": {
+        "runs": 500,
+        "medianMs": 0.225,
+        "p95Ms": 0.243
+      },
+      "verification": {
+        "runs": 500,
+        "medianMs": 0.203,
+        "p95Ms": 0.222
+      },
+      "refused": {
+        "firstByteChanged": true,
+        "middleByteChanged": true,
+        "lastByteChanged": true,
+        "otherMessage": true,
+        "otherKey": true,
+        "oneByteShort": true
+      }
+    },
+    {
+      "algorithm": "ml-dsa-44",
+      "publicKeyBytes": 1312,
+      "signatureBytes": 2420,
+      "keyGeneration": {
+        "runs": 500,
+        "medianMs": 0.069,
+        "p95Ms": 0.078
+      },
+      "signing": {
+        "runs": 500,
+        "medianMs": 0.282,
+        "p95Ms": 0.89
+      },
+      "verification": {
+        "runs": 500,
+        "medianMs": 0.074,
+        "p95Ms": 0.084
+      },
+      "refused": {
+        "firstByteChanged": true,
+        "middleByteChanged": true,
+        "lastByteChanged": true,
+        "otherMessage": true,
+        "otherKey": true,
+        "oneByteShort": true
+      }
+    },
+    {
+      "algorithm": "slh-dsa-sha2-128s",
+      "publicKeyBytes": 32,
+      "signatureBytes": 7856,
+      "keyGeneration": {
+        "runs": 40,
+        "medianMs": 27.467,
+        "p95Ms": 28.447
+      },
+      "signing": {
+        "runs": 20,
+        "medianMs": 208.713,
+        "p95Ms": 211.071
+      },
+      "verification": {
+        "runs": 500,
+        "medianMs": 0.2,
+        "p95Ms": 0.222
+      },
+      "refused": {
+        "firstByteChanged": true,
+        "middleByteChanged": true,
+        "lastByteChanged": true,
+        "otherMessage": true,
+        "otherKey": true,
+        "oneByteShort": true
+      }
+    }
+  ],
+  "crossCheck": {
+    "implementation": "@noble/post-quantum 0.8.1",
+    "ml-dsa-44": "20 signatures each way accepted, and refused with one bit changed",
+    "slh-dsa-sha2-128s": "3 signatures each way accepted, and refused with one bit changed"
+  }
+}

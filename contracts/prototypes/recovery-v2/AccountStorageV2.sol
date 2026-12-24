@@ -65,14 +65,22 @@ abstract contract AccountStorageV2 is IQGuardAccountV2, EIP712, ReentrancyGuardT
 
     /// @dev Checks and consumes one owner authorization. The nonce moves before
     ///      any external interaction.
-    function _authorize(Auth memory auth, bytes32 structHash, bytes calldata signature) internal {
-        if (block.timestamp > auth.deadline) revert SignatureExpired();
+    /// @param head Type hash and the fields of one message. Every owner message
+    ///        ends with the same four fields, which are added here.
+    function _authorize(Auth memory auth, bytes memory head, bytes calldata signature) internal {
+        _requireNotExpired(auth.deadline);
         if (auth.nonce != nonce) revert InvalidNonce(nonce);
         if (auth.keyEpoch != keyEpoch) revert InvalidKeyEpoch(keyEpoch);
+        bytes32 structHash =
+            keccak256(bytes.concat(head, abi.encode(auth.nonce, auth.keyEpoch, auth.deadline, instanceId)));
         if (!_isCurrentKey(_hashTypedDataV4(structHash), signature)) revert InvalidSignature();
         unchecked {
             ++nonce;
         }
+    }
+
+    function _requireNotExpired(uint256 deadline) internal view {
+        if (block.timestamp > deadline) revert SignatureExpired();
     }
 
     function _isCurrentKey(bytes32 digest, bytes calldata signature) internal view returns (bool) {

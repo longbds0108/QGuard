@@ -5,12 +5,14 @@ import {FreezeState} from "./IQGuardAccountV2.sol";
 import {PolicyModuleV2} from "./PolicyModuleV2.sol";
 
 /// @title RecoveryModuleV2
-/// @notice Guardians replace a lost key after a public delay.
-/// @dev PROTOTYPE, not deployed. Differences from src/modules/RecoveryModule.sol:
-///      - Reaching the threshold also freezes the account, so the current key
-///        cannot spend, rotate or change policy during the delay.
-///      - Only a separate veto key may veto. The owner key has no say in a recovery,
-///        because the account cannot tell its owner from a thief.
+/// @notice Guardians and the veto key together replace a lost or stolen owner key.
+/// @dev PROTOTYPE, not deployed, not audited. Differences from src/modules/RecoveryModule.sol:
+///      - Reaching the guardian threshold freezes the account, so the current key
+///        cannot spend, rotate or approve validators from then on.
+///      - The veto key has to confirm. Then the recovery runs after `recoveryDelay`.
+///        The owner key has no say, because the account cannot tell its owner from a thief.
+///      - If both keys are lost, guardians alone can recover after `lossRecoveryDelay`
+///        without a sign of life from either key. An account can turn this off.
 ///      - Supporting a proposal also counts as a vote to freeze.
 ///      Proposals are bound to the key epoch and guardian set they were made
 ///      under. Several can be open at once, so one hostile guardian cannot block
@@ -27,9 +29,13 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
 
     /// @dev Short enough to demonstrate on a testnet. A deployment meant to hold
     ///      real value should raise this.
-    uint256 public constant MIN_RECOVERY_DELAY = 10 minutes;
-    uint256 public constant MAX_RECOVERY_DELAY = 30 days;
-    uint256 public constant MAX_PROPOSAL_LIFETIME = 60 days;
+    uint256 internal constant MIN_RECOVERY_DELAY = 10 minutes;
+    uint256 internal constant MAX_RECOVERY_DELAY = 30 days;
+    uint256 internal constant MIN_LOSS_RECOVERY_DELAY = 30 days;
+    uint256 internal constant MAX_LOSS_RECOVERY_DELAY = 180 days;
+    /// @dev Counted from the end of `lossRecoveryDelay`, so that a proposal can outlive it.
+    uint256 internal constant MAX_PROPOSAL_LIFETIME = 60 days;
+    uint256 internal constant NEVER = type(uint256).max;
 
     struct RecoveryProposal {
         address newValidator;
@@ -37,13 +43,19 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         uint256 guardianSetVersion;
         uint256 keyEpoch;
         uint64 expiry;
-        /// @dev Zero until the threshold is reached.
-        uint64 executeAfter;
+        /// @dev When the guardians reached the threshold, or zero.
+        uint64 approvedAt;
+        /// @dev When the veto key confirmed, or zero.
+        uint64 confirmedAt;
         bool closed;
     }
 
-    /// @notice Seconds between reaching the threshold and execution.
+    /// @notice Seconds between the agreement of guardians and veto key and execution.
     uint256 public recoveryDelay;
+    /// @notice Seconds without a sign of life before guardians alone may recover. Zero: never.
+    uint256 public lossRecoveryDelay;
+    /// @notice When the owner key or the veto key last showed that it is not lost.
+    uint256 public lastSignOfLife;
     /// @notice Number of proposals ever made; part of each proposal ID.
     uint256 public recoveryNonce;
 
@@ -61,6 +73,20 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         return _voted[proposalId][guardian];
     }
 
+    /// @notice When a proposal may run as things stand, or the largest uint256 if
+    ///         somebody still has to agree. A sign of life can move it back.
+    function recoveryExecutableAt(bytes32 proposalId) public view returns (uint256 at) {
+        RecoveryProposal storage proposal = _proposals[proposalId];
+        uint256 approvedAt = proposal.approvedAt;
+        if (approvedAt == 0) return NEVER;
+        at = NEVER;
+        if (lossRecoveryDelay != 0) at = _later(approvedAt, lastSignOfLife) + lossRecoveryDelay;
+        if (proposal.confirmedAt != 0) {
+            uint256 agreed = _later(approvedAt, proposal.confirmedAt) + recoveryDelay;
+            if (agreed < at) at = agreed;
+        }
+    }
+
     /// @notice Opens a proposal and counts the caller's approval.
     function proposeRecovery(address newValidator, bytes calldata newConfig, uint64 expiry)
         external
@@ -69,10 +95,11 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         returns (bytes32 proposalId)
     {
         _requireUsableValidator(newValidator, newConfig);
-        _requireNotVetoKey(newValidator, newConfig, vetoKey);
-        if (expiry <= block.timestamp + recoveryDelay || expiry > block.timestamp + MAX_PROPOSAL_LIFETIME) {
-            revert InvalidExpiry();
-        }
+        _requireSeparateOwner(newValidator, newConfig);
+        if (
+            expiry <= block.timestamp + recoveryDelay
+                || expiry > block.timestamp + lossRecoveryDelay + MAX_PROPOSAL_LIFETIME
+        ) revert InvalidExpiry();
         bytes32 configHash = _configHash(newValidator, newConfig);
         proposalId = keccak256(
             abi.encode(
@@ -86,34 +113,42 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
                 expiry
             )
         );
-        _proposals[proposalId] = RecoveryProposal({
-            newValidator: newValidator,
-            newConfig: newConfig,
-            guardianSetVersion: guardianSetVersion,
-            keyEpoch: keyEpoch,
-            expiry: expiry,
-            executeAfter: 0,
-            closed: false
-        });
+        RecoveryProposal storage proposal = _proposals[proposalId];
+        proposal.newValidator = newValidator;
+        proposal.newConfig = newConfig;
+        proposal.guardianSetVersion = guardianSetVersion;
+        proposal.keyEpoch = keyEpoch;
+        proposal.expiry = expiry;
         emit RecoveryProposed(proposalId, configHash, expiry);
-        _approve(proposalId);
+        _approve(proposalId, proposal);
     }
 
     function approveRecovery(bytes32 proposalId) external onlyGuardian nonReentrant {
-        _requireLive(proposalId);
-        _approve(proposalId);
+        _approve(proposalId, _requireLive(proposalId));
+    }
+
+    /// @notice The veto key agrees, before or after the guardians reach the threshold.
+    function confirmRecovery(bytes32 proposalId) external onlyVetoKey nonReentrant {
+        RecoveryProposal storage proposal = _requireLive(proposalId);
+        // Confirming again must not restart the delay.
+        if (proposal.confirmedAt != 0) revert AlreadyVoted();
+        proposal.confirmedAt = uint64(block.timestamp);
+        emit RecoveryConfirmed(proposalId);
+        emit RecoveryScheduled(proposalId, recoveryExecutableAt(proposalId));
     }
 
     /// @notice Installs the new key once the delay has passed. Anyone may call.
     function executeRecovery(bytes32 proposalId) external nonReentrant {
         RecoveryProposal storage proposal = _requireLive(proposalId);
-        if (proposal.executeAfter == 0) revert NotScheduled();
-        if (block.timestamp < proposal.executeAfter) revert DelayNotElapsed(proposal.executeAfter);
-        _requireUsableValidator(proposal.newValidator, proposal.newConfig);
+        uint256 at = recoveryExecutableAt(proposalId);
+        if (at == NEVER) revert NotScheduled();
+        if (block.timestamp < at) revert DelayNotElapsed(at);
+        address newValidator = proposal.newValidator;
+        bytes memory newConfig = proposal.newConfig;
+        _requireUsableValidator(newValidator, newConfig);
 
         proposal.closed = true;
-        uint256 newEpoch = _setKey(proposal.newValidator, proposal.newConfig);
-        _dropPolicyChange();
+        uint256 newEpoch = _setKey(newValidator, newConfig);
         // The recovered owner may lift the freeze that protected the account.
         if (freezeState == FreezeState.Guardians) _setGuardianFreeze(FreezeState.Owner, REASON_RECOVERY);
         emit RecoveryExecuted(proposalId, newEpoch);
@@ -121,32 +156,35 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
 
     /// @notice Guardian vote to withdraw a proposal. Takes effect at the threshold.
     function voteCancelRecovery(bytes32 proposalId) external onlyGuardian nonReentrant {
-        _requireLive(proposalId);
-        if (_vote(keccak256(abi.encode("CANCEL", proposalId))) >= guardianThreshold) _cancel(proposalId);
+        RecoveryProposal storage proposal = _requireLive(proposalId);
+        if (_vote(keccak256(abi.encode("CANCEL", proposalId))) >= guardianThreshold) _close(proposalId, proposal);
     }
 
-    /// @notice Veto by the separate key. Works during any freeze.
+    /// @notice The veto key refuses a proposal, also after confirming it. Works during any freeze.
     function vetoRecovery(bytes32 proposalId) external onlyVetoKey nonReentrant {
-        _cancel(proposalId);
+        _close(proposalId, _requireLive(proposalId));
     }
 
-    function _approve(bytes32 proposalId) private {
+    function _signOfLife() internal {
+        lastSignOfLife = block.timestamp;
+        emit SignOfLife(msg.sender);
+    }
+
+    function _approve(bytes32 proposalId, RecoveryProposal storage proposal) private {
         uint256 approvals = _vote(proposalId);
         emit RecoveryApproved(proposalId, msg.sender);
         _supportFreeze();
-        RecoveryProposal storage proposal = _proposals[proposalId];
-        if (approvals >= guardianThreshold && proposal.executeAfter == 0) {
-            uint256 executeAfter = block.timestamp + recoveryDelay;
-            if (executeAfter >= proposal.expiry) revert InvalidExpiry();
-            proposal.executeAfter = uint64(executeAfter);
-            emit RecoveryScheduled(proposalId, executeAfter);
+        if (approvals >= guardianThreshold && proposal.approvedAt == 0) {
+            if (block.timestamp + recoveryDelay >= proposal.expiry) revert InvalidExpiry();
+            proposal.approvedAt = uint64(block.timestamp);
+            emit RecoveryScheduled(proposalId, recoveryExecutableAt(proposalId));
             // The same guardians could freeze by vote, so this gives them no new power.
             if (freezeState != FreezeState.Guardians) _setGuardianFreeze(FreezeState.Guardians, REASON_RECOVERY);
         }
     }
 
-    function _cancel(bytes32 proposalId) private {
-        _requireLive(proposalId).closed = true;
+    function _close(bytes32 proposalId, RecoveryProposal storage proposal) private {
+        proposal.closed = true;
         emit RecoveryCancelled(proposalId);
     }
 
@@ -158,8 +196,16 @@ abstract contract RecoveryModuleV2 is PolicyModuleV2 {
         if (proposal.keyEpoch != keyEpoch || proposal.guardianSetVersion != guardianSetVersion) revert ProposalStale();
     }
 
-    function _setRecoveryDelay(uint256 delay) internal {
+    function _later(uint256 a, uint256 b) private pure returns (uint256) {
+        return a > b ? a : b;
+    }
+
+    function _setRecoveryDelays(uint256 delay, uint256 lossDelay) internal {
         if (delay < MIN_RECOVERY_DELAY || delay > MAX_RECOVERY_DELAY) revert InvalidRecoveryDelay();
+        if (lossDelay != 0 && (lossDelay < MIN_LOSS_RECOVERY_DELAY || lossDelay > MAX_LOSS_RECOVERY_DELAY)) {
+            revert InvalidRecoveryDelay();
+        }
         recoveryDelay = delay;
+        lossRecoveryDelay = lossDelay;
     }
 }

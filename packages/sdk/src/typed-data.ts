@@ -1,4 +1,6 @@
 import { encodeAbiParameters, type Address, type Hex } from "viem";
+import type { AccountVersion } from "./deployment.ts";
+import { QGuardError } from "./errors.ts";
 
 /** Everything a signature is bound to besides the operation itself. */
 export interface SigningContext {
@@ -9,6 +11,14 @@ export interface SigningContext {
   keyEpoch: bigint;
   /** Unix seconds. */
   deadline: bigint;
+  /** Part of the signed domain, so a signature for one version means nothing to the other. "1" when left out. */
+  version?: AccountVersion;
+}
+/** Messages that only one version knows. */
+function only(c: SigningContext, version: AccountVersion) {
+  if ((c.version ?? "1") !== version) {
+    throw new QGuardError("UNSUPPORTED_ACCOUNT_VERSION", `Accounts of version ${c.version ?? "1"} do not have this message.`);
+  }
 }
 
 const auth = [
@@ -18,9 +28,9 @@ const auth = [
   { name: "instanceId", type: "bytes32" },
 ] as const;
 
-const domainOf = ({ account, chainId }: SigningContext) => ({
+const domainOf = ({ account, chainId, version = "1" }: SigningContext) => ({
   name: "QGuardAccount",
-  version: "1",
+  version,
   chainId,
   verifyingContract: account,
 });
@@ -89,8 +99,9 @@ export const keyPossession = (
 export const updateGuardians = (
   c: SigningContext,
   set: { guardians: readonly Address[]; threshold: bigint },
-) =>
-  ({
+) => {
+  only(c, "1");
+  return {
     domain: domainOf(c),
     types: {
       UpdateGuardians: [
@@ -101,7 +112,8 @@ export const updateGuardians = (
     },
     primaryType: "UpdateGuardians",
     message: { ...set, ...authOf(c) },
-  }) as const;
+  } as const;
+};
 
 export const setFrozen = (c: SigningContext, frozen: boolean) =>
   ({
@@ -111,13 +123,69 @@ export const setFrozen = (c: SigningContext, frozen: boolean) =>
     message: { frozen, ...authOf(c) },
   }) as const;
 
-export const cancelRecovery = (c: SigningContext, proposalId: Hex) =>
-  ({
+export const cancelRecovery = (c: SigningContext, proposalId: Hex) => {
+  only(c, "1");
+  return {
     domain: domainOf(c),
     types: { CancelRecovery: [{ name: "proposalId", type: "bytes32" }, ...auth] },
     primaryType: "CancelRecovery",
     message: { proposalId, ...authOf(c) },
+  } as const;
+};
+
+export interface BatchCall {
+  target: Address;
+  value: bigint;
+  data: Hex;
+}
+/** Every call runs, or none. */
+export const signedBatch = (c: SigningContext, calls: readonly BatchCall[]) =>
+  ({
+    domain: domainOf(c),
+    types: {
+      SignedBatch: [{ name: "calls", type: "Call[]" }, ...auth],
+      Call: [
+        { name: "target", type: "address" },
+        { name: "value", type: "uint256" },
+        { name: "data", type: "bytes" },
+      ],
+    },
+    primaryType: "SignedBatch",
+    message: { calls, ...authOf(c) },
   }) as const;
+
+// ---------------------------------------------------------------- Recovery V2
+
+export interface PolicyChange {
+  guardians: readonly Address[];
+  threshold: bigint;
+  vetoKey: Address;
+}
+/** Bound to the policy it replaces instead of a nonce, so a copied owner key cannot get in its way. */
+export const changePolicy = (c: SigningContext, change: PolicyChange, guardianSetVersion: bigint) => {
+  only(c, "2");
+  return {
+    domain: domainOf(c),
+    types: {
+      ChangePolicy: [
+        { name: "guardians", type: "address[]" },
+        { name: "threshold", type: "uint256" },
+        { name: "vetoKey", type: "address" },
+        { name: "guardianSetVersion", type: "uint256" },
+        { name: "keyEpoch", type: "uint256" },
+        { name: "deadline", type: "uint256" },
+        { name: "instanceId", type: "bytes32" },
+      ],
+    },
+    primaryType: "ChangePolicy",
+    message: { ...change, guardianSetVersion, keyEpoch: c.keyEpoch, deadline: c.deadline, instanceId: c.instanceId },
+  } as const;
+};
+
+export const signOfLife = (c: SigningContext) => {
+  only(c, "2");
+  return { domain: domainOf(c), types: { SignOfLife: auth }, primaryType: "SignOfLife", message: authOf(c) } as const;
+};
 
 /** Off-chain check before creating an account that this key can sign. */
 export const keyChallenge = (chainId: number, instanceId: Hex, signer: Address, nonce: Hex) =>

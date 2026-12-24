@@ -31,8 +31,11 @@ struct AccountConfig {
     address[] guardians;
     uint256 guardianThreshold;
     uint256 recoveryDelay;
-    /// @dev The only address that may veto a recovery. Required, and neither the owner key nor a guardian.
+    /// @dev Third party next to the owner key and the guardians. Required, and different from both.
     address vetoKey;
+    /// @dev How long guardians alone have to wait if both keys are lost. Zero turns that way off,
+    ///      and then losing two of the three parties locks the account for good.
+    uint256 lossRecoveryDelay;
 }
 
 enum FreezeState {
@@ -53,15 +56,13 @@ interface IQGuardAccountV2 {
     event ValidatorApproved(address indexed validator, bytes32 codeHash, uint256 usableAt, uint256 epoch);
     event GuardiansUpdated(uint256 indexed guardianSetVersion, address[] guardians, uint256 threshold);
     event VetoKeyChanged(address indexed vetoKey);
-    event PolicyChangeScheduled(
-        uint256 indexed id, address[] guardians, uint256 threshold, address vetoKey, uint256 usableAt
-    );
-    event PolicyChangeObjected(uint256 indexed id);
-    event PolicyChangeApproved(uint256 indexed id, address indexed guardian);
-    event PolicyChangeDropped(uint256 indexed id);
+    event PolicyChangeApproved(bytes32 indexed changeHash, address indexed guardian);
     event RecoveryProposed(bytes32 indexed proposalId, bytes32 configHash, uint256 expiry);
     event RecoveryApproved(bytes32 indexed proposalId, address indexed guardian);
+    event RecoveryConfirmed(bytes32 indexed proposalId);
+    /// @dev The largest uint256 means that the veto key still has to confirm.
     event RecoveryScheduled(bytes32 indexed proposalId, uint256 executeAfter);
+    event SignOfLife(address indexed sender);
     event RecoveryCancelled(bytes32 indexed proposalId);
     event RecoveryExecuted(bytes32 indexed proposalId, uint256 indexed newEpoch);
     event FreezeVoted(address indexed guardian, bool freeze, uint256 votes);

@@ -1,13 +1,15 @@
 {
-  "apply new guardians": "129523",
-  "create account": "425343",
-  "executeSigned: native transfer": "81859",
-  "freeze by owner": "77381",
-  "owner and veto key: reset guardians": "162456",
-  "recovery: approve, schedule and freeze": "147068",
-  "recovery: execute": "85432",
-  "recovery: propose": "324066",
-  "recovery: veto by the veto key": "42442",
-  "rotate key": "76140",
-  "schedule new guardians": "238415"
+  "create account": "450477",
+  "executeSigned: native transfer": "82182",
+  "freeze by owner": "77738",
+  "policy: first guardian agrees": "102532",
+  "policy: last guardian agrees, veto key replaced": "178815",
+  "policy: owner and veto key replace the guardians": "166157",
+  "recovery: approve, schedule and freeze": "149650",
+  "recovery: confirm by the veto key": "51302",
+  "recovery: execute": "89407",
+  "recovery: propose": "328021",
+  "recovery: veto by the veto key": "42393",
+  "rotate key": "80861",
+  "sign of life by the owner key": "75795"
 }

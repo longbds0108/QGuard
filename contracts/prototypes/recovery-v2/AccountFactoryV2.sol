@@ -6,7 +6,7 @@ import {AccountConfig} from "./IQGuardAccountV2.sol";
 import {QGuardAccountV2} from "./QGuardAccountV2.sol";
 
 /// @title AccountFactoryV2
-/// @notice PROTOTYPE, not deployed. Deploys QGuard accounts as minimal clones of one fixed implementation.
+/// @notice PROTOTYPE, not deployed, not audited. Deploys QGuard accounts as minimal clones of one fixed implementation.
 /// @dev No owner and no settings. Once created, an account has no link back here.
 contract AccountFactoryV2 {
     event AccountCreated(

@@ -28,7 +28,7 @@ export interface Operation {
   toTransaction(signatures?: readonly Hex[]): TransactionRequest;
 }
 
-function operation(
+export function operation(
   name: string, account: Address, signatures: SignatureRequest[], encode: (signatures: readonly Hex[]) => Hex, to = account,
 ): Operation {
   return {
@@ -97,6 +97,11 @@ export function ownerOf({ signer }: Pick<AccountState, "signer">): Address {
 export const executeSigned = (c: typed.SigningContext, owner: Address, call: { target: Address; value: bigint; data: Hex }) =>
   operation("Execute a signed call", c.account, [{ by: owner, typedData: typed.signedCall(c, call) }], ([signature]) =>
     encodeFunctionData({ abi: accountAbi, functionName: "executeSigned", args: [{ ...call, ...authOf(c) }, signature] }));
+
+/** Every call runs, or none. */
+export const executeBatch = (c: typed.SigningContext, owner: Address, calls: readonly typed.BatchCall[]) =>
+  operation("Execute signed calls", c.account, [{ by: owner, typedData: typed.signedBatch(c, calls) }], ([signature]) =>
+    encodeFunctionData({ abi: accountAbi, functionName: "executeBatchSigned", args: [calls, authOf(c), signature] }));
 
 export function rotateValidator(c: typed.SigningContext, d: LiveDeployment, owner: Address, newSigner: Address) {
   const next = { newValidator: d.contracts.ecdsaValidator.address, newConfig: typed.signerConfig(newSigner) };

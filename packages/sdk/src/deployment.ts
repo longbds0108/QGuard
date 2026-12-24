@@ -15,16 +15,22 @@ export interface TestToken extends Deployed {
   symbol: string;
   decimals: number;
 }
+/** Which account contract a deployment creates. The versions have different ABIs and signatures. */
+export type AccountVersion = "1" | "2";
 export interface Deployment {
   status: "deployed" | "not-deployed";
+  /** Manifests written before versions existed have none and mean "1". */
+  accountVersion?: AccountVersion;
   chainId: number;
   genesisHash: Hex;
   instanceId: Hex | null;
   contracts: { factory: Deployed; implementation: Deployed; ecdsaValidator: Deployed } | null;
   testTokens: TestToken[];
 }
+/** A deployment of the V1 contracts, the only ones on QMS Testnet. */
 export interface LiveDeployment extends Deployment {
   status: "deployed";
+  accountVersion?: "1";
   instanceId: Hex;
   contracts: NonNullable<Deployment["contracts"]>;
 }
@@ -32,8 +38,31 @@ export interface LiveDeployment extends Deployment {
 /** The contracts on QMS Testnet. */
 export const testnetDeployment: Deployment = manifest;
 
-export const isLive = (d: Deployment): d is LiveDeployment =>
+/**
+ * A deployment of the Recovery V2 contracts. None exists: the contracts are an
+ * unaudited prototype. `accountVersion` is required, so a V1 manifest never fits.
+ */
+export interface RecoveryDeployment extends Deployment {
+  status: "deployed";
+  accountVersion: "2";
+  instanceId: Hex;
+  contracts: NonNullable<Deployment["contracts"]>;
+}
+
+export const versionOf = (d: Deployment): AccountVersion => d.accountVersion ?? "1";
+const isDeployed = (d: Deployment): d is LiveDeployment | RecoveryDeployment =>
   d.status === "deployed" && d.contracts !== null && d.instanceId !== null;
+export const isLive = (d: Deployment): d is LiveDeployment => isDeployed(d) && versionOf(d) === "1";
+export const isRecoveryDeployment = (d: Deployment): d is RecoveryDeployment => isDeployed(d) && versionOf(d) === "2";
+
+/** Types stop this in TypeScript; this stops it at run time, before an ABI is used on the wrong contract. */
+export function requireVersion(d: Deployment, version: AccountVersion): void {
+  if (versionOf(d) === version) return;
+  throw new QGuardError(
+    "UNSUPPORTED_ACCOUNT_VERSION",
+    `This function is for account version ${version}, but the deployment has version ${versionOf(d)}.`,
+  );
+}
 
 /** Chain ID alone does not survive a testnet reset; this does. */
 export const identityOf = (d: Deployment) =>
@@ -68,7 +97,7 @@ export async function checkNetwork(reader: Reader, d: Deployment): Promise<Netwo
     if (genesis.hash !== d.genesisHash) {
       return { status: "genesis-mismatch", genesisHash: genesis.hash };
     }
-    if (!isLive(d)) return { status: "not-deployed" };
+    if (!isDeployed(d)) return { status: "not-deployed" };
     const wrong = await Promise.all(
       Object.entries(d.contracts).map(async ([name, { address, codeHash }]) => {
         const code = await reader.getCode({ address });

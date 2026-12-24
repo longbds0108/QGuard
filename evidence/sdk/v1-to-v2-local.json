@@ -1,0 +1,68 @@
+{
+  "note": "One move on a local chain, not on QMS Testnet. Version 2 is not deployed there. Written by packages/sdk/test/versions.test.ts.",
+  "at": "2026-12-24T01:54:24.346Z",
+  "states": [
+    "pending",
+    "awaiting-finality",
+    "verified"
+  ],
+  "gasEstimatedBeforeSigning": "244466",
+  "gasUsed": "159303",
+  "warnings": [
+    "The new account has another address. Everybody who pays the old one has to learn it, and whatever arrives at the old address later stays there until it is moved too.",
+    "Approvals, roles, names, staked positions and signatures that belong to the old address do not move. End or transfer them one by one.",
+    "Keep the old account's key and guardians until nothing arrives there any more."
+  ],
+  "move": {
+    "schemaVersion": "1.0",
+    "id": "0xfc4ce4419bf6c5d7ac411772393ccdadde041095386898edd63b1e065e05b113",
+    "chainId": 19480,
+    "genesisHash": "0x37b0d73e05a8867cf3f8f47b1858eea0ec3d3e4d995a48aac4aab1b9f326dc3d",
+    "source": "0x7C249Bb6B10d99ae6144fcf22b3bf7367290beDf",
+    "sourceInstanceId": "0x16ee0dbfa1c8c9d7c7a367975867cb2a7206ea3b828bfbfe3ea2096e40ea7f99",
+    "destination": "0x7d73B82c52b57CF3ca7b11399396f408aCAf4019",
+    "destinationInstanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478",
+    "snapshot": {
+      "number": "28",
+      "hash": "0x4da4566383de597c86857c1c8eec4c7c77e6c1845345a37a5361eabc26dfebb0"
+    },
+    "batches": [
+      {
+        "nonce": "0",
+        "items": [
+          {
+            "asset": {
+              "kind": "erc20",
+              "token": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+              "symbol": "QTA",
+              "decimals": 18
+            },
+            "amount": "100000000000000000000"
+          },
+          {
+            "asset": {
+              "kind": "erc20",
+              "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+              "symbol": "QTB",
+              "decimals": 6
+            },
+            "amount": "100000000"
+          },
+          {
+            "asset": {
+              "kind": "native",
+              "token": null,
+              "symbol": "QMS",
+              "decimals": 18
+            },
+            "amount": "5000000000000000000"
+          }
+        ],
+        "gas": "244466",
+        "status": "verified",
+        "detail": "Final, and every amount arrived.",
+        "txHash": "0x503c1ded5e3c390584a149c600d7e12d7dd7312a98a6a0c2a9e65dce696c943c"
+      }
+    ]
+  }
+}

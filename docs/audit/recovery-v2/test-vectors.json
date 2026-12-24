@@ -1,0 +1,440 @@
+{
+  "note": "Made on a local chain with the Recovery V2 prototype, which accepted every signature. Keys are keccak256 of the text 'qguard test vector: <name>' and must never hold anything.",
+  "vectors": [
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "types": {
+        "SignedCall": [
+          {
+            "name": "target",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "data",
+            "type": "bytes"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "keyEpoch",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "instanceId",
+            "type": "bytes32"
+          }
+        ]
+      },
+      "primaryType": "SignedCall",
+      "message": {
+        "target": "0x89abb5A0aD951ED4Fa221f14904ca194e7e7F928",
+        "value": "1",
+        "data": "0x",
+        "nonce": "0",
+        "keyEpoch": "1",
+        "deadline": "1798081465",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "structHash": "0x8d1e24d8c44b00f69b73f54c2c5d8fc3d8d475ac2b3cfc36b8116ec63b3f78b9",
+      "digest": "0x19eb4cd39b3762d3db6fb19252e1184e6fd953e8df4c249880db5518778ded0f",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0x58268b3de3e6ac6e7a4f6fb1c28804000db58f968d6cef5797e5b196a32a940c3328c0b97f751afeb111a45c8529e4de858c16f6348667a727ff47032791ee431b"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "types": {
+        "SignedBatch": [
+          {
+            "name": "calls",
+            "type": "Call[]"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "keyEpoch",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "instanceId",
+            "type": "bytes32"
+          }
+        ],
+        "Call": [
+          {
+            "name": "target",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "data",
+            "type": "bytes"
+          }
+        ]
+      },
+      "primaryType": "SignedBatch",
+      "message": {
+        "calls": [
+          {
+            "target": "0x89abb5A0aD951ED4Fa221f14904ca194e7e7F928",
+            "value": "1",
+            "data": "0x"
+          },
+          {
+            "target": "0x89abb5A0aD951ED4Fa221f14904ca194e7e7F928",
+            "value": "2",
+            "data": "0x"
+          }
+        ],
+        "nonce": "0",
+        "keyEpoch": "1",
+        "deadline": "1798081465",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "structHash": "0xc95fd798bc4991315156f4a9c34e25aa5f89224d4e004bfb4d28d9fb9f5628e2",
+      "digest": "0x29314e5fb20ada2fccc0dd445b6ff037ce28e3f4c3fb4fd61ebdffffdac07485",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0x2417c07846c16355a603b8b23d14f6e9e7a094bde247db592098f65695a05fee2c8fb9eb5849fb580d201fbef2a30a936d1589a00ccfaa5a8ac461ab465d46a81c"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "types": {
+        "RotateValidator": [
+          {
+            "name": "newValidator",
+            "type": "address"
+          },
+          {
+            "name": "newConfig",
+            "type": "bytes"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "keyEpoch",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "instanceId",
+            "type": "bytes32"
+          }
+        ]
+      },
+      "primaryType": "RotateValidator",
+      "message": {
+        "newValidator": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+        "newConfig": "0x00000000000000000000000089abb5a0ad951ed4fa221f14904ca194e7e7f928",
+        "nonce": "0",
+        "keyEpoch": "1",
+        "deadline": "1798081465",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "structHash": "0xb7ff6dc5786320c0bcdf056fc4a76554cfbdbfb6d4dcadec1b49a1e2ac766b3a",
+      "digest": "0x1656069bdcaf88ce3a224d55110884ff4c1f4a72be6b8824529e1d34475446b3",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0xd291dd4e3ccb4abe084c3b54d8581d25f0f270b0512a176198926700b239958d5862903d3ed69045353b502126c972dc79b74b94f9b7f38dcf1259aea13edaee1c"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "types": {
+        "KeyPossession": [
+          {
+            "name": "newValidator",
+            "type": "address"
+          },
+          {
+            "name": "newConfig",
+            "type": "bytes"
+          },
+          {
+            "name": "newEpoch",
+            "type": "uint256"
+          },
+          {
+            "name": "instanceId",
+            "type": "bytes32"
+          }
+        ]
+      },
+      "primaryType": "KeyPossession",
+      "message": {
+        "newValidator": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+        "newConfig": "0x00000000000000000000000089abb5a0ad951ed4fa221f14904ca194e7e7f928",
+        "newEpoch": "2",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "structHash": "0x6f2bfb6f7084372cbfe6db49791231353341eb7a2d1839daec5dbdb392631c71",
+      "digest": "0x510aafbe2f9d652967bdbe81daba557b29ee86c3b1379c145bce99d8fc8b6268",
+      "signer": "0x89abb5A0aD951ED4Fa221f14904ca194e7e7F928",
+      "signature": "0xc5f670f9decb9a1ea77160c81ef1d0e7a0efed0099d8c7ce9be20c57a50b22476ad19dc76edbe95b9fd526aea53c674f037e857fc4854f88b9e194c2fa8d0a311b"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "primaryType": "ApproveValidator",
+      "message": {
+        "validator": "0xefabfa7448081e5d956f744722f99ae1e137703f",
+        "codeHash": "0x044431a12251c69f258613d0e793254fe4349946040e15e78f83fb34f017dc3f",
+        "nonce": "0",
+        "keyEpoch": "1",
+        "deadline": "1798081465",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "types": {
+        "ApproveValidator": [
+          {
+            "type": "address",
+            "name": "validator"
+          },
+          {
+            "type": "bytes32",
+            "name": "codeHash"
+          },
+          {
+            "type": "uint256",
+            "name": "nonce"
+          },
+          {
+            "type": "uint256",
+            "name": "keyEpoch"
+          },
+          {
+            "type": "uint256",
+            "name": "deadline"
+          },
+          {
+            "type": "bytes32",
+            "name": "instanceId"
+          }
+        ]
+      },
+      "structHash": "0xa19b0e15b89677f776a8684930d030a0e84c1ca5790593e32fddb4308751d025",
+      "digest": "0xff09d39d7985bd52f771118aec9cd621b3026668caf774052c1b6c56f8059b8c",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0x4fafb3b0afa9912a9bf20c030e31e98fbedca3c53b730c2a187cde17e79158a85738ba2e38216d16673b6bef3a7b6f4fe68697d3ea34e5ae152d3fa81dc02da91b"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "types": {
+        "ChangePolicy": [
+          {
+            "name": "guardians",
+            "type": "address[]"
+          },
+          {
+            "name": "threshold",
+            "type": "uint256"
+          },
+          {
+            "name": "vetoKey",
+            "type": "address"
+          },
+          {
+            "name": "guardianSetVersion",
+            "type": "uint256"
+          },
+          {
+            "name": "keyEpoch",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "instanceId",
+            "type": "bytes32"
+          }
+        ]
+      },
+      "primaryType": "ChangePolicy",
+      "message": {
+        "guardians": [
+          "0x04F4e02C37c9f132140A10045A5F00E75ED7cD84",
+          "0xf138F41553965698A4Ea8f79Ce98D0Fe218CA2BE",
+          "0x89abb5A0aD951ED4Fa221f14904ca194e7e7F928"
+        ],
+        "threshold": "2",
+        "vetoKey": "0x5370F8C40a4DD761266E61c7B0243Fe18E5a8c24",
+        "guardianSetVersion": "1",
+        "keyEpoch": "1",
+        "deadline": "1798081465",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "structHash": "0xfa39ef669dea170ccf38320e9ac9b207c70e16ed6d28f0f4cb836ab6e3b5b854",
+      "digest": "0x945e4767cb5f8d035ca7617945508837664be7b9ea2d89f4405a9553c44b396d",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0xfb85ae7c57014bc4b1ceb183f66f56a92208df9fafabe66146b1eac00dc6faf27f0ce1832cca9d84f82a4f4fca0ddf997679dc96f0020fadfe48fb6dc715e3231b"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "types": {
+        "SetFrozen": [
+          {
+            "name": "frozen",
+            "type": "bool"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "keyEpoch",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "instanceId",
+            "type": "bytes32"
+          }
+        ]
+      },
+      "primaryType": "SetFrozen",
+      "message": {
+        "frozen": true,
+        "nonce": "0",
+        "keyEpoch": "1",
+        "deadline": "1798081465",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "structHash": "0xf249ffa12b2c89abfe5bd680b149e582d7d3fe2d6a3472993fae94a5b2176895",
+      "digest": "0x21a9bb8603c17a3e30443b304831ee7afae8dae1485c36ce7665c42466c32002",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0xe6be3ddabc77b521686d9f708e7d7f0b0a19903b8a16708c2879b42c69d196f325383d9b11a661392290d38c744d6f55056029d4a9d9f50b77e37408dd6aeafe1b"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "types": {
+        "SignOfLife": [
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "keyEpoch",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "instanceId",
+            "type": "bytes32"
+          }
+        ]
+      },
+      "primaryType": "SignOfLife",
+      "message": {
+        "nonce": "0",
+        "keyEpoch": "1",
+        "deadline": "1798081465",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "structHash": "0xf0f8439dfc6695b64f6528c69e6938a31c3bee68253e35cbb4506e4d5490d49a",
+      "digest": "0xf1355d2c7bf8cf593399ed021852f51204a95c817a0f9acc052e7dd13ac0ee5b",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0xf97192be70c848795648caf3c68b67d40d81a613b5958bfac5e3aafe23d76c5043c92daca9b4702ca12014e66a26305f021b06f5352e106ecf3665ddece4d04c1c"
+    },
+    {
+      "domain": {
+        "name": "QGuardAccount",
+        "version": "2",
+        "chainId": 19480,
+        "verifyingContract": "0x63ca6Bf4b1E87A0D0732af8511f33C0C8FA2DcAb"
+      },
+      "primaryType": "AccountMessage",
+      "message": {
+        "hash": "0x44730a030202a557164f8d43f2b5132ec22b842fbf75eb7d7e5aa72fe353c417",
+        "keyEpoch": "1",
+        "instanceId": "0x66b21091f6200c491848e0059930b3ad84062d28edf7050d3bf2ae2cf22f4478"
+      },
+      "types": {
+        "AccountMessage": [
+          {
+            "type": "bytes32",
+            "name": "hash"
+          },
+          {
+            "type": "uint256",
+            "name": "keyEpoch"
+          },
+          {
+            "type": "bytes32",
+            "name": "instanceId"
+          }
+        ]
+      },
+      "structHash": "0x0805d7e28d240a460f750e5dc3c4460a2f845035d03014f7d8586dd076ef9708",
+      "digest": "0xdcbcc342bf0cc4182e3f2a09fd7bfdbb4779f95521187751c99e194e88c24491",
+      "signer": "0xC1D3db068Feb2714EfCca1b622612336E3299213",
+      "signature": "0xc8f2b2adcb25db5f8e5bc879375e8c482a742263d03e0b3534210835deecca9b37a736b5b96a252c76477d09eab987fefddf4c608f1e3d1e021a2b3afeac7aa51b"
+    }
+  ]
+}

@@ -43,6 +43,10 @@ await qguard.finality.waitForFinality(hash);
 
 Each signature names the key that has to make it in `by`. `prepareTransaction` refuses signatures of another key and simulates the call, so a transaction that would fail is not offered to the wallet.
 
+## Account versions
+
+Everything above works with version 1, the accounts on QMS Testnet. Exports with `V2` or `recovery` in their name belong to a **prototype that is unaudited and not deployed**. `identifyAccount` tells versions apart by the code on chain, and no function uses the ABI of one version for the other.
+
 ## Examples
 
 - [standalone](examples/standalone): a small project of its own that installs the package, reads an account and freezes it with a browser wallet. Start here.

@@ -90,6 +90,31 @@ The wallet sends, so the SDK cannot stop an application from sending twice. Thes
 
 [migrate.ts](../packages/sdk/examples/migrate.ts) follows them. For the fourth it stops, because that needs a person.
 
+## Account versions
+
+| Version | State | ABI | Manifest |
+|---|---|---|---|
+| `"1"` | Deployed on QMS Testnet. Everything above works with it. | `accountAbi`, `factoryAbi` | `testnetDeployment`. A manifest without `accountVersion` is version 1. |
+| `"2"` | **Prototype, unaudited, not deployed.** For local tests only. | `accountAbiV2`, `factoryAbiV2` | None is included |
+
+**The SDK never picks an ABI from what an address claims.** `identifyAccount(reader, deployments, address)` reads the account's code, takes the implementation address out of it, and looks for a manifest that names this implementation. Then it compares chain, implementation code, instance ID and the version in the account's signing domain.
+
+| `status` | Meaning |
+|---|---|
+| `recognized` | Fits a manifest you gave. `version` and `deployment` say which. |
+| `not-an-account` | Another contract, or no code |
+| `unknown-implementation` | Looks like an account, but no manifest knows its code. It is not read with another version's ABI. |
+| `not-initialized` | Nobody can use it. Send nothing there. |
+| `mismatch` | The manifest and the chain disagree |
+
+`requireAccount(reader, deployments, address, version)` does the same and throws. Version 2 accounts have `readRecoveryAccount`, `readRecoveryProposal` and the namespace `recoveryOperations`. `createQGuardClient` and `createQGuardActions` work with version 1 only, and answer `UNSUPPORTED_ACCOUNT_VERSION` for a version 2 manifest. A signature for one version means nothing to the other, because the version is part of the signed domain.
+
+**Moving from version 1 to 2:** `planAccountMove`, `nextBatch`, `batchOperation`, `resumeAccountMove`, `isMoveVerified`. The address changes. See the [strategy](audit/recovery-v2/migration.md).
+
+**Post-quantum validators later.** A validator is not an account version. `describeValidator(reader, deployment, address, records)` compares the code of a validator with records you give it. Only the built-in ECDSA validator is `supported`. A record with the status `research` never is.
+
+**Coming from 0.2.0:** nothing has to change. All exports are still there with the same behaviour, and the tests of 0.2.0 pass unchanged. One error code is new.
+
 ## Errors
 
 The methods above reject only with a `QGuardError`. Decide on `code`; the message is written for people and can change. The original error is in `cause`.
@@ -102,6 +127,7 @@ The methods above reject only with a `QGuardError`. Decide on `code`; the messag
 | `RPC_READ_ONLY` | Only a backup endpoint answers. Reading works, nothing can be prepared for sending. |
 | `RPC_CONFLICT` | Endpoints show different final blocks, so none is believed |
 | `NOT_A_QGUARD_ACCOUNT`, `UNSUPPORTED_VALIDATOR` | The account is not one this SDK can work with |
+| `UNSUPPORTED_ACCOUNT_VERSION` | The account, manifest or message belongs to another account version. New in 0.3 |
 | `PLAN_REJECTED` | The plan expired, is blocked, or no longer fits the balance |
 | `SIGNATURE_MISSING`, `WRONG_SIGNER` | Signatures do not match the operation |
 | `REJECTED_BY_USER`, `INSUFFICIENT_FUNDS`, `UNSUPPORTED_TRANSACTION` | Refused before anything was sent |

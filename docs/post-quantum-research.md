@@ -1,6 +1,6 @@
 # Post-quantum validator research
 
-State on 2026-12-24. Nothing described here is deployed, no post-quantum validator is active, and QGuard accounts still use ECDSA.
+State on 2026-12-24, V0.3. Nothing described here is deployed, no post-quantum validator is active, and QGuard accounts still use ECDSA.
 
 ## Result
 
@@ -9,7 +9,7 @@ State on 2026-12-24. Nothing described here is deployed, no post-quantum validat
 | Can a QMS Testnet account use a post-quantum key natively? | **BLOCKED.** QMS says there is no way to upgrade an account on this testnet. |
 | Does QMS have a precompile that checks post-quantum signatures? | **BLOCKED.** None is documented, and none exists at the 33 addresses checked. The white paper names one as a possible direction. |
 | Can a contract on QMS check a real ML-DSA or SLH-DSA signature? | **Yes, tested.** QMS nodes accepted valid signatures and refused broken ones, in read-only calls. |
-| Does the QGuard account accept such a validator without changes? | **Yes, tested locally** with the unmodified account contract. |
+| Does the QGuard account accept such a validator without changes? | **Yes, tested locally** with the unmodified account contract and with the [Recovery V2 prototype](audit/recovery-v2/README.md). |
 | Has a post-quantum signature been checked in a real QMS transaction? | **No.** See [simulation and transaction](#simulation-and-transaction). |
 | Can the check become cheaper? | **Yes**, see [what would make it cheaper](#what-would-make-it-cheaper). The large step needs a precompile. |
 | Would the account then be quantum-resistant? | **No.** Guardians still use ECDSA and can replace the key. See [what is missing](#what-is-missing). |
@@ -42,9 +42,67 @@ Post-quantum finality is a different thing. QMS finalizers sign blocks with ML-D
 | NIST category | 2 | 1 |
 | Public key | 1,312 bytes | 32 bytes |
 | Signature | 2,420 bytes | 7,856 bytes |
-| Signing time, one run on an Apple M1 with OpenSSL | under 1 ms | 220 ms |
 
 Both are finished NIST standards. ML-DSA-44 is what the QMS finalizers use.
+
+## Both schemes under the same conditions
+
+One 32-byte message, keys and signatures from OpenSSL, the same compiler settings, one call to the verifier contract. ECDSA is there for comparison.
+
+### On this computer
+
+Apple M1, one thread, OpenSSL 3.5.7 through Node 24.18 ([script](../research/pq/scripts/speed.mjs), [data](../evidence/pq-research/local-speed.json)). Median in milliseconds:
+
+| | ECDSA secp256k1 | ML-DSA-44 | SLH-DSA-SHA2-128s |
+|---|---:|---:|---:|
+| Make a key | 0.226 | 0.069 | 27.5 |
+| Sign | 0.225 | 0.282 | 209 |
+| Verify | 0.203 | 0.074 | 0.200 |
+| Public key, bytes | 64, or a 20-byte address | 1,312 | 32 |
+| Signature, bytes | 65 on chain | 2,420 | 7,856 |
+
+A second implementation, [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) 0.8.1, accepted OpenSSL's signatures and the other way round: 20 each way for ML-DSA-44, 3 for SLH-DSA. Both refused every signature with one bit changed.
+
+### In a local EVM
+
+[Test](../research/pq/test/Compare.t.sol), [numbers](../research/pq/snapshots/compare.json). The verifiers are the ones by SKALE. SLH-DSA costs a few percent more or less with each signature.
+
+| Gas | ECDSA | ML-DSA-44 | SLH-DSA-SHA2-128s |
+|---|---:|---:|---:|
+| Verify a valid signature | 5,565 | 5,758,316 | 1,984,368 |
+| Refuse: first byte changed | 7,924 for one byte | 5,758,311 | 1,995,437 |
+| Refuse: middle byte changed | | 5,758,517 | 1,953,676 |
+| Refuse: last byte changed | | 29,337 | 1,985,972 |
+| Refuse: another message | | 5,758,648 | 1,943,325 |
+| Refuse: another key | | 5,758,731 | 2,092,126 |
+| Refuse: one byte short | | 6,462 | 13,262 |
+| Refuse: empty | | 5,504 | 6,869 |
+| Signature as calldata | 1,040 | 38,492 | 125,264 |
+| … at the floor price of EIP-7623 | 2,600 | 96,230 | 313,160 |
+| Store the public key as contract code, once | not needed | 370,157 | 92,854 |
+| Store it in storage slots, once, calculated | | 906,100 | 22,100 |
+| Whole transfer with ECDSA **and** this scheme, Recovery V2 | 82,182 with ECDSA only | 5,894,663 | 1,959,324 |
+
+- A wrong signature of the right length costs about as much as a valid one. The account pays nothing for it: whoever sends it pays.
+- The floor price of EIP-7623 does not apply today, because the check costs more than the data. It is the least a transaction can cost however cheap the check becomes: 334,160 gas with an SLH-DSA signature, 117,230 with ML-DSA-44.
+- An account that uses SLH-DSA is cheaper on this EVM although its signature is three times as long, because SHA-256 has a precompile and SHAKE does not.
+
+## Public implementations
+
+Read, not all measured. **Only the first four rows were run by us.**
+
+| Implementation | What it is | Figures | Audit |
+|---|---|---|---|
+| [OpenSSL](https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-DSA/) 3.5 | C, both schemes | Table above | No statement checked by us |
+| [noble-post-quantum](https://github.com/paulmillr/noble-post-quantum) 0.8.1 | JavaScript, both schemes | Used as a cross-check only | "Not been independently audited yet", and no promise of constant time |
+| [SKALE mldsa-solidity](https://github.com/skalenetwork/mldsa-solidity) | Solidity, FIPS 204 | 5.76 million gas; 2.62 million with a prepared key | None found |
+| [SKALE slhdsa-solidity](https://github.com/skalenetwork/slhdsa-solidity) | Solidity, FIPS 205 | 1.95 to 2.09 million gas | None found |
+| [ZKNOX ETHDILITHIUM](https://github.com/ZKNoxHQ/ETHDILITHIUM) | Solidity, ML-DSA, one variant after NIST and one changed for the EVM | Reported: 465,544 gas on its newest branch, 805,695 for a whole transaction. The page does not say which variant that is | "Experimental work, not audited" |
+| [Fireblocks evm-ml-dsa-verifier](https://github.com/fireblocks-labs/evm-ml-dsa-verifier) | Solidity, FIPS 204 with SHAKE-256, ML-DSA-44 only | Reported: 1,226,311 gas, and about 4.11 million once per key | "Research code. It has not been audited" |
+
+A [paper from December 2026](https://arxiv.org/abs/2611.08108) ran two older ZKNOX branches again and got 8,128,360 and 1,192,929 gas for the NIST variant. No other finished Solidity verifier for SLH-DSA was found; the same paper estimates that 0.83 million gas is a lower limit.
+
+These numbers were made with different compilers, branches and definitions of "one verification". They are not a ranking. All of them say the same thing: **nothing audited exists for the EVM.**
 
 ## The prototype
 
@@ -54,7 +112,7 @@ Both are finished NIST standards. ML-DSA-44 is what the QMS finalizers use.
 
 ### Tests
 
-25 tests of the validator ([output](../evidence/pq-research/tests.txt)), with keys and signatures from OpenSSL, a separate implementation:
+25 tests of the validator from V0.2 ([output](../evidence/pq-research/tests.txt)), with keys and signatures from OpenSSL, a separate implementation:
 
 - NIST's own cases for both schemes, 29 in total, give the expected result
 - The account moves from ECDSA to the hybrid key and spends with it
@@ -92,15 +150,15 @@ All of them fit into one transaction. On this EVM the hash-based scheme is the c
 
 ### Simulation and transaction
 
-The numbers above come from two different sources. Neither is a post-quantum transaction on QMS Testnet, and none has been sent.
+The numbers on this page come from three different sources. None of them is a post-quantum transaction on QMS Testnet, and none has been sent.
 
-| | `eth_call` on QMS nodes | Transaction on a local chain | Transaction on QMS Testnet |
-|---|---|---|---|
-| Done for post-quantum signatures | Yes | Yes | **No** |
-| Shows that QMS nodes run the check correctly | Yes | No | – |
-| Includes calldata and base cost | No | Yes | – |
-| Changes state, pays a fee, becomes final | No | Only locally | – |
-| What is needed | Nothing | Nothing | Deploying an unaudited validator |
+| | This computer, no chain | Local EVM | `eth_call` on QMS nodes | Transaction on QMS Testnet |
+|---|---|---|---|---|
+| Done for post-quantum signatures | Yes | Yes | Yes | **No** |
+| Measures | Time to make keys, sign and verify | Gas, with calldata and base cost | Gas of the check, answer time | – |
+| Shows that QMS nodes run the check correctly | No | No | Yes | – |
+| Changes state, pays a fee, becomes final | No | Only locally | No | – |
+| What is needed | Nothing | Nothing | Nothing | Deploying an unaudited validator |
 
 At the 0.1 gwei per gas that the testnet demos paid, a transfer would cost about 0.0006 QMS with ML-DSA-44 and 0.0002 QMS with SLH-DSA. That is a calculation. How well such a large transaction gets into a block has not been measured.
 
@@ -134,12 +192,12 @@ So about two thirds of the SLH-DSA cost is Solidity code around the hash, not th
 |---|---|---|---|
 | Prepare the ML-DSA key once | 5.89 to 2.80 million per transfer | 7.8 million once per key; pays off after 3 transfers | Measured |
 | A tighter SLH-DSA verifier | At most about 3 times cheaper | New low-level code that needs its own audit | Estimated from the floor above |
-| A tighter ML-DSA verifier | [Fireblocks](https://www.fireblocks.com/blog/post-quantum-signatures-ethereum-cheaper-gas) reports 1.23 million for a verification with a prepared key | 4.11 million once per key. [Research code](https://github.com/fireblocks-labs/evm-ml-dsa-verifier), not audited | **Their number, not verified by us** |
+| A tighter ML-DSA verifier | [Fireblocks](https://www.fireblocks.com/blog/post-quantum-signatures-ethereum-cheaper-gas) reports 1.23 million for a verification with a prepared key, ZKNOX 0.47 million | 4.11 million once per key at Fireblocks. Both are research code, not audited | **Their numbers, not verified by us** |
 | Keccak instead of SHA-256 or SHAKE | The same hash costs 119 gas instead of 294 | No longer the NIST standard, so standard tools and hardware cannot sign | Rejected |
 | Smaller SLH-DSA sets, draft [SP 800-230](https://csrc.nist.gov/pubs/sp/800/230/ipd) | [Reported](https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165) 142,000 gas and 3,856 bytes for SHA2-128-24 | A key may sign 2^24 times at most, and one signature takes about a billion hashes. NIST calls it not approved for general use | Not verified by us; wait for the final version |
-| A precompile as in EIP-8355 | About 7,000 gas for the check, some 130,000 for a transfer with calldata | A change to the QMS protocol | Calculated from the draft |
+| A precompile as in [EIP-8355](https://eips.ethereum.org/EIPS/eip-8355), or [EIP-8538](https://eips.ethereum.org/EIPS/eip-8538) for SLH-DSA. Both are drafts, and both claim address `0x14` | ML-DSA-44: about 7,000 gas for the check, some 130,000 for a transfer. SLH-DSA: 230,000 and some 440,000 | A change to the QMS protocol | Calculated from the drafts |
 
-**Conclusion.** Better contract code can lower the cost to around one million gas, some ten times an ECDSA transfer. Only a precompile makes it ordinary. Speed is not what blocks a deployment, though: the points under [what is missing](#what-is-missing) are.
+**Conclusion.** Better contract code can lower the cost to around one million gas, and perhaps to 0.8 million if the newest reports hold, some ten times an ECDSA transfer. Only a precompile makes it ordinary. Speed is not what blocks a deployment, though: the points under [what is missing](#what-is-missing) are.
 
 ## Design questions
 
@@ -155,7 +213,7 @@ So about two thirds of the SLH-DSA cost is Solidity code around the hash, not th
 
 ## What is missing
 
-These keep a hybrid account from being quantum-resistant. The first two are properties of the deployed contract and are shown by tests named `test_limit_`.
+These keep a hybrid account from being quantum-resistant. The first two are properties of the deployed contract **and of the Recovery V2 prototype**, and are shown by tests named `test_limit_`.
 
 1. **Guardians can undo it.** Guardians are ordinary ECDSA wallets, and recovery may always install an ECDSA key. Whoever can break ECDSA could act as enough guardians and take the account after the delay. A fix needs guardians that are contracts with post-quantum keys, and a rule that recovery cannot install a weaker scheme. The white paper's sentence above says "on every transaction"; recovery is the exception that breaks it here.
 2. **The way back is easier than the way forward.** An approval of a validator ends with each key change, and only the built-in ECDSA validator needs none. Replacing a lost hybrid key with another hybrid key takes two more days; replacing it with an ECDSA key takes none. Approvals would have to survive a change within the same scheme, and an account would need a lowest accepted scheme that only a long delay can lower.
@@ -165,4 +223,8 @@ These keep a hybrid account from being quantum-resistant. The first two are prop
 
 ## Recommendation
 
-Do not deploy it now. Points 1 and 2 need a new account version, and point 3 needs wallets. When the account contract is next replaced, for example together with the [recovery change](recovery-security.md), add a lowest accepted scheme and approvals that last within a scheme. Look again when QMS publishes a precompile or a wallet offers one of these schemes.
+**Do not deploy it now, and do not protect assets with it.** Nothing audited exists for the EVM, points 1 and 2 need another account version, and point 3 needs wallets.
+
+Recovery V2 deliberately leaves out a lowest accepted scheme. It would add a rule that can lock an account for good, for a validator that does not exist yet. The place for it is known: `proposeRecovery` and `rotateValidator` would refuse a validator below the account's level, and only two parties together could lower it.
+
+If work goes on, **SLH-DSA-SHA2-128s is the better first candidate** on this EVM: a third of the gas, a 32-byte key, no preparation, and security that rests on a hash function alone. ML-DSA-44 becomes better as soon as QMS has a precompile for it. Look again when that happens, when a verifier is audited, or when a wallet offers one of these schemes.

@@ -8,7 +8,7 @@
  * the chain, so a move can be picked up after a crash or on another machine.
  */
 import {
-  encodeAbiParameters, erc20Abi, isAddressEqual, keccak256, parseEventLogs, toEventSelector, toHex, type Address, type Hex, type Log,
+  encodeAbiParameters, erc20Abi, getAbiItem, isAddressEqual, keccak256, parseEventLogs, type Address, type Hex,
 } from "viem";
 import { accountAbi } from "./abi.ts";
 import { readAccount } from "./account.ts";
@@ -224,21 +224,21 @@ export function batchOperation(move: AccountMove, batch: MoveBatch, context: Sig
 
 // --------------------------------------------------------------------- resume
 
-const executed = toEventSelector("Executed(uint256,uint256,address,uint256,bytes32)");
-/** Blocks per request; the public endpoints refuse larger ranges. */
-const LOG_RANGE = 1_000n;
-
-/** The transaction that used a nonce of the account, found by its own events. */
-async function runOf(reader: Reader, account: Address, nonce: bigint, from: bigint, to: bigint): Promise<Log[]> {
-  for (let end = to; end >= from; end -= LOG_RANGE) {
-    const start = end - LOG_RANGE + 1n > from ? end - LOG_RANGE + 1n : from;
-    const logs = await reader.request({
-      method: "eth_getLogs",
-      params: [{ address: account, topics: [executed, toHex(nonce, { size: 32 })], fromBlock: toHex(start), toBlock: toHex(end) }],
-    });
-    if (logs.length > 0) return parseEventLogs({ abi: accountAbi, eventName: "Executed", logs: logs as never }) as unknown as Log[];
+const executedEvent = getAbiItem({ abi: accountAbi, name: "Executed" });
+/**
+ * What the account did with one nonce, read from its events. `before` is a block
+ * in which the nonce was still unused, `after` one in which it was used. The
+ * block between is found by halving, because the public endpoint of QMS returns
+ * events for at most 100 blocks at a time, and a plan may be days old.
+ */
+async function runOf(reader: Reader, account: Address, nonce: bigint, before: bigint, after: bigint) {
+  while (after - before > 1n) {
+    const middle = (before + after) / 2n;
+    const then = await reader.readContract({ address: account, abi: accountAbi, functionName: "nonce", blockNumber: middle });
+    if (then > nonce) after = middle;
+    else before = middle;
   }
-  return [];
+  return reader.getLogs({ address: account, event: executedEvent, args: { nonce }, fromBlock: after, toBlock: after, strict: true });
 }
 
 /** Brings every batch up to date from the chain. It only reads. */
@@ -266,8 +266,7 @@ export async function resumeAccountMove(reader: Reader, move: AccountMove): Prom
 
 async function settle(reader: Reader, move: AccountMove, batch: MoveBatch, latest: bigint): Promise<MoveBatch> {
   const say = (status: BatchStatus, detail: string, txHash?: Hex): MoveBatch => ({ ...batch, status, detail, txHash });
-  const logs = await runOf(reader, move.source, BigInt(batch.nonce), BigInt(move.snapshot.number), latest) as unknown as
-    { args: { target: Address; value: bigint; dataHash: Hex }; transactionHash: Hex }[];
+  const logs = await runOf(reader, move.source, BigInt(batch.nonce), BigInt(move.snapshot.number), latest);
   const calls = batch.items.map((item) => callOf(move.destination, item));
   const same = logs.length === calls.length && logs.every(({ args }, i) =>
     isAddressEqual(args.target, calls[i].target) && args.value === calls[i].value && args.dataHash === keccak256(calls[i].data));

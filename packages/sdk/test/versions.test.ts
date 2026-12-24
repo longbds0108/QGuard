@@ -1,7 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createWalletClient, encodeAbiParameters, getContractAddress, http, keccak256, parseEther, parseUnits, toBytes, type Address, type Hex } from "viem";
-import { generatePrivateKey } from "viem/accounts";
+import {
+  createPublicClient, createWalletClient, custom, encodeAbiParameters, getContractAddress, hashStruct, hashTypedData, http, keccak256, parseEther, parseUnits, recoverAddress, toBytes,
+  type Address, type Hex,
+} from "viem";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   accountAbi, accountAbiV2, accountVersions, batchOperation, cloneCode, createQGuardClient, describeValidator, destinationProblems, factoryAbiV2,
@@ -49,8 +52,9 @@ async function run(operation: Operation, sender: Key, ...signers: Key[]) {
 const codeOf = (promise: Promise<unknown>) => promise.then(() => "no error", (error) => (error instanceof QGuardError ? error.code : `untyped: ${error}`));
 const refusal = (promise: Promise<unknown>) => promise.then(() => "no error", (error) => toQGuardError(error).contractError);
 
-async function newRecoveryAccount(change: Partial<RecoveryAccountSetup> = {}) {
-  const [owner, veto, ...guardians] = await Promise.all(Array.from({ length: 5 }, () => funded()));
+async function newRecoveryAccount(change: Partial<RecoveryAccountSetup> = {}, ownerKey?: Key, vetoKey?: Key) {
+  const [freshOwner, freshVeto, ...guardians] = await Promise.all(Array.from({ length: 5 }, () => funded()));
+  const [owner, veto] = [ownerKey ?? freshOwner, vetoKey ?? freshVeto];
   const setup: RecoveryAccountSetup = {
     signer: owner.address, vetoKey: veto.address, guardians: guardians.map(({ address }) => address), threshold: 2n, recoveryDelay: 600n,
     lossRecoveryDelay: 30n * 86_400n, ...change,
@@ -183,6 +187,98 @@ describe("version 2 accounts", () => {
   });
 });
 
+/**
+ * Test vectors for docs/audit/recovery-v2/test-vectors.json. Each one is a
+ * message, its hashes and a signature. The contract is asked whether it takes
+ * the signature, and refuses it for a changed field. Hashes come from viem.
+ *
+ *   UPDATE_VECTORS=1 npm test -w qguard-sdk     writes the file again
+ */
+describe("signed messages of version 2", () => {
+  const file = join(root, "docs/audit/recovery-v2/test-vectors.json");
+  const keyOf = (name: string) => privateKeyToAccount(keccak256(toBytes(`qguard test vector: ${name}`)));
+  type Message = { domain: object; types: Record<string, readonly { name: string; type: string }[]>; primaryType: string; message: Record<string, unknown> };
+  const plain = (value: unknown) => JSON.parse(JSON.stringify(value, (_, item) => (typeof item === "bigint" ? `${item}` : item)));
+
+  it("are taken by the contract, and only as signed", async () => {
+    const [owner, next, veto, ...guardians] = ["owner", "next", "veto", "guardian 1", "guardian 2", "guardian 3"].map(keyOf);
+    const { address } = await newRecoveryAccount({ signer: owner.address, vetoKey: veto.address, guardians: guardians.map((key) => key.address) }, owner, veto);
+    await chain.client.setBalance({ address, value: parseEther("1") });
+    const state = await readRecoveryAccount(reader, v2, address);
+    const c = await recoveryOperations.signingContext(reader, v2, state);
+    const auth = { nonce: c.nonce, keyEpoch: c.keyEpoch, deadline: c.deadline };
+    const call = { target: next.address, value: 1n, data: "0x" as Hex };
+    const key = { newValidator: d.contracts.ecdsaValidator.address, newConfig: typedData.signerConfig(next.address) };
+    const change = { guardians: [guardians[0].address, guardians[1].address, next.address], threshold: 2n, vetoKey: veto.address };
+    const code = { validator: v2.contracts.factory.address, codeHash: v2.contracts.factory.codeHash };
+    const hash = keccak256(toBytes("a message for another application"));
+    const fields = (text: string) => text.split(",").map((field) => ({ type: field.split(" ")[0], name: field.split(" ")[1] }));
+    const domain = typedData.setFrozen(c, true).domain;
+    const possession = await next.signTypedData(typedData.keyPossession(c, key));
+
+    const ask = async (functionName: string, args: unknown[], account: Address = guardians[2].address) =>
+      reader.simulateContract({ address, abi: accountAbiV2, functionName, args, account } as never).then(({ result }: { result: unknown }) => result ?? true, () => false);
+    const vectors: { by: typeof owner; typed: Message; send: (signature: Hex, off: bigint) => Promise<unknown> }[] = [
+      { by: owner, typed: typedData.signedCall(c, call), send: (s, off) => ask("executeSigned", [{ ...call, value: call.value + off, ...auth }, s]) },
+      { by: owner, typed: typedData.signedBatch(c, [call, { ...call, value: 2n }]), send: (s, off) => ask("executeBatchSigned", [[call, { ...call, value: 2n + off }], auth, s]) },
+      { by: owner, typed: typedData.rotateValidator(c, key), send: (s, off) => ask("rotateValidator", [key.newValidator, key.newConfig, { ...auth, deadline: auth.deadline + off }, s, possession]) },
+      {
+        by: next, typed: typedData.keyPossession(c, key), // checked together with the message before
+        send: async (s, off) => ask("rotateValidator", [
+          key.newValidator, off ? typedData.signerConfig(owner.address) : key.newConfig, auth,
+          await owner.signTypedData(typedData.rotateValidator(c, off ? { ...key, newConfig: typedData.signerConfig(owner.address) } : key)), s,
+        ]),
+      },
+      {
+        by: owner,
+        typed: {
+          domain, primaryType: "ApproveValidator", message: { ...code, ...auth, instanceId: c.instanceId },
+          types: { ApproveValidator: fields("address validator,bytes32 codeHash,uint256 nonce,uint256 keyEpoch,uint256 deadline,bytes32 instanceId") },
+        },
+        send: (s, off) => ask("approveValidator", [code.validator, code.codeHash, { ...auth, deadline: auth.deadline + off }, s]),
+      },
+      { by: owner, typed: typedData.changePolicy(c, change, state.guardianSetVersion), send: (s, off) => ask("approvePolicyChange", [change.guardians, change.threshold, change.vetoKey, c.deadline + off, s], veto.address) },
+      { by: owner, typed: typedData.setFrozen(c, true), send: (s, off) => ask("setFrozen", [off === 0n, auth, s]) },
+      { by: owner, typed: typedData.signOfLife(c), send: (s, off) => ask("signOfLife", [{ ...auth, deadline: auth.deadline + off }, s]) },
+      {
+        by: owner,
+        typed: {
+          domain, primaryType: "AccountMessage", message: { hash, keyEpoch: c.keyEpoch, instanceId: c.instanceId },
+          types: { AccountMessage: fields("bytes32 hash,uint256 keyEpoch,bytes32 instanceId") },
+        },
+        send: async (s, off) => (await ask("isValidSignature", [off ? keccak256(hash) : hash, s])) === "0x1626ba7e",
+      },
+    ];
+    const written = [];
+    for (const { by, typed, send } of vectors) {
+      const signature = await by.signTypedData(typed as never);
+      expect(await send(signature, 0n), `${typed.primaryType} as signed`).toBeTruthy();
+      expect(await send(signature, 1n), `${typed.primaryType} with a changed field`).toBe(false);
+      written.push({
+        ...plain(typed), structHash: hashStruct({ data: typed.message, primaryType: typed.primaryType, types: typed.types } as never),
+        digest: hashTypedData(typed as never), signer: by.address, signature,
+      });
+    }
+    // Every signed message of the contract has a vector.
+    const source = readFileSync(join(root, "contracts/prototypes/recovery-v2/QGuardAccountV2.sol"), "utf8");
+    expect(new Set(vectors.map(({ typed }) => typed.primaryType)).size).toBe(source.match(/_TYPEHASH(\s*=|\s*$)/gm)!.length - 1); // CALL_TYPEHASH is part of a batch
+    if (process.env.UPDATE_VECTORS) {
+      const note = "Made on a local chain with the Recovery V2 prototype, which accepted every signature. Keys are keccak256 of the text 'qguard test vector: <name>' and must never hold anything.";
+      writeFileSync(file, `${JSON.stringify({ note, vectors: written }, null, 2)}\n`);
+    }
+  });
+
+  it("match the published vectors", async () => {
+    const { vectors } = JSON.parse(readFileSync(file, "utf8"));
+    expect(vectors).toHaveLength(9);
+    for (const { digest, signature, signer, structHash, ...typed } of vectors) {
+      expect(hashTypedData(typed)).toBe(digest);
+      expect(hashStruct({ data: typed.message, primaryType: typed.primaryType, types: typed.types })).toBe(structHash);
+      expect(await recoverAddress({ hash: digest, signature })).toBe(signer);
+    }
+  });
+});
+
 describe("moving a version 1 account to version 2", () => {
   const native: PlanAsset = { kind: "native", token: null, symbol: "QMS", decimals: 18 };
   async function setting() {
@@ -212,8 +308,10 @@ describe("moving a version 1 account to version 2", () => {
     expect(move.batches).toHaveLength(1);
     const receipt = await send(move, nextBatch(move)!, owner);
     expect(BigInt(move.batches[0].gas)).toBeGreaterThan(receipt.gasUsed);
+    const states: MoveBatch["status"][] = [move.batches[0].status];
     let seen = await resumeAccountMove(reader, move);
     expect(seen.batches[0].status).toBe("awaiting-finality");
+    states.push(seen.batches[0].status);
     expect(nextBatch(seen)).toBeNull();
     await finalize();
     // Somebody else, with nothing but the saved plan.
@@ -225,6 +323,14 @@ describe("moving a version 1 account to version 2", () => {
     for (const { address, decimals } of d.testTokens) {
       expect(await balanceOf(address, source)).toBe(0n);
       expect(await balanceOf(address, destination)).toBe(parseUnits("100", decimals));
+    }
+    states.push(seen.batches[0].status);
+    if (process.env.UPDATE_EVIDENCE) {
+      const evidence = {
+        note: "One move on a local chain, not on QMS Testnet. Version 2 is not deployed there. Written by packages/sdk/test/versions.test.ts.",
+        at: new Date().toISOString(), states, gasEstimatedBeforeSigning: move.batches[0].gas, gasUsed: `${receipt.gasUsed}`, warnings, move: seen,
+      };
+      writeFileSync(join(root, "evidence/sdk/v1-to-v2-local.json"), `${JSON.stringify(evidence, null, 2)}\n`);
     }
   });
 
@@ -249,6 +355,30 @@ describe("moving a version 1 account to version 2", () => {
     }
     expect(isMoveVerified(seen)).toBe(true);
     expect(await reader.getBalance({ address: destination })).toBe(parseEther("5"));
+  });
+
+  it("finds a batch long after the plan, through an endpoint that limits event queries like the one of QMS", async () => {
+    const { owner, plan } = await setting();
+    const { move } = await plan({ gasPerBatch: 1n });
+    await chain.client.mine({ blocks: 700 });
+    await send(move, move.batches[0], owner);
+    await chain.client.mine({ blocks: 900 });
+    let calls = 0;
+    const strict = createPublicClient({
+      chain: qmsTestnet,
+      transport: custom({
+        request: async ({ method, params }) => {
+          calls++;
+          if (method === "eth_getLogs" && !params[0].blockHash && BigInt(params[0].toBlock) - BigInt(params[0].fromBlock) >= 100n) {
+            throw new Error("ranges over 100 blocks are not supported on free plan");
+          }
+          return reader.request({ method, params } as never);
+        },
+      }, { retryCount: 0 }),
+    });
+    const seen = await resumeAccountMove(strict as never, move);
+    expect(seen.batches.map(({ status }) => status)).toEqual(["verified", "pending", "pending"]);
+    expect(calls).toBeLessThan(40);
   });
 
   it("notices a nonce that went to something else, and plans the rest again", async () => {

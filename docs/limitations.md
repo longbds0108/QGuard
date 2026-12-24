@@ -1,6 +1,7 @@
 # Limitations
 
 - QMS Testnet only. Not audited. Not for real assets.
+- Whoever steals an owner key can block recovery for ever, and can replace the guardians until they have frozen the account. The deployed contracts cannot be changed; the [fix](recovery-security.md) needs a new version with new addresses.
 - Accounts use ECDSA and are not quantum-resistant. QGuard makes the key replaceable; it does not provide a post-quantum key. Even with one, guardians could put an ECDSA key back; see the [research](post-quantum-research.md#what-is-missing).
 - Not an ERC-4337 or ERC-7579 account. The wallet that sends a transaction pays its gas.
 - Moves native QMS and standard ERC-20 tokens. NFTs, staking, liquidity, debt and contract roles are not moved. Tokens that charge on transfer or change balances on their own are refused.

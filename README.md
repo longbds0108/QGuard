@@ -75,9 +75,10 @@ scripts/verify-contracts.sh
 - [RPC resilience](docs/rpc-resilience.md)
 - [Wallets and browsers](docs/wallet-compatibility.md)
 - [Post-quantum research](docs/post-quantum-research.md)
-- [Scope for an independent audit](docs/independent-audit-scope.md)
+- [Guardian recovery: weaknesses and proposed fix](docs/recovery-security.md)
+- [Scope for an independent audit](docs/independent-audit-scope.md), and [material for Recovery V2](docs/audit/recovery-v2/README.md)
 - [Benchmark](docs/benchmark.md)
-- [Review of V0.2](docs/review-v0.2.md)
+- Reviews of [V0.2](docs/review-v0.2.md) and [V0.3](docs/review-v0.3.md)
 - [Evidence](evidence/README.md)
 - [Security policy](SECURITY.md)
 

@@ -10,14 +10,15 @@ const base = {
   "aria-hidden": true,
 } as const;
 
+/** The same drawing as app/icon.svg, favicon.ico and apple-icon.png. */
 export const LogoMark = ({ className }: IconProps) => (
-  <svg viewBox="0 0 28 28" fill="none" aria-hidden className={className}>
+  <svg viewBox="146 161 960 960" aria-hidden className={className}>
     <path
-      d="M19.4 24H8.6L3 18.4V8.6L8.6 3h10.8L25 8.6v8.2"
-      stroke="currentColor"
-      strokeWidth="3.4"
+      fill="#36D2B0"
+      fillRule="evenodd"
+      d="M585.3 181.5A80 80 0 0 1 666.7 181.5L1015.7 387.8A80 80 0 0 1 1055 456.7L1055 804.6A80 80 0 0 1 1016.1 873.3L877 956.5L1031 1111L800.5 1111L711.5 1026L619.5 1081.7A75 75 0 0 1 542.3 1082L236.1 899.8A80 80 0 0 1 197 831L197 456.7A80 80 0 0 1 236.3 387.8zM627.5 347L362 503V787L599 929.5L888 764V501z"
     />
-    <path d="M17.6 17.6h5.2l3.9 3.9v5.2h-5.2l-3.9-3.9z" className="fill-teal" />
+    <path fill="#03655F" d="M627.5 435L433.5 546.5V712Q433.5 764.5 480 794L627.5 889z" />
   </svg>
 );
 

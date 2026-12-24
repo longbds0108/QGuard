@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createWalletClient, encodeFunctionData, http, multicall3Abi, parseEther, parseUnits, zeroAddress, type Address, type Hex } from "viem";
@@ -444,6 +444,29 @@ describe("the deployment script of version 2", () => {
       expect(status).toBe(1);
       expect(stderr).toContain("Not approved");
     }
+  });
+
+  it("does not broadcast an approved commit with changes on top, or a second time", () => {
+    // A small repository of its own, so that the approval can be right without touching this one.
+    const folder = mkdtempSync(join(tmpdir(), "qguard-v2-"));
+    for (const name of ["scripts", "contracts", "deployments"]) mkdirSync(join(folder, name));
+    copyFileSync(script, join(folder, "scripts/deploy-v2.sh"));
+    const git = (...args: string[]) =>
+      execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@localhost", "-c", "commit.gpgsign=false", ...args], { cwd: folder, encoding: "utf8" }).trim();
+    const commit = () => {
+      git("add", "-A");
+      git("commit", "-q", "-m", "test");
+      return git("rev-parse", "HEAD");
+    };
+    const attempt = (approved: string) => spawnSync(join(folder, "scripts/deploy-v2.sh"), ["testnet", "", "--broadcast"], {
+      env: { ...process.env, QMS_RPC_URL: chain.rpc, QGUARD_V2_APPROVED_COMMIT: approved }, encoding: "utf8",
+    });
+    git("init", "-q");
+    const first = commit();
+    writeFileSync(join(folder, "contracts/changed.sol"), "");
+    expect(attempt(first)).toMatchObject({ status: 1, stderr: expect.stringContaining("The tree has changes") });
+    writeFileSync(join(folder, "deployments/19480-v2.json"), "{}");
+    expect(attempt(commit())).toMatchObject({ status: 1, stderr: expect.stringContaining("deployed before") });
   });
 
   it("stops at another network and at a validator with other code", () => {

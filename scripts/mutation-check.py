@@ -129,6 +129,7 @@ MUTATIONS = [
     ("v2: using the owner key is no sign of life", S2, "            ++nonce;\n        }\n        _showLife();", "            ++nonce;\n        }"),
     ("v2: a sign of life is written without the loss path", S2, "if (lossRecoveryDelay != 0) lastSignOfLife", "lastSignOfLife"),
     ("v2: refusing a recovery is no sign of life", R2, "        _showLife();\n        _close(", "        _close("),
+    ("v2: a proposal that was never made is accepted", R2, "        if (proposal.expiry == 0) revert UnknownProposal();\n", ""),
     ("v2: a confirmation postpones", R2, "        proposal.confirmedAt = uint64(block.timestamp);", "        proposal.confirmedAt = uint64(block.timestamp);\n        _showLife();"),
     ("v2: confirmed too late to run", R2, "        if (proposal.approvedAt != 0 && block.timestamp + recoveryDelay >= proposal.expiry) revert InvalidExpiry();\n", ""),
     ("v2: confirmed in the last second", R2, "if (proposal.approvedAt != 0 && block.timestamp + recoveryDelay >= proposal.expiry)", "if (proposal.approvedAt != 0 && block.timestamp + recoveryDelay > proposal.expiry)"),

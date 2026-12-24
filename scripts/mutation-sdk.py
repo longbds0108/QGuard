@@ -2,7 +2,7 @@
 """Breaks one safety rule of the SDK at a time in a scratch copy and expects a test to fail.
 
 Usage: python3 scripts/mutation-sdk.py [name filter]
-Needs npm ci, Foundry and a finished `forge build`. No network, no secrets. Takes about ten minutes.
+Needs npm ci, Foundry and a finished `forge build`. No network, no secrets. Takes about half an hour.
 """
 import os, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -130,6 +130,10 @@ def copy(work):
         if (ROOT / item / "node_modules").exists():
             os.symlink(ROOT / item / "node_modules", work / item / "node_modules")
     shutil.copy(ROOT / "package.json", work)
+    # The deployment script compares an approval with the commit, so the copy needs one.
+    git = ["git", "-c", "user.name=test", "-c", "user.email=test@localhost", "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "init", "-q"], cwd=work, check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "copy"], cwd=work, check=True)
 
 
 def run(mutation):

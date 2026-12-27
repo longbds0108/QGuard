@@ -129,7 +129,12 @@
   @media (min-width: 1024px) {
     [data-collapsed="true"] .app-side .side-label,
     [data-collapsed="true"] .app-side .side-title {
-      display: none;
+      /* Some labels lay themselves out with a utility class, which would win. */
+      display: none !important;
+    }
+    [data-collapsed="true"] .app-side .side-head {
+      justify-content: center;
+      padding-left: 0;
     }
     [data-collapsed="true"] .app-side .side-group {
       padding-top: 8px;

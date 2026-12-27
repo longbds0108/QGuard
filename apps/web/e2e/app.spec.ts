@@ -373,6 +373,15 @@ test("navigation: collapsible sidebar, drawer, search and connect dialog", async
   const sidebar = page.locator(".app-side");
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   expect((await sidebar.boundingBox())!.width).toBe(72);
+  // Once the block numbers are there too, nothing may stick out of the narrow sidebar.
+  await expect(sidebar.getByText("Finalized block")).toBeAttached();
+  expect(await sidebar.evaluate((side) => {
+    const { left, right } = side.getBoundingClientRect();
+    return [...side.querySelectorAll("*")].filter((element) => !element.closest(".sr-only")).filter((element) => {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && (box.left < left - 0.5 || box.right > right + 0.5);
+    }).map((element) => element.textContent || element.tagName);
+  })).toEqual([]);
   await page.reload();
   await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
   await go(page, "Assets");
